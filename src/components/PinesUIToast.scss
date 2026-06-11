@@ -1,0 +1,153 @@
+@use '../styles/core' as *;
+
+.pines-toast-stack {
+  position: fixed;
+  z-index: 999;
+  display: flex;
+  flex-direction: column;
+  gap: 0.625rem;
+  width: 100%;
+  max-width: 20rem;
+  pointer-events: none;
+
+  &--top-left {
+    top: 1rem;
+    left: 1rem;
+  }
+
+  &--top-center {
+    top: 1rem;
+    left: 50%;
+    transform: translateX(-50%);
+  }
+
+  &--top-right {
+    top: 1rem;
+    right: 1rem;
+  }
+
+  &--bottom-left {
+    bottom: 1rem;
+    left: 1rem;
+    flex-direction: column-reverse;
+  }
+
+  &--bottom-center {
+    bottom: 1rem;
+    left: 50%;
+    transform: translateX(-50%);
+    flex-direction: column-reverse;
+  }
+
+  &--bottom-right {
+    bottom: 1rem;
+    right: 1rem;
+    flex-direction: column-reverse;
+  }
+}
+
+.pines-toast {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  width: 100%;
+  padding: 1rem;
+  box-sizing: border-box;
+  background-color: #fff;
+  border: 1px solid rgba($neutral-200, 0.7);
+  border-radius: $rounded-md;
+  box-shadow: $shadow-sm;
+  pointer-events: auto;
+  opacity: 0;
+  transition: opacity 0.3s ease-out, transform 0.3s ease-out;
+
+  &--from-top {
+    transform: translateY(-1rem);
+  }
+
+  &--from-bottom {
+    transform: translateY(1rem);
+  }
+
+  &--entered {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  &--leaving {
+    opacity: 0;
+    transform: translateX(1rem);
+    transition: opacity 0.3s ease-in, transform 0.3s ease-in;
+  }
+
+  &__body {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.625rem;
+  }
+
+  &__icon {
+    display: inline-flex;
+    flex-shrink: 0;
+    margin-top: 0.125rem;
+
+    svg {
+      width: 1.125rem;
+      height: 1.125rem;
+    }
+
+    &--success {
+      color: $green-500;
+    }
+
+    &--info {
+      color: $blue-600;
+    }
+
+    &--warning {
+      color: #f59e0b;
+    }
+
+    &--danger {
+      color: $red-500;
+    }
+  }
+
+  &__text {
+    display: flex;
+    flex-direction: column;
+    gap: 0.125rem;
+  }
+
+  &__title {
+    margin: 0;
+    font-size: $text-sm;
+    line-height: $leading-sm;
+    font-weight: 500;
+    color: $neutral-800;
+  }
+
+  &__description {
+    margin: 0;
+    font-size: $text-xs;
+    line-height: $leading-xs;
+    color: $neutral-500;
+  }
+
+  &__close {
+    @include reset-button;
+    flex-shrink: 0;
+    margin-left: 0.75rem;
+    color: $neutral-400;
+
+    &:hover {
+      color: $neutral-600;
+    }
+
+    svg {
+      width: 1rem;
+      height: 1rem;
+    }
+  }
+}

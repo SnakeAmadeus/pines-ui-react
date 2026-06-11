@@ -1,0 +1,18 @@
+@use '../styles/core' as *;
+
+.pines-progress {
+  position: relative;
+  width: 100%;
+  height: 0.75rem;
+  overflow: hidden;
+  border-radius: $rounded-full;
+  background-color: $neutral-100;
+
+  &__bar {
+    position: absolute;
+    inset: 0 auto 0 0;
+    height: 100%;
+    background-color: $neutral-900;
+    transition: width 0.3s linear;
+  }
+}

@@ -1,0 +1,61 @@
+@use '../styles/core' as *;
+
+.pines-quote {
+  position: relative;
+  width: 100%;
+  max-width: 42rem;
+  margin: 0 auto;
+
+  &__mark {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 4rem;
+    height: 4rem;
+    color: $gray-100;
+    transform: translate(-1.5rem, -2rem);
+  }
+
+  &__body {
+    position: relative;
+    z-index: 10;
+  }
+
+  &__text {
+    margin: 0;
+    color: $gray-800;
+    font-size: 1.25rem;
+    line-height: 1.75rem;
+  }
+
+  &__footer {
+    margin-top: 1.5rem;
+  }
+
+  &__author {
+    display: flex;
+    align-items: center;
+  }
+
+  &__avatar {
+    flex-shrink: 0;
+    width: 2.5rem;
+    height: 2.5rem;
+    border-radius: $rounded-full;
+  }
+
+  &__author-meta {
+    margin-left: 1rem;
+  }
+
+  &__author-name {
+    font-size: $text-base;
+    font-weight: 600;
+    color: $gray-800;
+  }
+
+  &__author-title {
+    font-size: $text-xs;
+    color: $gray-500;
+  }
+}

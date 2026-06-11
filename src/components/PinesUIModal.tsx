@@ -1,0 +1,110 @@
+import {
+  createContext,
+  useContext,
+  useEffect,
+  useState,
+  type HTMLAttributes,
+  type ReactNode,
+} from 'react';
+import { createPortal } from 'react-dom';
+import { cx } from '../internal/cx';
+import { useMountTransition } from '../internal/useMountTransition';
+import './PinesUIModal.scss';
+
+interface ModalContextValue {
+  open: boolean;
+  setOpen: (open: boolean) => void;
+}
+
+const ModalContext = createContext<ModalContextValue | null>(null);
+
+export interface ModalProps {
+  /** Controlled open state. */
+  open?: boolean;
+  defaultOpen?: boolean;
+  onOpenChange?: (open: boolean) => void;
+  children: ReactNode;
+}
+
+export function Modal({ open, defaultOpen = false, onOpenChange, children }: ModalProps) {
+  const [internal, setInternal] = useState(defaultOpen);
+  const isOpen = open ?? internal;
+
+  const setOpen = (next: boolean) => {
+    if (open === undefined) setInternal(next);
+    onOpenChange?.(next);
+  };
+
+  useEffect(() => {
+    if (!isOpen) return;
+    const handler = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setOpen(false);
+    };
+    window.addEventListener('keydown', handler);
+    return () => window.removeEventListener('keydown', handler);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isOpen]);
+
+  return <ModalContext.Provider value={{ open: isOpen, setOpen }}>{children}</ModalContext.Provider>;
+}
+
+export function useModalContext(component: string) {
+  const ctx = useContext(ModalContext);
+  if (!ctx) throw new Error(`${component} must be used inside <Modal>`);
+  return ctx;
+}
+
+/** Wraps its children in a click handler that opens the modal. */
+export function ModalTrigger({ children }: { children: ReactNode }) {
+  const { setOpen } = useModalContext('ModalTrigger');
+  return (
+    <span className="pines-modal__trigger" onClick={() => setOpen(true)}>
+      {children}
+    </span>
+  );
+}
+
+export interface ModalContentProps extends HTMLAttributes<HTMLDivElement> {
+  /** Hide the default top-right close button. */
+  hideCloseButton?: boolean;
+}
+
+export function ModalContent({ hideCloseButton, className, children, ...rest }: ModalContentProps) {
+  const { open, setOpen } = useModalContext('ModalContent');
+  const { mounted, stage } = useMountTransition(open, 300);
+  if (!mounted) return null;
+
+  return createPortal(
+    <div className="pines-modal">
+      <div
+        className={cx('pines-modal__overlay', `pines-modal__overlay--${stage}`)}
+        onClick={() => setOpen(false)}
+      />
+      <div
+        role="dialog"
+        aria-modal="true"
+        className={cx('pines-modal__panel', `pines-modal__panel--${stage}`, className)}
+        {...rest}
+      >
+        {!hideCloseButton && (
+          <button
+            type="button"
+            aria-label="Close"
+            className="pines-modal__close"
+            onClick={() => setOpen(false)}
+          >
+            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor">
+              <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
+            </svg>
+          </button>
+        )}
+        {children}
+      </div>
+    </div>,
+    document.body,
+  );
+}
+
+export function ModalTitle({ className, ...rest }: HTMLAttributes<HTMLHeadingElement>) {
+  return <h3 className={cx('pines-modal__title', className)} {...rest} />;
+}

@@ -1,0 +1,68 @@
+@use '../styles/core' as *;
+
+.pines-accordion {
+  position: relative;
+  width: 100%;
+  overflow: hidden;
+  font-size: $text-sm;
+  line-height: $leading-sm;
+  font-weight: 400;
+  background-color: #fff;
+  border: 1px solid $gray-200;
+  border-radius: $rounded-md;
+
+  &__item {
+    cursor: pointer;
+
+    & + & {
+      border-top: 1px solid $gray-200;
+    }
+
+    &:hover .pines-accordion__trigger span {
+      text-decoration: underline;
+    }
+  }
+
+  &__trigger {
+    @include reset-button;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    padding: 1rem;
+    text-align: left;
+    user-select: none;
+  }
+
+  &__chevron {
+    width: 1rem;
+    height: 1rem;
+    transition: transform 0.2s ease-out;
+    flex-shrink: 0;
+
+    &--open {
+      transform: rotate(180deg);
+    }
+  }
+
+  // x-collapse equivalent: animate with the CSS grid 0fr -> 1fr trick
+  &__collapse {
+    display: grid;
+    grid-template-rows: 0fr;
+    transition: grid-template-rows 0.25s ease-out;
+
+    &--open {
+      grid-template-rows: 1fr;
+    }
+  }
+
+  &__collapse-inner {
+    overflow: hidden;
+    min-height: 0;
+  }
+
+  &__content {
+    padding: 0 1rem 1rem;
+    opacity: 0.7;
+  }
+}

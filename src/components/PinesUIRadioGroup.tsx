@@ -1,0 +1,94 @@
+import {
+  createContext,
+  useContext,
+  useId,
+  useState,
+  type HTMLAttributes,
+  type ReactNode,
+} from 'react';
+import { cx } from '../internal/cx';
+import './PinesUIRadioGroup.scss';
+
+interface RadioGroupContextValue {
+  name: string;
+  value: string | null;
+  setValue: (value: string) => void;
+}
+
+const RadioGroupContext = createContext<RadioGroupContextValue | null>(null);
+
+export interface RadioGroupProps extends Omit<HTMLAttributes<HTMLDivElement>, 'onChange'> {
+  /** Controlled selected value. */
+  value?: string;
+  defaultValue?: string;
+  onValueChange?: (value: string) => void;
+  name?: string;
+}
+
+export function RadioGroup({
+  value,
+  defaultValue,
+  onValueChange,
+  name,
+  className,
+  children,
+  ...rest
+}: RadioGroupProps) {
+  const [internal, setInternal] = useState<string | null>(defaultValue ?? null);
+  const autoName = useId();
+  const current = value !== undefined ? value : internal;
+
+  const setValue = (next: string) => {
+    if (value === undefined) setInternal(next);
+    onValueChange?.(next);
+  };
+
+  return (
+    <RadioGroupContext.Provider value={{ name: name ?? autoName, value: current, setValue }}>
+      <div role="radiogroup" className={cx('pines-radio-group', className)} {...rest}>
+        {children}
+      </div>
+    </RadioGroupContext.Provider>
+  );
+}
+
+export interface RadioGroupItemProps extends Omit<HTMLAttributes<HTMLLabelElement>, 'title'> {
+  value: string;
+  /** Bold item title. */
+  title?: ReactNode;
+  /** Muted description below the title. */
+  description?: ReactNode;
+  disabled?: boolean;
+}
+
+export function RadioGroupItem({
+  value,
+  title,
+  description,
+  disabled,
+  className,
+  children,
+  ...rest
+}: RadioGroupItemProps) {
+  const ctx = useContext(RadioGroupContext);
+  if (!ctx) throw new Error('RadioGroupItem must be used inside <RadioGroup>');
+
+  return (
+    <label className={cx('pines-radio-group__item', className)} {...rest}>
+      <input
+        type="radio"
+        className="pines-radio-group__input"
+        name={ctx.name}
+        value={value}
+        checked={ctx.value === value}
+        disabled={disabled}
+        onChange={() => ctx.setValue(value)}
+      />
+      <span className="pines-radio-group__body">
+        {title && <span className="pines-radio-group__title">{title}</span>}
+        {description && <span className="pines-radio-group__description">{description}</span>}
+        {children}
+      </span>
+    </label>
+  );
+}

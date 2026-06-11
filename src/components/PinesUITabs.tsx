@@ -1,0 +1,118 @@
+import {
+  createContext,
+  useContext,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type ButtonHTMLAttributes,
+  type HTMLAttributes,
+} from 'react';
+import { cx } from '../internal/cx';
+import './PinesUITabs.scss';
+
+interface TabsContextValue {
+  value: string;
+  setValue: (value: string) => void;
+}
+
+const TabsContext = createContext<TabsContextValue | null>(null);
+
+export interface TabsProps extends HTMLAttributes<HTMLDivElement> {
+  /** Controlled active tab value. */
+  value?: string;
+  /** Initial tab when uncontrolled. */
+  defaultValue: string;
+  onValueChange?: (value: string) => void;
+}
+
+export function Tabs({
+  value,
+  defaultValue,
+  onValueChange,
+  className,
+  children,
+  ...rest
+}: TabsProps) {
+  const [internal, setInternal] = useState(defaultValue);
+  const current = value ?? internal;
+
+  const setValue = (next: string) => {
+    if (value === undefined) setInternal(next);
+    onValueChange?.(next);
+  };
+
+  return (
+    <TabsContext.Provider value={{ value: current, setValue }}>
+      <div className={cx('pines-tabs', className)} {...rest}>
+        {children}
+      </div>
+    </TabsContext.Provider>
+  );
+}
+
+export function TabsList({ className, children, ...rest }: HTMLAttributes<HTMLDivElement>) {
+  const ctx = useContext(TabsContext);
+  const listRef = useRef<HTMLDivElement>(null);
+  const markerRef = useRef<HTMLDivElement>(null);
+
+  // Move the sliding marker under the active trigger (Pines' tabRepositionMarker)
+  const reposition = () => {
+    const list = listRef.current;
+    const marker = markerRef.current;
+    if (!list || !marker) return;
+    const active = list.querySelector<HTMLButtonElement>('.pines-tabs__trigger--active');
+    if (!active) return;
+    marker.style.width = `${active.offsetWidth}px`;
+    marker.style.height = `${active.offsetHeight}px`;
+    marker.style.left = `${active.offsetLeft}px`;
+  };
+
+  useLayoutEffect(reposition, [ctx?.value, children]);
+  useEffect(() => {
+    window.addEventListener('resize', reposition);
+    return () => window.removeEventListener('resize', reposition);
+  }, []);
+
+  return (
+    <div ref={listRef} className={cx('pines-tabs__list', className)} {...rest}>
+      {children}
+      <div ref={markerRef} className="pines-tabs__marker">
+        <div className="pines-tabs__marker-inner" />
+      </div>
+    </div>
+  );
+}
+
+export interface TabsTriggerProps extends ButtonHTMLAttributes<HTMLButtonElement> {
+  value: string;
+}
+
+export function TabsTrigger({ value, className, ...rest }: TabsTriggerProps) {
+  const ctx = useContext(TabsContext);
+  if (!ctx) throw new Error('TabsTrigger must be used inside <Tabs>');
+  const active = ctx.value === value;
+
+  return (
+    <button
+      type="button"
+      role="tab"
+      aria-selected={active}
+      className={cx('pines-tabs__trigger', active && 'pines-tabs__trigger--active', className)}
+      onClick={() => ctx.setValue(value)}
+      {...rest}
+    />
+  );
+}
+
+export interface TabsContentProps extends HTMLAttributes<HTMLDivElement> {
+  value: string;
+}
+
+export function TabsContent({ value, className, ...rest }: TabsContentProps) {
+  const ctx = useContext(TabsContext);
+  if (!ctx) throw new Error('TabsContent must be used inside <Tabs>');
+  if (ctx.value !== value) return null;
+
+  return <div role="tabpanel" className={cx('pines-tabs__content', className)} {...rest} />;
+}

@@ -1,0 +1,44 @@
+@use '../styles/core' as *;
+
+.pines-copy {
+  @include reset-button;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: auto;
+  height: 2rem;
+  padding: 0.25rem 0.75rem;
+  font-size: $text-xs;
+  line-height: $leading-xs;
+  color: $neutral-500;
+  background-color: #fff;
+  border: 1px solid rgba($neutral-200, 0.6);
+  border-radius: $rounded-md;
+
+  &:hover {
+    background-color: $neutral-100;
+    color: $neutral-600;
+  }
+
+  &:active,
+  &:focus-visible {
+    background-color: #fff;
+    outline: none;
+  }
+
+  &__icon {
+    width: 1rem;
+    height: 1rem;
+    margin-left: 0.375rem;
+    stroke: currentColor;
+
+    &--copied {
+      color: $green-500;
+    }
+  }
+
+  &__copied {
+    letter-spacing: -0.025em;
+    color: $green-500;
+  }
+}

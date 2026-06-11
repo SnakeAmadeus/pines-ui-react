@@ -1,0 +1,53 @@
+@use '../styles/core' as *;
+
+.pines-button {
+  @include reset-button;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.5rem 1rem;
+  font-size: $text-sm;
+  line-height: $leading-sm;
+  font-weight: 500;
+  letter-spacing: 0.025em;
+  border-radius: $rounded-md;
+  transition: background-color 0.2s, color 0.2s, border-color 0.2s;
+
+  &:disabled {
+    opacity: 0.5;
+    pointer-events: none;
+  }
+
+  &--primary {
+    color: #fff;
+    background-color: $neutral-950;
+
+    &:hover {
+      background-color: $neutral-900;
+    }
+
+    &:focus-visible {
+      @include focus-ring($neutral-900);
+    }
+  }
+
+  &--secondary {
+    height: 2.5rem;
+    color: $neutral-900;
+    background-color: #fff;
+    border: 1px solid $gray-200;
+
+    &:hover {
+      background-color: $neutral-100;
+    }
+
+    &:active {
+      background-color: #fff;
+    }
+
+    &:focus-visible {
+      background-color: #fff;
+      @include focus-ring(rgba($neutral-200, 0.6));
+    }
+  }
+}

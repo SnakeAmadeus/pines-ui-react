@@ -1,0 +1,37 @@
+@use '../styles/core' as *;
+
+.pines-typing {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+
+  &__inner {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: auto;
+  }
+
+  &__text {
+    margin: 0;
+    font-size: $text-2xl;
+    line-height: 1.25;
+    font-weight: 900;
+    min-height: 1.875rem;
+  }
+
+  &__cursor {
+    position: absolute;
+    right: 0;
+    width: 0.5rem;
+    height: 75%;
+    margin-right: -0.5rem;
+    background-color: #000;
+
+    &--hidden {
+      visibility: hidden;
+    }
+  }
+}

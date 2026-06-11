@@ -1,0 +1,63 @@
+@use '../styles/core' as *;
+
+.pines-table {
+  min-width: 100%;
+  border-collapse: collapse;
+
+  &__scroll {
+    overflow-x: auto;
+  }
+
+  &__header .pines-table__row {
+    color: $neutral-500;
+    border-bottom: 1px solid $neutral-200;
+  }
+
+  &__body .pines-table__row {
+    color: $neutral-800;
+
+    & + .pines-table__row {
+      border-top: 1px solid $neutral-200;
+    }
+  }
+
+  &__head {
+    padding: 0.75rem 1.25rem;
+    font-size: $text-xs;
+    line-height: $leading-xs;
+    font-weight: 500;
+    text-transform: uppercase;
+  }
+
+  &__cell {
+    padding: 1rem 1.25rem;
+    font-size: $text-sm;
+    line-height: $leading-sm;
+    white-space: nowrap;
+
+    &--left {
+      text-align: left;
+    }
+
+    &--right {
+      text-align: right;
+    }
+
+    &--center {
+      text-align: center;
+    }
+
+    &--emphasized {
+      font-weight: 500;
+    }
+
+    a {
+      color: $blue-600;
+      text-decoration: none;
+
+      &:hover {
+        color: $blue-700;
+      }
+    }
+  }
+}

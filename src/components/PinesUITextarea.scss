@@ -1,0 +1,36 @@
+@use '../styles/core' as *;
+
+.pines-textarea {
+  display: flex;
+  width: 100%;
+  height: auto;
+  min-height: 80px;
+  padding: 0.5rem 0.75rem;
+  font-size: $text-sm;
+  line-height: $leading-sm;
+  font-family: inherit;
+  color: inherit;
+  background-color: #fff;
+  border: 1px solid $neutral-300;
+  border-radius: $rounded-md;
+  box-sizing: border-box;
+
+  &--auto-resize {
+    resize: none;
+    overflow: hidden;
+  }
+
+  &::placeholder {
+    color: $neutral-400;
+  }
+
+  &:focus {
+    border-color: $neutral-300;
+    @include focus-ring($neutral-400);
+  }
+
+  &:disabled {
+    cursor: not-allowed;
+    opacity: 0.5;
+  }
+}

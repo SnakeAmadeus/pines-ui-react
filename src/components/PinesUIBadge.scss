@@ -1,0 +1,12 @@
+@use '../styles/core' as *;
+
+.pines-badge {
+  display: inline-block;
+  padding: 0.125rem 0.625rem;
+  border-radius: $rounded-full;
+  color: #fff;
+  background-color: #000;
+  font-size: $text-xs;
+  line-height: $leading-xs;
+  font-weight: 600;
+}

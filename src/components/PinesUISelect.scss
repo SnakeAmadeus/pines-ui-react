@@ -1,0 +1,127 @@
+@use '../styles/core' as *;
+
+@keyframes pines-select-in {
+  from {
+    opacity: 0;
+    transform: translateY(-0.25rem);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.pines-select {
+  position: relative;
+  width: 16rem;
+
+  &__button {
+    @include reset-button;
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    min-height: 38px;
+    padding: 0.5rem 2.5rem 0.5rem 0.75rem;
+    box-sizing: border-box;
+    font-size: $text-sm;
+    line-height: $leading-sm;
+    text-align: left;
+    background-color: #fff;
+    border: 1px solid rgba($neutral-200, 0.7);
+    border-radius: $rounded-md;
+    box-shadow: $shadow-sm;
+    cursor: default;
+
+    &--ringable:focus-visible {
+      @include focus-ring($neutral-400);
+    }
+  }
+
+  &__value {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  &__chevrons {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    right: 0;
+    display: flex;
+    align-items: center;
+    padding-right: 0.5rem;
+    pointer-events: none;
+
+    svg {
+      width: 1.25rem;
+      height: 1.25rem;
+      color: $gray-400;
+    }
+  }
+
+  &__list {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    z-index: 50;
+    width: 100%;
+    max-height: 14rem;
+    margin: 0.25rem 0 0;
+    padding: 0.25rem 0;
+    overflow: auto;
+    list-style: none;
+    box-sizing: border-box;
+    font-size: $text-sm;
+    line-height: $leading-sm;
+    background-color: #fff;
+    border-radius: $rounded-md;
+    box-shadow: $shadow-md, 0 0 0 1px rgba(#000, 0.05);
+    animation: pines-select-in 0.05s ease-out;
+
+    &:focus {
+      outline: none;
+    }
+  }
+
+  &__item {
+    position: relative;
+    display: flex;
+    align-items: center;
+    height: 100%;
+    padding: 0.5rem 0.5rem 0.5rem 2rem;
+    color: $gray-700;
+    cursor: default;
+    user-select: none;
+
+    &--active {
+      background-color: $neutral-100;
+      color: $gray-900;
+    }
+
+    &--disabled {
+      opacity: 0.5;
+      pointer-events: none;
+    }
+  }
+
+  &__check {
+    position: absolute;
+    left: 0;
+    width: 1rem;
+    height: 1rem;
+    margin-left: 0.5rem;
+    stroke: currentColor;
+    color: $neutral-400;
+  }
+
+  &__item-label {
+    display: block;
+    font-weight: 500;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+}

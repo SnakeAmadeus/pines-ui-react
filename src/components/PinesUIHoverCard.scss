@@ -1,0 +1,53 @@
+@use '../styles/core' as *;
+
+@keyframes pines-hover-card-in {
+  from {
+    opacity: 0;
+    transform: translateY(-0.25rem);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.pines-hover-card {
+  position: relative;
+  display: inline-block;
+
+  &__trigger {
+    a {
+      color: inherit;
+
+      &:hover {
+        text-decoration: underline;
+      }
+    }
+  }
+
+  &__positioner {
+    position: absolute;
+    top: 100%;
+    left: 50%;
+    z-index: 30;
+    width: 365px;
+    max-width: 32rem;
+    margin-top: 0.75rem;
+    transform: translateX(-50%);
+  }
+
+  &__content {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.75rem;
+    width: 100%;
+    height: auto;
+    padding: 1.25rem;
+    box-sizing: border-box;
+    background-color: #fff;
+    border: 1px solid rgba($neutral-200, 0.7);
+    border-radius: $rounded-md;
+    box-shadow: $shadow-sm;
+    animation: pines-hover-card-in 0.15s ease-out;
+  }
+}

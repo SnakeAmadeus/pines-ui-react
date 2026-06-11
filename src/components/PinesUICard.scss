@@ -1,0 +1,38 @@
+@use '../styles/core' as *;
+
+.pines-card {
+  overflow: hidden;
+  border-radius: $rounded-lg;
+  border: 1px solid rgba($neutral-200, 0.6);
+  background-color: #fff;
+  color: $neutral-700;
+  box-shadow: $shadow-sm;
+  max-width: 380px;
+
+  &__image-wrap {
+    position: relative;
+  }
+
+  &__image {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+
+  &__content {
+    padding: 1.75rem;
+  }
+
+  &__title {
+    margin: 0 0 0.5rem;
+    font-size: $text-lg;
+    font-weight: 700;
+    line-height: 1;
+    letter-spacing: -0.025em;
+  }
+
+  &__description {
+    margin: 0 0 1.25rem;
+    color: $neutral-500;
+  }
+}

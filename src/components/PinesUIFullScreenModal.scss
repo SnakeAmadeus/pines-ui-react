@@ -1,0 +1,56 @@
+@use '../styles/core' as *;
+
+.pines-fullscreen-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 99;
+  display: flex;
+  width: 100vw;
+  height: 100vh;
+  background-color: #fff;
+  opacity: 0;
+  transition: opacity 0.1s ease-out;
+
+  &--enter {
+    opacity: 1;
+  }
+
+  &--leave {
+    opacity: 0;
+    transition: opacity 0.1s ease-in;
+  }
+
+  &__trigger {
+    display: inline-flex;
+  }
+
+  &__close {
+    @include reset-button;
+    position: absolute;
+    top: 0;
+    right: 0;
+    z-index: 30;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.25rem;
+    margin: 0.75rem 0.75rem 0 0;
+    padding: 0.5rem 0.75rem;
+    font-size: $text-xs;
+    line-height: $leading-xs;
+    font-weight: 500;
+    text-transform: uppercase;
+    color: $neutral-600;
+    border: 1px solid $neutral-200;
+    border-radius: $rounded-md;
+
+    &:hover {
+      background-color: $neutral-100;
+    }
+
+    svg {
+      width: 1rem;
+      height: 1rem;
+    }
+  }
+}
