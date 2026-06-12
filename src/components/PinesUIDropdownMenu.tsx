@@ -279,7 +279,7 @@ export function DropdownMenuRadioItem({
 
 // ---------------------------------------------------------------------------
 
-export interface DropdownMenuSubProps extends HTMLAttributes<HTMLDivElement> {
+export interface DropdownMenuSubmenuProps extends HTMLAttributes<HTMLDivElement> {
   /** Label of the parent item that reveals the submenu on hover. */
   label: ReactNode;
   icon?: ReactNode;
@@ -288,7 +288,7 @@ export interface DropdownMenuSubProps extends HTMLAttributes<HTMLDivElement> {
   hoverTextColor?: string;
 }
 
-export function DropdownMenuSub({
+export function DropdownMenuSubmenu({
   label,
   icon,
   hoverBgColor,
@@ -296,7 +296,7 @@ export function DropdownMenuSub({
   className,
   children,
   ...rest
-}: DropdownMenuSubProps) {
+}: DropdownMenuSubmenuProps) {
   const wrapperRef = useRef<HTMLDivElement>(null);
   const positionerRef = useRef<HTMLDivElement>(null);
   // counts as an adornment owner when it has an inline icon
@@ -311,7 +311,7 @@ export function DropdownMenuSub({
   return (
     <div
       ref={wrapperRef}
-      className={cx('pines-dropdown__sub', subOpen && 'pines-dropdown__sub--open', className)}
+      className={cx('pines-dropdown__submenu', subOpen && 'pines-dropdown__submenu--open', className)}
       onMouseEnter={handleEnter}
       onMouseLeave={handleLeave}
       {...rest}
@@ -326,7 +326,7 @@ export function DropdownMenuSub({
         {icon && <span className="pines-dropdown__item-icon">{icon}</span>}
         <span>{label}</span>
         <svg
-          className="pines-dropdown__sub-chevron"
+          className="pines-dropdown__submenu-chevron"
           xmlns="http://www.w3.org/2000/svg"
           viewBox="0 0 24 24"
           fill="none"
@@ -338,8 +338,8 @@ export function DropdownMenuSub({
           <polyline points="9 18 15 12 9 6" />
         </svg>
       </div>
-      <div ref={positionerRef} className="pines-dropdown__sub-positioner">
-        <div className="pines-dropdown__sub-content">
+      <div ref={positionerRef} className="pines-dropdown__submenu-positioner">
+        <div className="pines-dropdown__submenu-content">
           {/* a submenu is its own alignment level */}
           <LevelProvider>{children}</LevelProvider>
         </div>

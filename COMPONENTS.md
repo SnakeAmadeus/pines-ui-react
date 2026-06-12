@@ -212,10 +212,10 @@ Props: `value?: Date | null`, `defaultValue?` (defaults to today; pass `null` to
     <DropdownMenuLabel>My Account</DropdownMenuLabel>
     <DropdownMenuSeparator />
     <DropdownMenuItem icon={<UserIcon />} shortcut="⇧⌘P" onSelect={…}>Profile</DropdownMenuItem>
-    <DropdownMenuSub label="Invite users" icon={<PlusIcon />}>
+    <DropdownMenuSubmenu label="Invite users" icon={<PlusIcon />}>
       <DropdownMenuItem>Email</DropdownMenuItem>
       <DropdownMenuItem>Message</DropdownMenuItem>
-    </DropdownMenuSub>
+    </DropdownMenuSubmenu>
     <DropdownMenuItem disabled>API</DropdownMenuItem>
   </DropdownMenuContent>
 </DropdownMenu>
@@ -223,10 +223,10 @@ Props: `value?: Date | null`, `defaultValue?` (defaults to today; pass `null` to
 
 `DropdownMenu` props: `open?`, `defaultOpen?`, `onOpenChange?` (controlled or uncontrolled).
 
-- **Items** — `DropdownMenuItem` props: `icon?` (inline, the original look), `shortcut?`, `disabled?`, `checked?` (checkbox-style gutter check or `indicator="dot"`), `onSelect?`, `keepOpen?`, and per-item `hoverBgColor?`/`hoverTextColor?` (any CSS color; default the normal shade). `DropdownMenuSub` rows accept the same hover props.
+- **Items** — `DropdownMenuItem` props: `icon?` (inline, the original look), `shortcut?`, `disabled?`, `checked?` (checkbox-style gutter check or `indicator="dot"`), `onSelect?`, `keepOpen?`, and per-item `hoverBgColor?`/`hoverTextColor?` (any CSS color; default the normal shade). `DropdownMenuSubmenu` rows accept the same hover props.
 - **Radio groups** — `DropdownMenuRadioGroup` (`value?`/`defaultValue?`/`onValueChange?`) with `DropdownMenuRadioItem`s: single-select dot state, bindable to external React state, also usable inside submenus.
 - **Alignment** — items auto-align per level: when any sibling carries a left adornment (inline icon, check, or radio dot), adornment-less items inset so all texts start at the same x.
-- **Submenu aiming (safe triangle)** — `DropdownMenuSub` opens after a 100ms hover delay and stays open while the pointer travels inside the triangle toward its panel; exiting the triangle or stalling 300ms closes it.
+- **Submenu aiming (safe triangle)** — `DropdownMenuSubmenu` opens after a 100ms hover delay and stays open while the pointer travels inside the triangle toward its panel; exiting the triangle or stalling 300ms closes it.
 
 ## FullScreenModal
 
@@ -237,7 +237,7 @@ Props: `value?: Date | null`, `defaultValue?` (defaults to today; pass `null` to
 </FullScreenModal>
 ```
 
-Props on the root: `open?`, `defaultOpen?`, `onOpenChange?`. Locks body scroll while open; closes on Escape or the built-in Close button.
+Props on the root: `fullscreenModal?: boolean` (the official property — toggles the modal open/closed; `open?` is an alias), `defaultOpen?`, `onOpenChange?`, and `variant?: 'default' | 'slide'` (default `'default'` fades; `'slide'` enters and leaves by sliding up from the bottom edge over 300ms, per the official example). Locks body scroll while open; closes on Escape or the built-in Close button.
 
 ## HoverCard
 

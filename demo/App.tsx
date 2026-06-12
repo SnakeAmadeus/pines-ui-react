@@ -35,7 +35,7 @@ import {
   DropdownMenuRadioGroup,
   DropdownMenuRadioItem,
   DropdownMenuSeparator,
-  DropdownMenuSub,
+  DropdownMenuSubmenu,
   DropdownMenuTrigger,
   FullScreenModal,
   FullScreenModalContent,
@@ -98,6 +98,7 @@ import {
   type BreadcrumbsSeparator,
   type ButtonProps,
   type ContextMenuVariant,
+  type FullScreenModalVariant,
   type ToastPosition,
   type ToastType,
   type TooltipPosition,
@@ -306,9 +307,9 @@ function renderDropdownEntries(entries: MenuEntry[]): ReactNode {
         return <DropdownMenuSeparator key={i} />;
       case 'sub':
         return (
-          <DropdownMenuSub key={i} label={entry.label} icon={entry.icon}>
+          <DropdownMenuSubmenu key={i} label={entry.label} icon={entry.icon}>
             {renderDropdownEntries(entry.entries)}
-          </DropdownMenuSub>
+          </DropdownMenuSubmenu>
         );
       case 'item':
         return (
@@ -582,6 +583,8 @@ export function App() {
   const [clipboardSuccessText, setClipboardSuccessText] = useState('#22c55e');
   const [clipboardShowText, setClipboardShowText] = useState(true);
   const [dropdownTheme, setDropdownTheme] = useState('light');
+  const [fsmOpen, setFsmOpen] = useState(false);
+  const [fsmVariant, setFsmVariant] = useState<FullScreenModalVariant>('default');
   const [dropdownHoverBg, setDropdownHoverBg] = useState('#f5f5f5');
   const [dropdownHoverText, setDropdownHoverText] = useState('#404040');
   const [breadcrumbsBorder, setBreadcrumbsBorder] = useState(true);
@@ -1057,9 +1060,33 @@ export function App() {
           <Section
             id="full-screen-modal"
             title="Full Screen Modal"
-            description="A modal that covers the whole viewport, with Escape and a close button."
+            description="A modal that covers the whole viewport, with Escape and a close button. fullscreenModal binds the open state; 'slide' enters from the bottom."
+            knobs={
+              <>
+                <Knob label="variant">
+                  <select
+                    value={fsmVariant}
+                    onChange={(e) => setFsmVariant(e.target.value as FullScreenModalVariant)}
+                  >
+                    <option>default</option>
+                    <option>slide</option>
+                  </select>
+                </Knob>
+                <Knob label="fullscreenModal (state)">
+                  <input
+                    type="checkbox"
+                    checked={fsmOpen}
+                    onChange={(e) => setFsmOpen(e.target.checked)}
+                  />
+                </Knob>
+              </>
+            }
           >
-            <FullScreenModal>
+            <FullScreenModal
+              fullscreenModal={fsmOpen}
+              onOpenChange={setFsmOpen}
+              variant={fsmVariant}
+            >
               <FullScreenModalTrigger>
                 <SecondaryButton>Preview</SecondaryButton>
               </FullScreenModalTrigger>

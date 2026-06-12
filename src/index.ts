@@ -62,18 +62,19 @@ export {
   DropdownMenuRadioGroup,
   DropdownMenuRadioItem,
   DropdownMenuSeparator,
-  DropdownMenuSub,
+  DropdownMenuSubmenu,
   type DropdownMenuProps,
   type DropdownMenuItemProps,
   type DropdownMenuRadioGroupProps,
   type DropdownMenuRadioItemProps,
-  type DropdownMenuSubProps,
+  type DropdownMenuSubmenuProps,
 } from './components/PinesUIDropdownMenu';
 export {
   FullScreenModal,
   FullScreenModalTrigger,
   FullScreenModalContent,
   type FullScreenModalProps,
+  type FullScreenModalVariant,
 } from './components/PinesUIFullScreenModal';
 export {
   HoverCard,

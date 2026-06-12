@@ -127,23 +127,23 @@
 
   // the panel is revealed by the --open class (managed in JS with an open
   // delay + safe-triangle grace), not by raw CSS :hover
-  &__sub {
+  &__submenu {
     position: relative;
 
-    &--open > .pines-dropdown__sub-positioner {
+    &--open > .pines-dropdown__submenu-positioner {
       visibility: visible;
       opacity: 1;
       margin-right: 0;
     }
   }
 
-  &__sub-chevron {
+  &__submenu-chevron {
     width: 1rem;
     height: 1rem;
     margin-left: auto;
   }
 
-  &__sub-positioner {
+  &__submenu-positioner {
     position: absolute;
     top: 0;
     right: 0;
@@ -154,7 +154,7 @@
     transition: opacity 0.2s ease-out, margin 0.2s ease-out;
   }
 
-  &__sub-content {
+  &__submenu-content {
     z-index: 50;
     min-width: 8rem;
     width: 10rem;

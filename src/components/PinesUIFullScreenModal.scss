@@ -20,6 +20,24 @@
     transition: opacity 0.1s ease-in;
   }
 
+  // the official slide example: enters/leaves from the bottom edge
+  &--slide {
+    opacity: 1;
+    transform: translateY(100%);
+    transition: transform 0.3s ease-out;
+
+    &.pines-fullscreen-modal--enter {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    &.pines-fullscreen-modal--leave {
+      opacity: 1;
+      transform: translateY(100%);
+      transition: transform 0.3s ease-in;
+    }
+  }
+
   &__trigger {
     display: inline-flex;
   }

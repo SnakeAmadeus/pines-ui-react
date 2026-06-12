@@ -11,31 +11,42 @@ import { cx } from '../internal/cx';
 import { useMountTransition } from '../internal/useMountTransition';
 import './PinesUIFullScreenModal.scss';
 
+export type FullScreenModalVariant = 'default' | 'slide';
+
 interface FullScreenModalContextValue {
   open: boolean;
   setOpen: (open: boolean) => void;
+  variant: FullScreenModalVariant;
 }
 
 const FullScreenModalContext = createContext<FullScreenModalContextValue | null>(null);
 
 export interface FullScreenModalProps {
+  /** Controlled open state (the official fullscreenModal property). */
+  fullscreenModal?: boolean;
+  /** Alias of fullscreenModal. */
   open?: boolean;
   defaultOpen?: boolean;
   onOpenChange?: (open: boolean) => void;
+  /** 'slide' enters/leaves by sliding up from the bottom (official example). */
+  variant?: FullScreenModalVariant;
   children: ReactNode;
 }
 
 export function FullScreenModal({
+  fullscreenModal,
   open,
   defaultOpen = false,
   onOpenChange,
+  variant = 'default',
   children,
 }: FullScreenModalProps) {
   const [internal, setInternal] = useState(defaultOpen);
-  const isOpen = open ?? internal;
+  const controlled = open ?? fullscreenModal;
+  const isOpen = controlled ?? internal;
 
   const setOpen = (next: boolean) => {
-    if (open === undefined) setInternal(next);
+    if (controlled === undefined) setInternal(next);
     onOpenChange?.(next);
   };
 
@@ -54,7 +65,7 @@ export function FullScreenModal({
   }, [isOpen]);
 
   return (
-    <FullScreenModalContext.Provider value={{ open: isOpen, setOpen }}>
+    <FullScreenModalContext.Provider value={{ open: isOpen, setOpen, variant }}>
       {children}
     </FullScreenModalContext.Provider>
   );
@@ -80,15 +91,20 @@ export function FullScreenModalContent({
   children,
   ...rest
 }: HTMLAttributes<HTMLDivElement>) {
-  const { open, setOpen } = useFullScreenModalContext('FullScreenModalContent');
-  const { mounted, stage } = useMountTransition(open, 150);
+  const { open, setOpen, variant } = useFullScreenModalContext('FullScreenModalContent');
+  const { mounted, stage } = useMountTransition(open, variant === 'slide' ? 300 : 150);
   if (!mounted) return null;
 
   return createPortal(
     <div
       role="dialog"
       aria-modal="true"
-      className={cx('pines-fullscreen-modal', `pines-fullscreen-modal--${stage}`, className)}
+      className={cx(
+        'pines-fullscreen-modal',
+        variant === 'slide' && 'pines-fullscreen-modal--slide',
+        `pines-fullscreen-modal--${stage}`,
+        className,
+      )}
       {...rest}
     >
       <button type="button" className="pines-fullscreen-modal__close" onClick={() => setOpen(false)}>

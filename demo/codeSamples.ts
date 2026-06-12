@@ -140,9 +140,9 @@ const [person, setPerson] = useState('Adam Wathan');
     <DropdownMenuItem icon={<UserIcon />} shortcut="⇧⌘P">Profile</DropdownMenuItem>
     {/* submenus use safe-triangle aiming; items auto-align when any
         sibling has an icon, check, or radio dot */}
-    <DropdownMenuSub label="Invite users" icon={<UserPlusIcon />}>
+    <DropdownMenuSubmenu label="Invite users" icon={<UserPlusIcon />}>
       <DropdownMenuItem icon={<MailIcon />}>Email</DropdownMenuItem>
-    </DropdownMenuSub>
+    </DropdownMenuSubmenu>
     <DropdownMenuItem disabled>API</DropdownMenuItem>
     <DropdownMenuItem checked keepOpen onSelect={toggle}>Notifications</DropdownMenuItem>
     {/* hover colors are per item */}
@@ -155,7 +155,13 @@ const [person, setPerson] = useState('Adam Wathan');
   </DropdownMenuContent>
 </DropdownMenu>`,
 
-  'full-screen-modal': `<FullScreenModal>
+  'full-screen-modal': `const [open, setOpen] = useState(false);
+
+<FullScreenModal
+  fullscreenModal={open}      // boolean toggling the modal open/closed
+  onOpenChange={setOpen}
+  variant="default"           // 'slide' enters/leaves from the bottom
+>
   <FullScreenModalTrigger>
     <Button>Preview</Button>
   </FullScreenModalTrigger>
