@@ -11,6 +11,7 @@ import {
   type ReactNode,
 } from 'react';
 import { cx } from '../internal/cx';
+import { useBodyScrollLock } from '../internal/useBodyScrollLock';
 import { useClickAway } from '../internal/useClickAway';
 import './PinesUIContextMenu.scss';
 
@@ -155,16 +156,14 @@ export function ContextMenu({
     setPositioned(true);
   }, [isOpen, tick]);
 
-  // official x-init behavior: lock body scroll while open, close on resize
+  // official x-init behavior: lock body scroll while open (scrollbar-width
+  // compensated, so no layout shift) and close on resize
+  useBodyScrollLock(isOpen);
   useEffect(() => {
     if (!isOpen) return;
-    document.body.style.overflow = 'hidden';
     const onResize = () => setOpen(false);
     window.addEventListener('resize', onResize);
-    return () => {
-      document.body.style.overflow = '';
-      window.removeEventListener('resize', onResize);
-    };
+    return () => window.removeEventListener('resize', onResize);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isOpen]);
 
