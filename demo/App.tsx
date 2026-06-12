@@ -116,6 +116,9 @@ import {
   buttonText as defaultButtonText,
   cardData,
   checkboxLabel,
+  comboboxItems,
+  comboboxPlaceholder,
+  comboboxSearchPlaceholder,
   commandGroups,
   contextMenuEntries,
   contextMenuOptions,
@@ -543,6 +546,7 @@ export function App() {
   const [buttonTextColor, setButtonTextColor] = useState('#ffffff');
   const [buttonIcon, setButtonIcon] = useState<'none' | 'before' | 'after'>('none');
   const [bannerVisible, setBannerVisible] = useState(true);
+  const [checkboxChecked, setCheckboxChecked] = useState(true);
   const [breadcrumbsBorder, setBreadcrumbsBorder] = useState(true);
   const [breadcrumbsSeparator, setBreadcrumbsSeparator] = useState<BreadcrumbsSeparator>('>');
   const [badgeText, setBadgeText] = useState(defaultBadgeText);
@@ -829,19 +833,45 @@ export function App() {
             </Card>
           </Section>
 
-          <Section id="checkbox" title="Checkbox" description="A styled checkbox with a label.">
-            <Checkbox defaultChecked>{checkboxLabel}</Checkbox>
+          <Section
+            id="checkbox"
+            title="Checkbox"
+            description="A styled checkbox with a label; the checked value binds to a React state."
+            knobs={
+              <>
+                <Knob label="checked (same state)">
+                  <input
+                    type="checkbox"
+                    checked={checkboxChecked}
+                    onChange={(e) => setCheckboxChecked(e.target.checked)}
+                  />
+                </Knob>
+                <Knob label="state value">
+                  <code>{String(checkboxChecked)}</code>
+                </Knob>
+              </>
+            }
+          >
+            <Checkbox
+              checked={checkboxChecked}
+              onChange={(e) => setCheckboxChecked(e.target.checked)}
+            >
+              {checkboxLabel}
+            </Checkbox>
           </Section>
 
           <Section
             id="combobox"
             title="Combobox"
-            description="The simpler select variant: a toggle button with a hoverable option list."
+            description="A searchable combobox: the trigger opens a panel whose search input filters the items."
             tall
           >
-            <Combobox placeholder={selectPlaceholder}>
-              {selectItems.map((item) => (
-                <ComboboxItem key={item.value} value={item.value} disabled={item.disabled}>
+            <Combobox
+              placeholder={comboboxPlaceholder}
+              searchPlaceholder={comboboxSearchPlaceholder}
+            >
+              {comboboxItems.map((item) => (
+                <ComboboxItem key={item.value} value={item.value}>
                   {item.title}
                 </ComboboxItem>
               ))}

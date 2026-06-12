@@ -70,6 +70,17 @@ export const selectItems = [
 ];
 export const selectPlaceholder = 'Select Item';
 
+// combobox (the searchable variant on the official demo page)
+export const comboboxItems = [
+  { title: 'Next.js', value: 'nextjs' },
+  { title: 'SvelteKit', value: 'sveltekit' },
+  { title: 'Nuxt.js', value: 'nuxtjs' },
+  { title: 'Remix', value: 'remix' },
+  { title: 'Astro', value: 'astro' },
+];
+export const comboboxPlaceholder = 'Select framework...';
+export const comboboxSearchPlaceholder = 'Search framework...';
+
 // hover-card.html
 export const hoverCardData = {
   handle: '@thedevdojo',

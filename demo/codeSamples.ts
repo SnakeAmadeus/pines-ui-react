@@ -68,15 +68,25 @@ export const codeSamples: Record<string, string> = {
   </CardContent>
 </Card>`,
 
-  checkbox: `<Checkbox defaultChecked onChange={(e) => console.log(e.target.checked)}>
+  checkbox: `// the checked value binds to a React state
+const [checked, setChecked] = useState(true);
+
+<Checkbox checked={checked} onChange={(e) => setChecked(e.target.checked)}>
   Checkbox
 </Checkbox>`,
 
-  combobox: `<Combobox placeholder="Select Item" onValueChange={(v) => console.log(v)}>
-  <ComboboxItem value="milk">Milk</ComboboxItem>
-  <ComboboxItem value="eggs">Eggs</ComboboxItem>
-  <ComboboxItem value="cheese">Cheese</ComboboxItem>
-  {/* item children must be plain strings */}
+  combobox: `<Combobox
+  placeholder="Select framework..."
+  searchPlaceholder="Search framework..."
+  onValueChange={(v) => console.log(v)}
+>
+  <ComboboxItem value="nextjs">Next.js</ComboboxItem>
+  <ComboboxItem value="sveltekit">SvelteKit</ComboboxItem>
+  <ComboboxItem value="nuxtjs">Nuxt.js</ComboboxItem>
+  <ComboboxItem value="remix">Remix</ComboboxItem>
+  <ComboboxItem value="astro">Astro</ComboboxItem>
+  {/* typing in the panel's search input filters the items;
+      ↑ ↓ Enter Esc supported; item children must be plain strings */}
 </Combobox>`,
 
   command: `<Command placeholder="Type a command or search..." onSelect={(v) => run(v)}>

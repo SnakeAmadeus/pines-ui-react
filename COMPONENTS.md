@@ -119,21 +119,30 @@ The card has a default `max-width: 380px`; override via `className`/`style`.
 ## Checkbox
 
 ```tsx
-<Checkbox defaultChecked onChange={…}>Checkbox label</Checkbox>
+const [checked, setChecked] = useState(true);
+
+<Checkbox checked={checked} onChange={(e) => setChecked(e.target.checked)}>
+  Checkbox label
+</Checkbox>
 ```
 
-Standard input attributes are forwarded; `children` is the label.
+Standard input attributes are forwarded (it's a real native checkbox), so it works controlled — as above, bound to a React state — or uncontrolled via `defaultChecked`. `children` is the label.
 
 ## Combobox
 
 ```tsx
-<Combobox placeholder="Select Item" onValueChange={…}>
-  <ComboboxItem value="milk">Milk</ComboboxItem>
-  <ComboboxItem value="eggs" disabled>Eggs</ComboboxItem>
+<Combobox
+  placeholder="Select framework..."
+  searchPlaceholder="Search framework..."
+  onValueChange={…}
+>
+  <ComboboxItem value="nextjs">Next.js</ComboboxItem>
+  <ComboboxItem value="sveltekit">SvelteKit</ComboboxItem>
+  <ComboboxItem value="astro" disabled>Astro</ComboboxItem>
 </Combobox>
 ```
 
-The simpler, hover-driven variant of Select (no keyboard navigation). Root props: `value?`, `defaultValue?`, `onValueChange?`, `placeholder?`. Item children must be a plain string.
+A searchable combobox (matching the official demo): the trigger button opens a panel with a search input that filters the items as you type. Arrow Up/Down move the highlight, Enter selects, Escape or click-away closes; an empty search result shows `emptyMessage`. Root props: `value?`, `defaultValue?`, `onValueChange?`, `placeholder?`, `searchPlaceholder?`, `emptyMessage?`. Item children must be a plain string (the label is what the search matches against). For the keyboard-driven list without search, use `Select`.
 
 ## Command
 

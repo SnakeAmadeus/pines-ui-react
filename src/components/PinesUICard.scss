@@ -31,8 +31,13 @@
     letter-spacing: -0.025em;
   }
 
+  // matches the official demo's computed style: 16px/24px type,
+  // 20px bottom margin, muted neutral-500 text
   &__description {
     margin: 0 0 1.25rem;
+    font-size: $text-base;
+    line-height: $leading-base;
     color: $neutral-500;
+    -webkit-font-smoothing: antialiased;
   }
 }
