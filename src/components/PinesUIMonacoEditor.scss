@@ -18,6 +18,11 @@
   box-sizing: border-box;
   background-color: #0c1021;
 
+  &--round {
+    border-radius: 8px;
+    overflow: hidden;
+  }
+
   &__loader {
     position: absolute;
     inset: 0;

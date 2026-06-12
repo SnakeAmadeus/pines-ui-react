@@ -309,29 +309,42 @@ Track children are duplicated automatically for a seamless loop, and tracks cent
 ## Menubar
 
 ```tsx
-<Menubar>
-  <MenubarMenu label="File">
+const [open, setOpen] = useState(false);
+const [menu, setMenu] = useState<string | null>(null);
+
+<Menubar menuBarOpen={open} onOpenChange={setOpen} menuBarMenu={menu} onMenuChange={setMenu}>
+  <MenubarMenu label="File" value="file">
     <MenubarItem shortcut="⌘T" onSelect={…}>New Tab</MenubarItem>
     <MenubarItem disabled>New Incognito Window</MenubarItem>
     <MenubarSeparator />
-    <MenubarSub label="Share">
+    <MenubarSubmenu label="Share">
       <MenubarItem>Email link</MenubarItem>
-    </MenubarSub>
+    </MenubarSubmenu>
   </MenubarMenu>
-  <MenubarMenu label="View">
-    <MenubarItem checked>Always Show Bookmarks Bar</MenubarItem>
-    <MenubarItem inset shortcut="⌘R">Reload</MenubarItem>
+  <MenubarMenu label="Profiles" value="profiles">
+    <MenubarLabel>Switch profile</MenubarLabel>
+    <MenubarRadioGroup value={profile} onValueChange={setProfile}>
+      <MenubarRadioItem value="Taylor Otwell">Taylor Otwell</MenubarRadioItem>
+    </MenubarRadioGroup>
   </MenubarMenu>
 </Menubar>
 ```
 
-Click a top-level label to open; once open, hovering switches menus; click-away closes. `MenubarItem` props: `shortcut?`, `disabled?`, `checked?` (check mark in the gutter), `inset?` (aligns with checkable items), `onSelect?`. `MenubarSub` reveals its children on hover.
+Click a top-level label to open; once open, hovering switches menus; click-away closes.
+
+- **Official properties** — `menuBarOpen?` (controlled open state, pair with `onOpenChange`) and `menuBarMenu?` (the currently opened menu, e.g. `'file'`, pair with `onMenuChange`); give each `MenubarMenu` a stable `value` so the reported names are meaningful.
+- **Items** — `MenubarItem` props: `shortcut?`, `disabled?`, `checked?` (gutter check or `indicator="dot"`), `onSelect?`, and per-item `hoverBgColor?`/`hoverTextColor?` (any CSS color; default the normal shade). `MenubarSubmenu` rows accept the same hover props; `MenubarLabel` is a non-interactive heading row.
+- **Radio groups** — `MenubarRadioGroup` (`value?`/`defaultValue?`/`onValueChange?`) with `MenubarRadioItem`s: single-select dot state bindable to external React state.
+- **Alignment** — no manual inset: when any sibling on a menu (or submenu) level carries a gutter mark, the other items inset automatically so all texts align.
+- **Submenu aiming (safe triangle)** — `MenubarSubmenu` opens after a 100ms hover delay and stays open while the pointer travels inside the triangle toward its panel.
 
 ## Modal
 
 ```tsx
-<Modal onOpenChange={…}>
-  <ModalTrigger><Button variant="secondary">Open</Button></ModalTrigger>
+const [open, setOpen] = useState(false);
+
+<Modal modalOpen={open} onOpenChange={setOpen} variant="white-blur">
+  <ModalTrigger><Button>Open</Button></ModalTrigger>
   <ModalContent>
     <ModalTitle>Modal Title</ModalTitle>
     <p>This is placeholder text.</p>
@@ -339,21 +352,31 @@ Click a top-level label to open; once open, hovering switches menus; click-away 
 </Modal>
 ```
 
-Root props: `open?`, `defaultOpen?`, `onOpenChange?`. `ModalContent` props: `hideCloseButton?`. Renders into `document.body` via a portal; closes on Escape and overlay click.
+Root props: `modalOpen?: boolean` (the official property — toggles the modal open/closed; `open?` is an alias), `defaultOpen?`, `onOpenChange?`, and `variant?: 'default' | 'white-blur' | 'dim-blur'`. `white-blur` uses a blurred white overlay with a bordered panel sliding down slightly; `dim-blur` uses a blurred dark overlay with a translucent blurred panel scaling in from 90% — both per the official examples. `ModalContent` props: `hideCloseButton?`. Renders into `document.body` via a portal; closes on Escape and overlay click.
 
 ## MonacoEditor
 
 ```tsx
+const monacoRef = useRef<MonacoEditorHandle>(null);
+
 <MonacoEditor
-  language="html"
-  defaultValue="<div>Hello</div>"
+  ref={monacoRef}
+  monacoContent="<div>Hello</div>"
+  monacoLanguage="html"
+  monacoPlaceholder
+  monacoPlaceholderText="Start typing here"
+  monacoLoader
+  monacoFontSize={15}
+  monacoId="my-editor"
+  monacoEditor={(editor) => { /* attach Monaco events here */ }}
   onChange={(value) => …}
-  fontSize={15}
-  placeholder="Start typing here"
+  roundBorder
 />
 ```
 
-Loads the Monaco editor from the cdnjs CDN at runtime (no npm dependency) and registers the Pines "blackboard" theme. Props: `defaultValue?`, `language?` (default `'html'`), `onChange?`, `fontSize?`, `placeholder?`, `theme?`. Requires network access to the CDN.
+Loads the Monaco editor from the cdnjs CDN at runtime (no npm dependency) and registers the Pines "blackboard" theme. Requires network access to the CDN.
+
+Official property mapping: `monacoContent` (initial value), `monacoLanguage` (default `'html'`), `monacoPlaceholder` (show a placeholder while empty, default `true`), `monacoPlaceholderText`, `monacoLoader` (show the loading indicator until ready, default `true`), `monacoFontSize` (default 15), `monacoId` (unique element id for multiple editors; auto-generated when omitted), and `monacoEditor(editor)` — a callback receiving the live Monaco instance for attaching events. Via the component `ref` (`MonacoEditorHandle`): `monacoEditorFocus()`, `updatePlaceholder(value)`, and the raw `editor` instance. The loader script is added to `<head>` automatically once per page (the official `monacoEditorAddLoaderScriptToHead`). Extra props: `theme?` (default `'blackboard'`) and `roundBorder?` (8px border radius on the editor shell).
 
 ## NavigationMenu
 

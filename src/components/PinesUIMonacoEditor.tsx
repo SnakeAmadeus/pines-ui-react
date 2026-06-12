@@ -1,4 +1,12 @@
-import { useEffect, useRef, useState, type HTMLAttributes } from 'react';
+import {
+  useEffect,
+  useId,
+  useImperativeHandle,
+  useRef,
+  useState,
+  type HTMLAttributes,
+  type Ref,
+} from 'react';
 import { cx } from '../internal/cx';
 import './PinesUIMonacoEditor.scss';
 
@@ -43,7 +51,10 @@ declare global {
 
 let monacoPromise: Promise<any> | null = null;
 
-/** Loads monaco from the CDN once, shared by all editor instances. */
+/**
+ * The official monacoEditorAddLoaderScriptToHead, plus boot: loads monaco
+ * from the CDN once, shared by all editor instances on the page.
+ */
 function loadMonaco(): Promise<any> {
   if (monacoPromise) return monacoPromise;
   monacoPromise = new Promise((resolve) => {
@@ -76,42 +87,87 @@ function loadMonaco(): Promise<any> {
   return monacoPromise;
 }
 
+/** Methods callable through the component ref. */
+export interface MonacoEditorHandle {
+  /** The official monacoEditorFocus. */
+  monacoEditorFocus: () => void;
+  /** The official updatePlaceholder: re-evaluates placeholder visibility for a value. */
+  updatePlaceholder: (value: string) => void;
+  /** The live Monaco editor instance (null until loaded). */
+  editor: any | null;
+}
+
 export interface MonacoEditorProps extends Omit<HTMLAttributes<HTMLDivElement>, 'onChange'> {
-  defaultValue?: string;
-  language?: string;
+  /** The initial value inside the editor (the official monacoContent). */
+  monacoContent?: string;
+  /** Syntax highlighting language (the official monacoLanguage). */
+  monacoLanguage?: string;
+  /** Whether to show a placeholder when the editor is empty. */
+  monacoPlaceholder?: boolean;
+  /** The placeholder text (the official monacoPlaceholderText). */
+  monacoPlaceholderText?: string;
+  /** Whether to show the loading indicator until the editor is ready. */
+  monacoLoader?: boolean;
+  /** Editor font size in px (the official monacoFontSize). */
+  monacoFontSize?: number;
+  /** Unique element id, for multiple editors on one page (the official monacoId). */
+  monacoId?: string;
+  /** Called with the Monaco editor instance once created — attach your events here. */
+  monacoEditor?: (editor: any) => void;
   onChange?: (value: string) => void;
-  fontSize?: number;
-  placeholder?: string;
   /** Monaco theme name; 'blackboard' (the Pines theme) is pre-registered. */
   theme?: string;
+  /** Rounds the editor shell with an 8px border radius. */
+  roundBorder?: boolean;
+  ref?: Ref<MonacoEditorHandle>;
 }
 
 export function MonacoEditor({
-  defaultValue = '',
-  language = 'html',
+  monacoContent = '',
+  monacoLanguage = 'html',
+  monacoPlaceholder = true,
+  monacoPlaceholderText = 'Start typing here',
+  monacoLoader = true,
+  monacoFontSize = 15,
+  monacoId,
+  monacoEditor,
   onChange,
-  fontSize = 15,
-  placeholder = 'Start typing here',
   theme = 'blackboard',
+  roundBorder = false,
+  ref,
   className,
   ...rest
 }: MonacoEditorProps) {
+  const autoId = useId();
+  const id = monacoId ?? autoId;
   const [loading, setLoading] = useState(true);
-  const [empty, setEmpty] = useState(defaultValue === '');
+  const [empty, setEmpty] = useState(monacoContent === '');
   const hostRef = useRef<HTMLDivElement>(null);
   const editorRef = useRef<any>(null);
+
+  useImperativeHandle(
+    ref,
+    () => ({
+      monacoEditorFocus: () => editorRef.current?.focus(),
+      updatePlaceholder: (value: string) => setEmpty(value === ''),
+      get editor() {
+        return editorRef.current;
+      },
+    }),
+    [],
+  );
 
   useEffect(() => {
     let disposed = false;
     loadMonaco().then((monaco) => {
       if (disposed || !hostRef.current) return;
       const editor = monaco.editor.create(hostRef.current, {
-        value: defaultValue,
+        value: monacoContent,
         theme,
-        fontSize,
+        fontSize: monacoFontSize,
         lineNumbersMinChars: 3,
         automaticLayout: true,
-        language,
+        language: monacoLanguage,
       });
       editorRef.current = editor;
       editor.onDidChangeModelContent(() => {
@@ -119,6 +175,7 @@ export function MonacoEditor({
         setEmpty(value === '');
         onChange?.(value);
       });
+      monacoEditor?.(editor);
       setLoading(false);
     });
     return () => {
@@ -127,11 +184,15 @@ export function MonacoEditor({
       editorRef.current = null;
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [language, theme, fontSize]);
+  }, [monacoLanguage, theme, monacoFontSize]);
 
   return (
-    <div className={cx('pines-monaco', className)} {...rest}>
-      {loading && (
+    <div
+      id={id}
+      className={cx('pines-monaco', roundBorder && 'pines-monaco--round', className)}
+      {...rest}
+    >
+      {loading && monacoLoader && (
         <div className="pines-monaco__loader">
           <svg className="pines-monaco__spinner" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
             <circle className="pines-monaco__spinner-track" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth={4} />
@@ -145,13 +206,13 @@ export function MonacoEditor({
       )}
       <div className="pines-monaco__editor-wrap" style={{ visibility: loading ? 'hidden' : 'visible' }}>
         <div ref={hostRef} className="pines-monaco__editor" />
-        {empty && !loading && (
+        {monacoPlaceholder && empty && !loading && (
           <div
             className="pines-monaco__placeholder"
-            style={{ fontSize }}
+            style={{ fontSize: monacoFontSize }}
             onClick={() => editorRef.current?.focus()}
           >
-            {placeholder}
+            {monacoPlaceholderText}
           </div>
         )}
       </div>

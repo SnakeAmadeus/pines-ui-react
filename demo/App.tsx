@@ -49,9 +49,12 @@ import {
   MarqueeTrack,
   Menubar,
   MenubarItem,
+  MenubarLabel,
   MenubarMenu,
+  MenubarRadioGroup,
+  MenubarRadioItem,
   MenubarSeparator,
-  MenubarSub,
+  MenubarSubmenu,
   Modal,
   ModalContent,
   ModalTitle,
@@ -101,6 +104,8 @@ import {
   type ButtonProps,
   type ContextMenuVariant,
   type FullScreenModalVariant,
+  type ModalVariant,
+  type MonacoEditorHandle,
   type ToastPosition,
   type ToastType,
   type TooltipPosition,
@@ -330,13 +335,15 @@ function renderMenubarEntries(entries: MenuEntry[]): ReactNode {
         return <MenubarSeparator key={i} />;
       case 'sub':
         return (
-          <MenubarSub key={i} label={entry.label}>
+          <MenubarSubmenu key={i} label={entry.label}>
             {renderMenubarEntries(entry.entries)}
-          </MenubarSub>
+          </MenubarSubmenu>
         );
       case 'item':
+        // no inset needed — items align automatically when any sibling
+        // carries a gutter adornment
         return (
-          <MenubarItem key={i} shortcut={entry.shortcut} disabled={entry.disabled} inset={entry.inset}>
+          <MenubarItem key={i} shortcut={entry.shortcut} disabled={entry.disabled}>
             {entry.label}
           </MenubarItem>
         );
@@ -447,21 +454,48 @@ function ContextMenuSection() {
 function MenubarSection() {
   const [viewOptions, setViewOptions] = useState(menubarViewOptions.map((o) => o.checked));
   const [profile, setProfile] = useState(menubarProfileDefault);
+  const [menuBarOpen, setMenuBarOpen] = useState(false);
+  const [menuBarMenu, setMenuBarMenu] = useState<string | null>(null);
+  const [hoverBg, setHoverBg] = useState('#f5f5f5');
+  const [hoverText, setHoverText] = useState('#171717');
 
   return (
     <Section
       id="menubar"
       title="Menubar"
-      description="A desktop-app style menu bar: click to open, hover to switch menus, with checks, shortcuts, and submenus."
+      description="A desktop-app style menu bar: click to open, hover to switch menus, with checks, radio groups, safe-triangle submenus, and auto-aligned items."
+      knobs={
+        <>
+          <Knob label="menuBarOpen (state)">
+            <input
+              type="checkbox"
+              checked={menuBarOpen}
+              onChange={(e) => setMenuBarOpen(e.target.checked)}
+            />
+          </Knob>
+          <Knob label="menuBarMenu (state)">
+            <code>{menuBarMenu ?? 'null'}</code>
+          </Knob>
+          <Knob label="hover colors (profiles)">
+            <input type="color" value={hoverBg} onChange={(e) => setHoverBg(e.target.value)} />
+            <input type="color" value={hoverText} onChange={(e) => setHoverText(e.target.value)} />
+          </Knob>
+        </>
+      }
       tall
     >
-      <Menubar>
+      <Menubar
+        menuBarOpen={menuBarOpen}
+        onOpenChange={setMenuBarOpen}
+        menuBarMenu={menuBarMenu}
+        onMenuChange={setMenuBarMenu}
+      >
         {menubarMenus.map((menu) => (
-          <MenubarMenu key={menu.label} label={menu.label}>
+          <MenubarMenu key={menu.label} label={menu.label} value={menu.label.toLowerCase()}>
             {renderMenubarEntries(menu.entries)}
           </MenubarMenu>
         ))}
-        <MenubarMenu label="View">
+        <MenubarMenu label="View" value="view">
           {menubarViewOptions.map((option, i) => (
             <MenubarItem
               key={option.label}
@@ -476,21 +510,24 @@ function MenubarSection() {
           <MenubarSeparator />
           {renderMenubarEntries(menubarViewEntries)}
         </MenubarMenu>
-        <MenubarMenu label="Profiles">
-          {menubarProfiles.map((name) => (
-            <MenubarItem
-              key={name}
-              checked={profile === name}
-              indicator="dot"
-              onSelect={() => setProfile(name)}
-            >
-              {name}
-            </MenubarItem>
-          ))}
+        <MenubarMenu label="Profiles" value="profiles">
+          <MenubarLabel>Switch profile</MenubarLabel>
+          <MenubarRadioGroup value={profile} onValueChange={setProfile}>
+            {menubarProfiles.map((name) => (
+              <MenubarRadioItem
+                key={name}
+                value={name}
+                hoverBgColor={hoverBg}
+                hoverTextColor={hoverText}
+              >
+                {name}
+              </MenubarRadioItem>
+            ))}
+          </MenubarRadioGroup>
           <MenubarSeparator />
-          <MenubarItem inset>{menubarProfileActions[0]}</MenubarItem>
+          <MenubarItem>{menubarProfileActions[0]}</MenubarItem>
           <MenubarSeparator />
-          <MenubarItem inset>{menubarProfileActions[1]}</MenubarItem>
+          <MenubarItem>{menubarProfileActions[1]}</MenubarItem>
         </MenubarMenu>
       </Menubar>
     </Section>
@@ -590,6 +627,10 @@ export function App() {
   const [fsmSideImage, setFsmSideImage] = useState(true);
   const [fsmSidePos, setFsmSidePos] = useState<'left' | 'right'>('left');
   const [hoverCardHovered, setHoverCardHovered] = useState(false);
+  const [modalOpen, setModalOpen] = useState(false);
+  const [modalVariant, setModalVariant] = useState<ModalVariant>('default');
+  const [monacoRound, setMonacoRound] = useState(false);
+  const monacoRef = useRef<MonacoEditorHandle>(null);
   const [galleryOpened, setGalleryOpened] = useState(false);
   const [galleryIndex, setGalleryIndex] = useState(1);
   const galleryRef = useRef<ImageGalleryHandle>(null);
@@ -1256,9 +1297,30 @@ export function App() {
           <Section
             id="modal"
             title="Modal"
-            description="A centered dialog with overlay, scale/fade transitions, Escape, and click-away."
+            description="A centered dialog with overlay, scale/fade transitions, Escape, and click-away; modalOpen binds the open state, and the blur variants restyle the overlay and panel."
+            knobs={
+              <>
+                <Knob label="variant">
+                  <select
+                    value={modalVariant}
+                    onChange={(e) => setModalVariant(e.target.value as ModalVariant)}
+                  >
+                    <option>default</option>
+                    <option>white-blur</option>
+                    <option>dim-blur</option>
+                  </select>
+                </Knob>
+                <Knob label="modalOpen (state)">
+                  <input
+                    type="checkbox"
+                    checked={modalOpen}
+                    onChange={(e) => setModalOpen(e.target.checked)}
+                  />
+                </Knob>
+              </>
+            }
           >
-            <Modal>
+            <Modal modalOpen={modalOpen} onOpenChange={setModalOpen} variant={modalVariant}>
               <ModalTrigger>
                 <SecondaryButton>Open</SecondaryButton>
               </ModalTrigger>
@@ -1272,12 +1334,31 @@ export function App() {
           <Section
             id="monaco-editor"
             title="Monaco Editor"
-            description="A code editor powered by Monaco (loaded from a CDN at runtime) with the Pines 'blackboard' theme."
+            description="A code editor powered by Monaco (loaded from a CDN at runtime) with the Pines 'blackboard' theme and the official monaco* properties."
             plain
+            knobs={
+              <>
+                <Knob label="roundBorder">
+                  <input
+                    type="checkbox"
+                    checked={monacoRound}
+                    onChange={(e) => setMonacoRound(e.target.checked)}
+                  />
+                </Knob>
+                <Knob label="ref methods">
+                  <button onClick={() => monacoRef.current?.monacoEditorFocus()}>
+                    monacoEditorFocus()
+                  </button>
+                </Knob>
+              </>
+            }
           >
             <MonacoEditor
-              language="html"
-              placeholder="Start typing here"
+              ref={monacoRef}
+              monacoLanguage="html"
+              monacoPlaceholderText="Start typing here"
+              roundBorder={monacoRound}
+              monacoEditor={(editor) => console.log('monaco ready:', !!editor)}
               onChange={(value) => console.log('monaco:', value.length, 'chars')}
             />
           </Section>

@@ -8,8 +8,17 @@ import {
   type ReactNode,
 } from 'react';
 import { cx } from '../internal/cx';
+import {
+  LevelProvider,
+  hoverVars,
+  useLevelInset,
+  useRegisterAdornment,
+} from '../internal/menuLevel';
 import { useClickAway } from '../internal/useClickAway';
+import { useSubmenuAim } from '../internal/useSubmenuAim';
 import './PinesUIMenubar.scss';
+
+const HOVER_VAR = '--pines-menubar-hover';
 
 interface MenubarContextValue {
   open: boolean;
@@ -27,10 +36,39 @@ function useMenubarContext(component: string) {
   return ctx;
 }
 
-export function Menubar({ className, children, ...rest }: HTMLAttributes<HTMLDivElement>) {
-  const [open, setOpen] = useState(false);
-  const [activeMenu, setActiveMenu] = useState<string | null>(null);
+export interface MenubarProps extends HTMLAttributes<HTMLDivElement> {
+  /** Controlled open state (the official menuBarOpen). */
+  menuBarOpen?: boolean;
+  onOpenChange?: (open: boolean) => void;
+  /** Controlled currently-opened menu (the official menuBarMenu, e.g. 'file'). */
+  menuBarMenu?: string | null;
+  onMenuChange?: (menu: string | null) => void;
+}
+
+export function Menubar({
+  menuBarOpen,
+  onOpenChange,
+  menuBarMenu,
+  onMenuChange,
+  className,
+  children,
+  ...rest
+}: MenubarProps) {
+  const [internalOpen, setInternalOpen] = useState(false);
+  const [internalMenu, setInternalMenu] = useState<string | null>(null);
+  const open = menuBarOpen ?? internalOpen;
+  const activeMenu = menuBarMenu !== undefined ? menuBarMenu : internalMenu;
   const rootRef = useRef<HTMLDivElement>(null);
+
+  const setOpen = (next: boolean) => {
+    if (menuBarOpen === undefined) setInternalOpen(next);
+    onOpenChange?.(next);
+  };
+
+  const setMenu = (next: string | null) => {
+    if (menuBarMenu === undefined) setInternalMenu(next);
+    onMenuChange?.(next);
+  };
 
   useClickAway(rootRef, open, () => setOpen(false));
 
@@ -41,10 +79,10 @@ export function Menubar({ className, children, ...rest }: HTMLAttributes<HTMLDiv
         activeMenu,
         openMenu: (id) => {
           setOpen(true);
-          setActiveMenu(id);
+          setMenu(id);
         },
         // hovering switches menus, but only while the bar is already open
-        hoverMenu: (id) => setActiveMenu(id),
+        hoverMenu: (id) => setMenu(id),
         close: () => setOpen(false),
       }}
     >
@@ -58,11 +96,14 @@ export function Menubar({ className, children, ...rest }: HTMLAttributes<HTMLDiv
 export interface MenubarMenuProps extends HTMLAttributes<HTMLDivElement> {
   /** Label of the top-level button (File, Edit, ...). */
   label: ReactNode;
+  /** Stable menu id reported as menuBarMenu (e.g. 'file'); auto-generated when omitted. */
+  value?: string;
 }
 
-export function MenubarMenu({ label, className, children, ...rest }: MenubarMenuProps) {
+export function MenubarMenu({ label, value, className, children, ...rest }: MenubarMenuProps) {
   const ctx = useMenubarContext('MenubarMenu');
-  const id = useId();
+  const autoId = useId();
+  const id = value ?? autoId;
   const active = ctx.open && ctx.activeMenu === id;
 
   return (
@@ -75,7 +116,11 @@ export function MenubarMenu({ label, className, children, ...rest }: MenubarMenu
       >
         {label}
       </button>
-      {active && <div className="pines-menubar__dropdown">{children}</div>}
+      {active && (
+        <div className="pines-menubar__dropdown">
+          <LevelProvider>{children}</LevelProvider>
+        </div>
+      )}
     </div>
   );
 }
@@ -83,13 +128,14 @@ export function MenubarMenu({ label, className, children, ...rest }: MenubarMenu
 export interface MenubarItemProps extends HTMLAttributes<HTMLButtonElement> {
   shortcut?: ReactNode;
   disabled?: boolean;
-  /** Shows a check mark (or dot) in the inset gutter. */
+  /** Checkbox-style item: shows a check (or dot) in the gutter when true. */
   checked?: boolean;
   /** Gutter indicator style when checked. */
   indicator?: 'check' | 'dot';
-  /** Indents the label to align with checkable items. */
-  inset?: boolean;
   onSelect?: () => void;
+  /** Hover colors of this item; any CSS color. Defaults to the normal shade. */
+  hoverBgColor?: string;
+  hoverTextColor?: string;
 }
 
 export function MenubarItem({
@@ -97,24 +143,32 @@ export function MenubarItem({
   disabled,
   checked,
   indicator = 'check',
-  inset,
   onSelect,
+  hoverBgColor,
+  hoverTextColor,
   className,
+  style,
   children,
   ...rest
 }: MenubarItemProps) {
   const ctx = useMenubarContext('MenubarItem');
+  // checkable items reserve gutter space even while unchecked, so toggling
+  // doesn't shift the text; siblings inset automatically
+  const inset = useRegisterAdornment(checked !== undefined);
 
   return (
     <button
       type="button"
+      role={checked !== undefined ? 'menuitemcheckbox' : 'menuitem'}
+      aria-checked={checked}
       data-disabled={disabled || undefined}
       className={cx(
         'pines-menubar__item',
-        (inset || checked !== undefined) && 'pines-menubar__item--inset',
+        inset && 'pines-menubar__item--inset',
         disabled && 'pines-menubar__item--disabled',
         className,
       )}
+      style={{ ...hoverVars(HOVER_VAR, hoverBgColor, hoverTextColor), ...style }}
       onClick={() => {
         if (disabled) return;
         onSelect?.();
@@ -141,21 +195,158 @@ export function MenubarItem({
   );
 }
 
+// ---------------------------------------------------------------------------
+// Radio group
+
+interface RadioGroupContextValue {
+  value: string | null;
+  pick: (value: string) => void;
+}
+
+const RadioGroupContext = createContext<RadioGroupContextValue | null>(null);
+
+export interface MenubarRadioGroupProps {
+  /** Controlled selected value — bind this to your own React state. */
+  value?: string;
+  defaultValue?: string;
+  onValueChange?: (value: string) => void;
+  children: ReactNode;
+}
+
+export function MenubarRadioGroup({
+  value,
+  defaultValue,
+  onValueChange,
+  children,
+}: MenubarRadioGroupProps) {
+  const [internal, setInternal] = useState<string | null>(defaultValue ?? null);
+  const current = value !== undefined ? value : internal;
+
+  const pick = (next: string) => {
+    if (value === undefined) setInternal(next);
+    onValueChange?.(next);
+  };
+
+  return (
+    <RadioGroupContext.Provider value={{ value: current, pick }}>
+      {children}
+    </RadioGroupContext.Provider>
+  );
+}
+
+export interface MenubarRadioItemProps extends HTMLAttributes<HTMLButtonElement> {
+  value: string;
+  disabled?: boolean;
+  onSelect?: () => void;
+  /** Hover colors of this item; any CSS color. Defaults to the normal shade. */
+  hoverBgColor?: string;
+  hoverTextColor?: string;
+}
+
+export function MenubarRadioItem({
+  value,
+  disabled,
+  onSelect,
+  hoverBgColor,
+  hoverTextColor,
+  className,
+  style,
+  children,
+  ...rest
+}: MenubarRadioItemProps) {
+  const ctx = useMenubarContext('MenubarRadioItem');
+  const group = useContext(RadioGroupContext);
+  if (!group) throw new Error('MenubarRadioItem must be used inside <MenubarRadioGroup>');
+  const selected = group.value === value;
+  const inset = useRegisterAdornment(true);
+
+  return (
+    <button
+      type="button"
+      role="menuitemradio"
+      aria-checked={selected}
+      data-disabled={disabled || undefined}
+      className={cx(
+        'pines-menubar__item',
+        inset && 'pines-menubar__item--inset',
+        disabled && 'pines-menubar__item--disabled',
+        className,
+      )}
+      style={{ ...hoverVars(HOVER_VAR, hoverBgColor, hoverTextColor), ...style }}
+      onClick={() => {
+        if (disabled) return;
+        group.pick(value);
+        onSelect?.();
+        ctx.close();
+      }}
+      {...rest}
+    >
+      {selected && (
+        <span className="pines-menubar__check">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" className="pines-menubar__dot">
+            <circle cx="12" cy="12" r="10" />
+          </svg>
+        </span>
+      )}
+      <span>{children}</span>
+    </button>
+  );
+}
+
+// ---------------------------------------------------------------------------
+
+export function MenubarLabel({ className, ...rest }: HTMLAttributes<HTMLDivElement>) {
+  return <div className={cx('pines-menubar__label', className)} {...rest} />;
+}
+
 export function MenubarSeparator({ className, ...rest }: HTMLAttributes<HTMLDivElement>) {
   return <div role="separator" className={cx('pines-menubar__separator', className)} {...rest} />;
 }
 
-export interface MenubarSubProps extends HTMLAttributes<HTMLDivElement> {
+export interface MenubarSubmenuProps extends HTMLAttributes<HTMLDivElement> {
   label: ReactNode;
+  /** Hover colors of the submenu's own row; any CSS color. */
+  hoverBgColor?: string;
+  hoverTextColor?: string;
 }
 
-export function MenubarSub({ label, className, children, ...rest }: MenubarSubProps) {
+export function MenubarSubmenu({
+  label,
+  hoverBgColor,
+  hoverTextColor,
+  className,
+  children,
+  ...rest
+}: MenubarSubmenuProps) {
+  const inset = useLevelInset();
+  const wrapperRef = useRef<HTMLDivElement>(null);
+  const positionerRef = useRef<HTMLDivElement>(null);
+  // safe-triangle aiming: open delay + grace while traveling to the panel
+  const { open: subOpen, handleEnter, handleLeave } = useSubmenuAim(
+    wrapperRef,
+    positionerRef,
+    () => 'right',
+  );
+
   return (
-    <div className={cx('pines-menubar__sub', className)} {...rest}>
-      <div className="pines-menubar__item">
+    <div
+      ref={wrapperRef}
+      className={cx(
+        'pines-menubar__submenu',
+        subOpen && 'pines-menubar__submenu--open',
+        className,
+      )}
+      onMouseEnter={handleEnter}
+      onMouseLeave={handleLeave}
+      {...rest}
+    >
+      <div
+        className={cx('pines-menubar__item', inset && 'pines-menubar__item--inset')}
+        style={hoverVars(HOVER_VAR, hoverBgColor, hoverTextColor)}
+      >
         <span>{label}</span>
         <svg
-          className="pines-menubar__sub-chevron"
+          className="pines-menubar__submenu-chevron"
           xmlns="http://www.w3.org/2000/svg"
           viewBox="0 0 24 24"
           fill="none"
@@ -167,8 +358,11 @@ export function MenubarSub({ label, className, children, ...rest }: MenubarSubPr
           <polyline points="9 18 15 12 9 6" />
         </svg>
       </div>
-      <div className="pines-menubar__sub-positioner">
-        <div className="pines-menubar__sub-content">{children}</div>
+      <div ref={positionerRef} className="pines-menubar__submenu-positioner">
+        <div className="pines-menubar__submenu-content">
+          {/* a submenu is its own alignment level */}
+          <LevelProvider>{children}</LevelProvider>
+        </div>
       </div>
     </div>
   );

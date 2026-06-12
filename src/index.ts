@@ -99,13 +99,23 @@ export {
   Menubar,
   MenubarMenu,
   MenubarItem,
+  MenubarLabel,
+  MenubarRadioGroup,
+  MenubarRadioItem,
   MenubarSeparator,
-  MenubarSub,
+  MenubarSubmenu,
+  type MenubarProps,
   type MenubarMenuProps,
   type MenubarItemProps,
-  type MenubarSubProps,
+  type MenubarRadioGroupProps,
+  type MenubarRadioItemProps,
+  type MenubarSubmenuProps,
 } from './components/PinesUIMenubar';
-export { MonacoEditor, type MonacoEditorProps } from './components/PinesUIMonacoEditor';
+export {
+  MonacoEditor,
+  type MonacoEditorProps,
+  type MonacoEditorHandle,
+} from './components/PinesUIMonacoEditor';
 export {
   Modal,
   ModalTrigger,
@@ -113,6 +123,7 @@ export {
   ModalTitle,
   type ModalProps,
   type ModalContentProps,
+  type ModalVariant,
 } from './components/PinesUIModal';
 export {
   NavigationMenu,

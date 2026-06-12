@@ -91,11 +91,14 @@
     user-select: none;
     outline: none;
 
+    // customizable per item via hoverBgColor/hoverTextColor
     &:hover {
-      background-color: $neutral-100;
-      color: $neutral-900;
+      background-color: var(--pines-menubar-hover-bg, $neutral-100);
+      color: var(--pines-menubar-hover-text, $neutral-900);
     }
 
+    // applied automatically when any sibling on the level carries a
+    // gutter adornment (check or radio dot)
     &--inset {
       padding-left: 2rem;
     }
@@ -126,6 +129,13 @@
     }
   }
 
+  &__label {
+    padding: 0.375rem 0.5rem;
+    font-size: $text-sm;
+    line-height: $leading-sm;
+    font-weight: 600;
+  }
+
   &__shortcut {
     margin-left: auto;
     font-size: $text-xs;
@@ -144,23 +154,25 @@
     background-color: $neutral-200;
   }
 
-  &__sub {
+  // the panel is revealed by the --open class (managed in JS with an open
+  // delay + safe-triangle grace), not by raw CSS :hover
+  &__submenu {
     position: relative;
 
-    &:hover > .pines-menubar__sub-positioner {
+    &--open > .pines-menubar__submenu-positioner {
       visibility: visible;
       opacity: 1;
       margin-right: 0;
     }
   }
 
-  &__sub-chevron {
+  &__submenu-chevron {
     width: 1rem;
     height: 1rem;
     margin-left: auto;
   }
 
-  &__sub-positioner {
+  &__submenu-positioner {
     position: absolute;
     top: 0;
     right: 0;
@@ -171,7 +183,7 @@
     transition: opacity 0.2s ease-out, margin 0.2s ease-out;
   }
 
-  &__sub-content {
+  &__submenu-content {
     z-index: 50;
     min-width: 8rem;
     width: 8rem;

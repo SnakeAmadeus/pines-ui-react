@@ -11,27 +11,42 @@ import { cx } from '../internal/cx';
 import { useMountTransition } from '../internal/useMountTransition';
 import './PinesUIModal.scss';
 
+export type ModalVariant = 'default' | 'white-blur' | 'dim-blur';
+
 interface ModalContextValue {
   open: boolean;
   setOpen: (open: boolean) => void;
+  variant: ModalVariant;
 }
 
 const ModalContext = createContext<ModalContextValue | null>(null);
 
 export interface ModalProps {
-  /** Controlled open state. */
+  /** Controlled open state (the official modalOpen property). */
+  modalOpen?: boolean;
+  /** Alias of modalOpen. */
   open?: boolean;
   defaultOpen?: boolean;
   onOpenChange?: (open: boolean) => void;
+  /** Overlay/panel styling: blurred white, blurred dim, or the plain default. */
+  variant?: ModalVariant;
   children: ReactNode;
 }
 
-export function Modal({ open, defaultOpen = false, onOpenChange, children }: ModalProps) {
+export function Modal({
+  modalOpen,
+  open,
+  defaultOpen = false,
+  onOpenChange,
+  variant = 'default',
+  children,
+}: ModalProps) {
   const [internal, setInternal] = useState(defaultOpen);
-  const isOpen = open ?? internal;
+  const controlled = open ?? modalOpen;
+  const isOpen = controlled ?? internal;
 
   const setOpen = (next: boolean) => {
-    if (open === undefined) setInternal(next);
+    if (controlled === undefined) setInternal(next);
     onOpenChange?.(next);
   };
 
@@ -45,7 +60,11 @@ export function Modal({ open, defaultOpen = false, onOpenChange, children }: Mod
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isOpen]);
 
-  return <ModalContext.Provider value={{ open: isOpen, setOpen }}>{children}</ModalContext.Provider>;
+  return (
+    <ModalContext.Provider value={{ open: isOpen, setOpen, variant }}>
+      {children}
+    </ModalContext.Provider>
+  );
 }
 
 export function useModalContext(component: string) {
@@ -70,20 +89,29 @@ export interface ModalContentProps extends HTMLAttributes<HTMLDivElement> {
 }
 
 export function ModalContent({ hideCloseButton, className, children, ...rest }: ModalContentProps) {
-  const { open, setOpen } = useModalContext('ModalContent');
+  const { open, setOpen, variant } = useModalContext('ModalContent');
   const { mounted, stage } = useMountTransition(open, 300);
   if (!mounted) return null;
 
   return createPortal(
     <div className="pines-modal">
       <div
-        className={cx('pines-modal__overlay', `pines-modal__overlay--${stage}`)}
+        className={cx(
+          'pines-modal__overlay',
+          variant !== 'default' && `pines-modal__overlay--${variant}`,
+          `pines-modal__overlay--${stage}`,
+        )}
         onClick={() => setOpen(false)}
       />
       <div
         role="dialog"
         aria-modal="true"
-        className={cx('pines-modal__panel', `pines-modal__panel--${stage}`, className)}
+        className={cx(
+          'pines-modal__panel',
+          variant !== 'default' && `pines-modal__panel--${variant}`,
+          `pines-modal__panel--${stage}`,
+          className,
+        )}
         {...rest}
       >
         {!hideCloseButton && (

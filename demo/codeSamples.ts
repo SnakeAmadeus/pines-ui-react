@@ -235,25 +235,46 @@ galleryRef.current?.imageGalleryClose();`,
   {/* p / span / a inside default to rgb(226, 226, 226) text */}
 </Marquee>`,
 
-  menubar: `<Menubar>
-  <MenubarMenu label="File">
+  menubar: `const [open, setOpen] = useState(false);     // menuBarOpen
+const [menu, setMenu] = useState(null);       // menuBarMenu ('file', ...)
+const [profile, setProfile] = useState('Taylor Otwell');
+
+<Menubar
+  menuBarOpen={open} onOpenChange={setOpen}
+  menuBarMenu={menu} onMenuChange={setMenu}
+>
+  <MenubarMenu label="File" value="file">
     <MenubarItem shortcut="⌘T">New Tab</MenubarItem>
     <MenubarItem disabled>New Incognito Window</MenubarItem>
     <MenubarSeparator />
-    <MenubarSub label="Share">
+    {/* submenus use safe-triangle aiming */}
+    <MenubarSubmenu label="Share">
       <MenubarItem>Email link</MenubarItem>
-    </MenubarSub>
+    </MenubarSubmenu>
   </MenubarMenu>
-  <MenubarMenu label="View">
+  <MenubarMenu label="View" value="view">
+    {/* items auto-align when any sibling has a check/dot */}
     <MenubarItem checked onSelect={toggle}>Always Show Bookmarks Bar</MenubarItem>
-    <MenubarItem inset shortcut="⌘R">Reload</MenubarItem>
+    <MenubarItem shortcut="⌘R">Reload</MenubarItem>
   </MenubarMenu>
-  <MenubarMenu label="Profiles">
-    <MenubarItem checked indicator="dot">Taylor Otwell</MenubarItem>
+  <MenubarMenu label="Profiles" value="profiles">
+    <MenubarLabel>Switch profile</MenubarLabel>
+    <MenubarRadioGroup value={profile} onValueChange={setProfile}>
+      {/* hover colors are per item */}
+      <MenubarRadioItem value="Taylor Otwell" hoverBgColor="#eef2ff">
+        Taylor Otwell
+      </MenubarRadioItem>
+    </MenubarRadioGroup>
   </MenubarMenu>
 </Menubar>`,
 
-  modal: `<Modal onOpenChange={(open) => console.log(open)}>
+  modal: `const [open, setOpen] = useState(false);
+
+<Modal
+  modalOpen={open}        // boolean toggling the modal open/closed
+  onOpenChange={setOpen}
+  variant="default"       // 'white-blur' | 'dim-blur' restyle overlay + panel
+>
   <ModalTrigger>
     <Button>Open</Button>
   </ModalTrigger>
@@ -263,13 +284,26 @@ galleryRef.current?.imageGalleryClose();`,
   </ModalContent>
 </Modal>`,
 
-  'monaco-editor': `<MonacoEditor
-  language="html"
-  placeholder="Start typing here"
-  fontSize={15}
+  'monaco-editor': `const monacoRef = useRef<MonacoEditorHandle>(null);
+
+<MonacoEditor
+  ref={monacoRef}
+  monacoContent="<div>Hello</div>"     // initial value
+  monacoLanguage="html"
+  monacoPlaceholder                     // show placeholder when empty
+  monacoPlaceholderText="Start typing here"
+  monacoLoader                          // loading spinner until ready
+  monacoFontSize={15}
+  monacoId="my-editor"                  // unique id for multiple editors
+  monacoEditor={(editor) => editor.onDidBlurEditorWidget(() => …)}
   onChange={(value) => console.log(value)}
+  roundBorder                           // 8px border radius
 />
-{/* loads Monaco from the cdnjs CDN at runtime; 'blackboard' theme built in */}`,
+
+{/* via the ref */}
+monacoRef.current?.monacoEditorFocus();
+monacoRef.current?.updatePlaceholder('');
+{/* the loader script is added to <head> automatically, once per page */}`,
 
   'navigation-menu': `<NavigationMenu closeDelay={200}>
   <NavigationMenuItem label="Getting started">
