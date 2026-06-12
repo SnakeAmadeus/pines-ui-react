@@ -16,10 +16,16 @@ import {
   CardImage,
   CardTitle,
   Checkbox,
+  Combobox,
+  ComboboxItem,
+  Command,
+  CommandGroup,
+  CommandItem,
   ContextMenu,
   ContextMenuItem,
   ContextMenuSeparator,
   CopyToClipboard,
+  DatePicker,
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
@@ -33,8 +39,19 @@ import {
   HoverCard,
   HoverCardContent,
   HoverCardTrigger,
+  ImageGallery,
   Marquee,
+  Menubar,
+  MenubarItem,
+  MenubarMenu,
+  MenubarSeparator,
+  MenubarSub,
   Modal,
+  MonacoEditor,
+  NavigationMenu,
+  NavigationMenuContentLink,
+  NavigationMenuItem,
+  NavigationMenuLink,
   ModalContent,
   ModalTitle,
   ModalTrigger,
@@ -49,6 +66,7 @@ import {
   RadioGroupItem,
   RangeSlider,
   Rating,
+  RetroGrid,
   Select,
   SelectItem,
   SlideOver,
@@ -70,6 +88,7 @@ import {
   ToastProvider,
   Tooltip,
   TypingEffect,
+  Video,
   useToast,
   type ToastPosition,
   type ToastType,
@@ -132,13 +151,20 @@ const NAV: Array<[string, string]> = [
   ['button', 'Button'],
   ['card', 'Card'],
   ['checkbox', 'Checkbox'],
+  ['combobox', 'Combobox'],
+  ['command', 'Command'],
   ['context-menu', 'Context Menu'],
   ['copy-to-clipboard', 'Copy to Clipboard'],
+  ['date-picker', 'Date Picker'],
   ['dropdown-menu', 'Dropdown Menu'],
   ['full-screen-modal', 'Full Screen Modal'],
   ['hover-card', 'Hover Card'],
+  ['image-gallery', 'Image Gallery'],
   ['marquee', 'Marquee'],
+  ['menubar', 'Menubar'],
   ['modal', 'Modal'],
+  ['monaco-editor', 'Monaco Editor'],
+  ['navigation-menu', 'Navigation Menu'],
   ['pagination', 'Pagination'],
   ['popover', 'Popover'],
   ['progress', 'Progress'],
@@ -146,6 +172,7 @@ const NAV: Array<[string, string]> = [
   ['radio-group', 'Radio Group'],
   ['range-slider', 'Range Slider'],
   ['rating', 'Rating'],
+  ['retro-grid', 'Retro Grid'],
   ['select', 'Select'],
   ['slide-over', 'Slide Over'],
   ['switch', 'Switch'],
@@ -156,6 +183,7 @@ const NAV: Array<[string, string]> = [
   ['toast', 'Toast'],
   ['tooltip', 'Tooltip'],
   ['typing-effect', 'Typing Effect'],
+  ['video', 'Video'],
 ];
 
 const UserIcon = (
@@ -451,6 +479,55 @@ export function App() {
           </Section>
 
           <Section
+            id="combobox"
+            title="Combobox"
+            description="The simpler select variant: a toggle button with a hoverable option list."
+            tall
+          >
+            <Combobox placeholder="Select Item">
+              {['Milk', 'Eggs', 'Cheese', 'Bread', 'Apples'].map((item) => (
+                <ComboboxItem key={item} value={item.toLowerCase()}>
+                  {item}
+                </ComboboxItem>
+              ))}
+            </Combobox>
+          </Section>
+
+          <Section
+            id="command"
+            title="Command"
+            description="A command palette with search filtering, grouped items, and arrow-key navigation."
+            tall
+          >
+            <div style={{ width: '100%', maxWidth: '36rem' }}>
+              <Command onSelect={(value) => console.log('command:', value)}>
+                <CommandGroup heading="Suggestions">
+                  <CommandItem value="calendar" icon={CardIcon}>
+                    Calendar
+                  </CommandItem>
+                  <CommandItem value="emoji" icon={TerminalIcon}>
+                    Search Emoji
+                  </CommandItem>
+                  <CommandItem value="calculator" icon={CardIcon}>
+                    Calculator
+                  </CommandItem>
+                </CommandGroup>
+                <CommandGroup heading="Settings">
+                  <CommandItem value="profile" icon={UserIcon} shortcut="⌘P">
+                    Profile
+                  </CommandItem>
+                  <CommandItem value="billing" icon={CardIcon} shortcut="⌘B">
+                    Billing
+                  </CommandItem>
+                  <CommandItem value="keyboard-settings" icon={TerminalIcon} shortcut="⌘K" searchOnly>
+                    Keyboard Settings
+                  </CommandItem>
+                </CommandGroup>
+              </Command>
+            </div>
+          </Section>
+
+          <Section
             id="context-menu"
             title="Context Menu"
             description="Right-click the dashed area to open the menu at the cursor."
@@ -493,6 +570,18 @@ export function App() {
             description="Copies the given text and confirms with a temporary success state."
           >
             <CopyToClipboard text="npm install pines-ui-react" />
+          </Section>
+
+          <Section
+            id="date-picker"
+            title="Date Picker"
+            description="A calendar dropdown with month navigation, today highlighting, and multiple output formats."
+            tall
+          >
+            <DatePicker
+              format="M d, Y"
+              onValueChange={(date, formatted) => console.log('picked:', date, formatted)}
+            />
           </Section>
 
           <Section
@@ -593,6 +682,21 @@ export function App() {
           </Section>
 
           <Section
+            id="image-gallery"
+            title="Image Gallery"
+            description="A thumbnail grid that opens a lightbox with previous/next controls and arrow-key navigation."
+            tall
+          >
+            <ImageGallery
+              columns={5}
+              images={Array.from({ length: 5 }, (_, i) => ({
+                src: `https://cdn.devdojo.com/images/june2023/mountains-0${i + 1}.jpeg`,
+                alt: `Photo of Mountains ${i + 1}`,
+              }))}
+            />
+          </Section>
+
+          <Section
             id="marquee"
             title="Marquee"
             description="An infinitely scrolling strip; children are duplicated automatically for a seamless loop."
@@ -619,6 +723,48 @@ export function App() {
           </Section>
 
           <Section
+            id="menubar"
+            title="Menubar"
+            description="A desktop-app style menu bar: click to open, hover to switch menus, with checks, shortcuts, and submenus."
+            tall
+          >
+            <Menubar>
+              <MenubarMenu label="File">
+                <MenubarItem shortcut="⌘T">New Tab</MenubarItem>
+                <MenubarItem shortcut="⌘N">New Window</MenubarItem>
+                <MenubarItem disabled>New Incognito Window</MenubarItem>
+                <MenubarSeparator />
+                <MenubarSub label="Share">
+                  <MenubarItem>Email link</MenubarItem>
+                  <MenubarItem>Messages</MenubarItem>
+                  <MenubarItem>Notes</MenubarItem>
+                </MenubarSub>
+                <MenubarSeparator />
+                <MenubarItem shortcut="⌘P">Print</MenubarItem>
+              </MenubarMenu>
+              <MenubarMenu label="Edit">
+                <MenubarItem shortcut="⌘Z">Undo</MenubarItem>
+                <MenubarItem shortcut="⇧⌘Z">Redo</MenubarItem>
+                <MenubarSeparator />
+                <MenubarItem>Cut</MenubarItem>
+                <MenubarItem>Copy</MenubarItem>
+                <MenubarItem>Paste</MenubarItem>
+              </MenubarMenu>
+              <MenubarMenu label="View">
+                <MenubarItem checked>Always Show Bookmarks Bar</MenubarItem>
+                <MenubarItem checked={false}>Always Show Full URLs</MenubarItem>
+                <MenubarSeparator />
+                <MenubarItem inset shortcut="⌘R">
+                  Reload
+                </MenubarItem>
+                <MenubarItem inset disabled shortcut="⇧⌘R">
+                  Force Reload
+                </MenubarItem>
+              </MenubarMenu>
+            </Menubar>
+          </Section>
+
+          <Section
             id="modal"
             title="Modal"
             description="A centered dialog with overlay, scale/fade transitions, Escape, and click-away."
@@ -632,6 +778,94 @@ export function App() {
                 <p>This is placeholder text. Replace it with your own content.</p>
               </ModalContent>
             </Modal>
+          </Section>
+
+          <Section
+            id="monaco-editor"
+            title="Monaco Editor"
+            description="A code editor powered by Monaco (loaded from a CDN at runtime) with the Pines 'blackboard' theme."
+            plain
+          >
+            <MonacoEditor
+              language="html"
+              defaultValue={'<div>\n    Hello from Monaco\n</div>'}
+              onChange={(value) => console.log('monaco:', value.length, 'chars')}
+            />
+          </Section>
+
+          <Section
+            id="navigation-menu"
+            title="Navigation Menu"
+            description="A nav bar whose shared dropdown slides under the hovered trigger; panels are defined per item."
+            tall
+          >
+            <NavigationMenu>
+              <NavigationMenuItem label="Getting started">
+                <div style={{ display: 'flex', gap: '0.75rem', padding: '1.5rem', width: 'max-content' }}>
+                  <div
+                    style={{
+                      width: '12rem',
+                      borderRadius: '0.25rem',
+                      padding: '7rem 1.75rem 1.75rem',
+                      boxSizing: 'border-box',
+                      color: '#fff',
+                      background: 'linear-gradient(to bottom right, #262626, #000)',
+                    }}
+                  >
+                    <span style={{ display: 'block', fontWeight: 700 }}>Pines UI React</span>
+                    <span style={{ display: 'block', fontSize: '0.875rem', opacity: 0.6 }}>
+                      A React port of the Alpine and Tailwind UI library
+                    </span>
+                  </div>
+                  <div style={{ width: '18rem' }}>
+                    <NavigationMenuContentLink
+                      href="#navigation-menu"
+                      title="Introduction"
+                      description="Re-usable components rebuilt with React 19 and SCSS."
+                    />
+                    <NavigationMenuContentLink
+                      href="#navigation-menu"
+                      title="How to use"
+                      description="Install the package, import the components and stylesheet."
+                    />
+                    <NavigationMenuContentLink
+                      href="#navigation-menu"
+                      title="Contributing"
+                      description="All of these components are open-source."
+                    />
+                  </div>
+                </div>
+              </NavigationMenuItem>
+              <NavigationMenuItem label="Learn More">
+                <div style={{ display: 'flex', padding: '1.5rem', width: 'max-content' }}>
+                  <div style={{ width: '18rem' }}>
+                    <NavigationMenuContentLink
+                      href="#navigation-menu"
+                      title="React"
+                      description="The library for web and native user interfaces."
+                    />
+                    <NavigationMenuContentLink
+                      href="#navigation-menu"
+                      title="Pines UI"
+                      description="The original Alpine JS and Tailwind CSS library."
+                    />
+                  </div>
+                  <div style={{ width: '18rem' }}>
+                    <NavigationMenuContentLink
+                      href="#navigation-menu"
+                      title="SCSS"
+                      description="CSS with superpowers, used for all component styles."
+                    />
+                    <NavigationMenuContentLink
+                      href="#navigation-menu"
+                      title="Vite"
+                      description="Next generation frontend tooling powering the build."
+                    />
+                  </div>
+                </div>
+              </NavigationMenuItem>
+              <NavigationMenuLink href="#navigation-menu">Documentation</NavigationMenuLink>
+            </NavigationMenu>
           </Section>
 
           <Section
@@ -769,6 +1003,17 @@ export function App() {
             }
           >
             <Rating maxStars={ratingStars} />
+          </Section>
+
+          <Section
+            id="retro-grid"
+            title="Retro Grid"
+            description="An animated synthwave-style perspective grid background."
+            plain
+          >
+            <RetroGrid angle={60}>
+              <h1 style={{ fontSize: '3rem', fontWeight: 700, margin: 0 }}>Retro-Grid</h1>
+            </RetroGrid>
           </Section>
 
           <Section
@@ -977,6 +1222,21 @@ export function App() {
           >
             <TypingEffect
               texts={['React 19 is Amazing', 'It is Truly Awesome!', 'You Have to Try It!']}
+            />
+          </Section>
+
+          <Section
+            id="video"
+            title="Video"
+            description="A custom video player with auto-hiding controls, volume, seek bar, and fullscreen."
+            tall
+          >
+            <Video
+              sources={{
+                mp4: 'https://cdn.devdojo.com/pines/videos/coast.mp4',
+                webm: 'https://cdn.devdojo.com/pines/videos/coast.webm',
+                ogg: 'https://cdn.devdojo.com/pines/videos/coast.ogg',
+              }}
             />
           </Section>
         </main>

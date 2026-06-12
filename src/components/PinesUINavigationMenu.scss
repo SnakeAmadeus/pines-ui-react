@@ -1,0 +1,123 @@
+@use '../styles/core' as *;
+
+.pines-nav-menu {
+  position: relative;
+  z-index: 10;
+  width: auto;
+
+  &__bar {
+    position: relative;
+  }
+
+  &__list {
+    display: flex;
+    flex: 1;
+    align-items: center;
+    justify-content: center;
+    gap: 0.25rem;
+    margin: 0;
+    padding: 0.25rem;
+    list-style: none;
+    color: $neutral-700;
+    border: 1px solid rgba($neutral-200, 0.8);
+    border-radius: $rounded-md;
+  }
+
+  &__trigger,
+  &__link {
+    @include reset-button;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: max-content;
+    height: 2.5rem;
+    padding: 0.5rem 1rem;
+    box-sizing: border-box;
+    font-size: $text-sm;
+    line-height: $leading-sm;
+    font-weight: 500;
+    color: inherit;
+    text-decoration: none;
+    border-radius: $rounded-md;
+    transition: background-color 0.15s, color 0.15s;
+
+    &:hover {
+      color: $neutral-900;
+      background-color: $neutral-100;
+    }
+
+    &--active {
+      background-color: $neutral-100;
+    }
+  }
+
+  &__chevron {
+    position: relative;
+    top: 1px;
+    width: 0.75rem;
+    height: 0.75rem;
+    margin-left: 0.25rem;
+    transition: transform 0.3s ease-out;
+
+    &--open {
+      transform: rotate(-180deg);
+    }
+  }
+
+  &__dropdown {
+    position: absolute;
+    top: 0;
+    padding-top: 0.75rem;
+    transform: translate(-50%, 2.75rem) scale(0.9);
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 0.1s ease-out, transform 0.1s ease-out, left 0.2s ease-out,
+      margin-left 0.2s ease-out;
+
+    &--open {
+      visibility: visible;
+      opacity: 1;
+      transform: translate(-50%, 2.75rem) scale(1);
+    }
+  }
+
+  &__panel {
+    display: flex;
+    justify-content: center;
+    width: auto;
+    height: auto;
+    overflow: hidden;
+    background-color: #fff;
+    border: 1px solid rgba($neutral-200, 0.7);
+    border-radius: $rounded-md;
+    box-shadow: $shadow-sm;
+  }
+
+  &__content-link {
+    display: block;
+    padding: 0.75rem 0.875rem;
+    font-size: $text-sm;
+    line-height: $leading-sm;
+    text-decoration: none;
+    color: inherit;
+    border-radius: $rounded;
+
+    &:hover {
+      background-color: $neutral-100;
+    }
+  }
+
+  &__content-title {
+    display: block;
+    margin-bottom: 0.25rem;
+    font-weight: 500;
+    color: #000;
+  }
+
+  &__content-description {
+    display: block;
+    font-weight: 300;
+    line-height: 1.25rem;
+    opacity: 0.5;
+  }
+}

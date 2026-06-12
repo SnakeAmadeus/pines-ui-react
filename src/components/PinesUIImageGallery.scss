@@ -1,0 +1,129 @@
+@use '../styles/core' as *;
+
+.pines-gallery {
+  width: 100%;
+  user-select: none;
+
+  &__grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 1.25rem;
+    margin: 0 auto;
+    padding: 0;
+    max-width: 72rem;
+    list-style: none;
+
+    @media (min-width: 1024px) {
+      grid-template-columns: repeat(var(--pines-gallery-columns, 5), 1fr);
+    }
+  }
+
+  &__thumb {
+    display: block;
+    width: 100%;
+    height: auto;
+    object-fit: cover;
+    aspect-ratio: 5 / 6;
+    background-color: $gray-200;
+    border-radius: $rounded;
+    cursor: zoom-in;
+    user-select: none;
+
+    @media (min-width: 1024px) {
+      aspect-ratio: 2 / 3;
+    }
+
+    @media (min-width: 1280px) {
+      aspect-ratio: 3 / 4;
+    }
+  }
+
+  &__lightbox {
+    position: fixed;
+    inset: 0;
+    z-index: 99;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background-color: rgba(#000, 0.5);
+    cursor: zoom-out;
+    user-select: none;
+    opacity: 0;
+    transition: opacity 0.3s ease-in-out;
+
+    &--enter {
+      opacity: 1;
+    }
+
+    &--leave {
+      opacity: 0;
+    }
+  }
+
+  &__stage {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 91.666667%;
+    height: 91.666667%;
+
+    @media (min-width: 1280px) {
+      width: 80%;
+    }
+  }
+
+  &__full {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    object-position: center;
+    cursor: zoom-out;
+    transition: transform 0.3s ease-in-out;
+
+    .pines-gallery__lightbox--leave & {
+      transform: scale(0.5);
+    }
+  }
+
+  &__arrow {
+    @include reset-button;
+    position: absolute;
+    z-index: 10;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 3.5rem;
+    height: 3.5rem;
+    color: #fff;
+    border-radius: $rounded-full;
+    background-color: rgba(#fff, 0.1);
+
+    &:hover {
+      background-color: rgba(#fff, 0.2);
+    }
+
+    svg {
+      width: 1.5rem;
+      height: 1.5rem;
+    }
+
+    &--prev {
+      left: 0;
+      transform: translateX(2.5rem);
+
+      @media (min-width: 1280px) {
+        transform: translateX(-6rem);
+      }
+    }
+
+    &--next {
+      right: 0;
+      transform: translateX(-2.5rem);
+
+      @media (min-width: 1280px) {
+        transform: translateX(6rem);
+      }
+    }
+  }
+}

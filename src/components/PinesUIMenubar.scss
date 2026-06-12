@@ -1,0 +1,180 @@
+@use '../styles/core' as *;
+
+@keyframes pines-menubar-in {
+  from {
+    opacity: 0.9;
+    transform: translate(-2px, -0.25rem);
+  }
+  to {
+    opacity: 1;
+    transform: translate(-2px, 0);
+  }
+}
+
+.pines-menubar {
+  position: relative;
+  display: inline-block;
+  z-index: 50;
+
+  &__bar {
+    display: flex;
+    justify-content: space-between;
+    height: 2.5rem;
+    padding: 0.25rem;
+    box-sizing: border-box;
+    background-color: #fff;
+    border: 1px solid rgba($neutral-200, 0.8);
+    border-radius: $rounded-md;
+    color: $neutral-900;
+    user-select: none;
+  }
+
+  &__menu {
+    position: relative;
+    height: 100%;
+    cursor: default;
+  }
+
+  &__trigger {
+    @include reset-button;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 100%;
+    padding: 0.375rem 0.75rem;
+    font-size: $text-sm;
+    line-height: 1.25;
+    border-radius: $rounded;
+    cursor: default;
+
+    &:hover,
+    &--active {
+      background-color: $neutral-100;
+    }
+  }
+
+  &__dropdown {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    z-index: 50;
+    min-width: 8rem;
+    width: 12rem;
+    margin-top: 0.25rem;
+    padding: 0.25rem;
+    box-sizing: border-box;
+    font-size: $text-sm;
+    line-height: $leading-sm;
+    color: $neutral-800;
+    background-color: #fff;
+    border: 1px solid rgba($neutral-200, 0.7);
+    border-radius: $rounded-md;
+    box-shadow: $shadow-md;
+    transform: translateX(-2px);
+    animation: pines-menubar-in 0.1s linear;
+  }
+
+  &__item {
+    @include reset-button;
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    padding: 0.375rem 0.5rem;
+    box-sizing: border-box;
+    font-size: $text-sm;
+    line-height: $leading-sm;
+    text-align: left;
+    border-radius: $rounded;
+    cursor: default;
+    user-select: none;
+    outline: none;
+
+    &:hover {
+      background-color: $neutral-100;
+      color: $neutral-900;
+    }
+
+    &--inset {
+      padding-left: 2rem;
+    }
+
+    &--disabled {
+      opacity: 0.5;
+      pointer-events: none;
+    }
+  }
+
+  &__check {
+    position: absolute;
+    left: 0.5rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 0.875rem;
+    height: 0.875rem;
+
+    svg {
+      width: 1rem;
+      height: 1rem;
+    }
+  }
+
+  &__shortcut {
+    margin-left: auto;
+    font-size: $text-xs;
+    line-height: $leading-xs;
+    letter-spacing: 0.1em;
+    color: $neutral-400;
+  }
+
+  &__item:hover &__shortcut {
+    color: $neutral-600;
+  }
+
+  &__separator {
+    height: 1px;
+    margin: 0.25rem -0.25rem;
+    background-color: $neutral-200;
+  }
+
+  &__sub {
+    position: relative;
+
+    &:hover > .pines-menubar__sub-positioner {
+      visibility: visible;
+      opacity: 1;
+      margin-right: 0;
+    }
+  }
+
+  &__sub-chevron {
+    width: 1rem;
+    height: 1rem;
+    margin-left: auto;
+  }
+
+  &__sub-positioner {
+    position: absolute;
+    top: 0;
+    right: 0;
+    margin-right: 0.25rem;
+    transform: translateX(100%);
+    visibility: hidden;
+    opacity: 0;
+    transition: opacity 0.2s ease-out, margin 0.2s ease-out;
+  }
+
+  &__sub-content {
+    z-index: 50;
+    min-width: 8rem;
+    width: 8rem;
+    overflow: hidden;
+    padding: 0.25rem;
+    background-color: #fff;
+    border: 1px solid $gray-200;
+    border-radius: $rounded-md;
+    box-shadow: $shadow-md;
+  }
+}

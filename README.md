@@ -48,9 +48,9 @@ To use it in another project before publishing: `npm pack` here, then `npm insta
 
 ## Components
 
-Accordion, Alert, Badge, Banner, Breadcrumbs, Button, Card, Checkbox, Context Menu, Copy to Clipboard, Dropdown Menu, Full Screen Modal, Hover Card, Marquee, Modal, Pagination, Popover, Progress, Quote, Radio Group, Range Slider, Rating, Select, Slide Over, Switch, Table, Tabs, Text Input, Textarea, Toast, Tooltip, Typing Effect.
+Accordion, Alert, Badge, Banner, Breadcrumbs, Button, Card, Checkbox, Combobox, Command, Context Menu, Copy to Clipboard, Date Picker, Dropdown Menu, Full Screen Modal, Hover Card, Image Gallery, Marquee, Menubar, Modal, Monaco Editor, Navigation Menu, Pagination, Popover, Progress, Quote, Radio Group, Range Slider, Rating, Retro Grid, Select, Slide Over, Switch, Table, Tabs, Text Input, Textarea, Toast, Tooltip, Typing Effect, Video.
 
-Not yet ported from the original set: Command, Combobox, Date Picker, Image Gallery, Menubar, Monaco Editor, Navigation Menu, Retro Grid, Video.
+Note: Monaco Editor loads the editor runtime from the cdnjs CDN at runtime, so it needs network access; everything else is fully self-contained.
 
 ## License
 

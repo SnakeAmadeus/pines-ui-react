@@ -94,6 +94,34 @@ The card has a default `max-width: 380px`; override via `className`/`style`.
 
 Standard input attributes are forwarded; `children` is the label.
 
+## Combobox
+
+```tsx
+<Combobox placeholder="Select Item" onValueChange={…}>
+  <ComboboxItem value="milk">Milk</ComboboxItem>
+  <ComboboxItem value="eggs" disabled>Eggs</ComboboxItem>
+</Combobox>
+```
+
+The simpler, hover-driven variant of Select (no keyboard navigation). Root props: `value?`, `defaultValue?`, `onValueChange?`, `placeholder?`. Item children must be a plain string.
+
+## Command
+
+```tsx
+<Command placeholder="Type a command or search..." onSelect={(value) => …}>
+  <CommandGroup heading="Suggestions">
+    <CommandItem value="calendar" icon={<CalendarIcon />}>Calendar</CommandItem>
+    <CommandItem value="emoji">Search Emoji</CommandItem>
+  </CommandGroup>
+  <CommandGroup heading="Settings">
+    <CommandItem value="profile" shortcut="⌘P">Profile</CommandItem>
+    <CommandItem value="keyboard" shortcut="⌘K" searchOnly>Keyboard Settings</CommandItem>
+  </CommandGroup>
+</Command>
+```
+
+A command palette: typing filters items by title prefix; Arrow Up/Down moves the highlight, Enter selects. `CommandItem` props: `value`, `icon?`, `shortcut?`, `searchOnly?` (hidden until a search matches it — the original's `default: false`). Empty groups hide themselves. Item children must be a plain string.
+
 ## ContextMenu
 
 ```tsx
@@ -114,6 +142,17 @@ Standard input attributes are forwarded; `children` is the label.
 ```
 
 Props: `text` (required), `label?`, `copiedLabel?`, `notificationDuration?` (ms, default 3000).
+
+## DatePicker
+
+```tsx
+<DatePicker
+  format="M d, Y"
+  onValueChange={(date, formatted) => …}
+/>
+```
+
+Props: `value?: Date | null`, `defaultValue?` (defaults to today; pass `null` to start empty), `onValueChange?(date, formatted)`, `format?: 'M d, Y' | 'MM-DD-YYYY' | 'DD-MM-YYYY' | 'YYYY-MM-DD' | 'D d M, Y'`, `placeholder?`. The standalone `formatDate(date, format)` helper is also exported.
 
 ## DropdownMenu
 
@@ -157,6 +196,20 @@ Props on the root: `open?`, `defaultOpen?`, `onOpenChange?`. Locks body scroll w
 </HoverCard>
 ```
 
+## ImageGallery
+
+```tsx
+<ImageGallery
+  columns={5}
+  images={[
+    { src: '/photos/01.jpg', alt: 'Photo 1' },
+    { src: '/photos/02.jpg', alt: 'Photo 2' },
+  ]}
+/>
+```
+
+A thumbnail grid that opens a fullscreen lightbox. Click-away or Escape closes it; on-screen arrows or Arrow Left/Right navigate. Props: `images: { src, alt? }[]`, `columns?` (large-screen grid columns, default 5).
+
 ## Marquee
 
 ```tsx
@@ -167,6 +220,27 @@ Props on the root: `open?`, `defaultOpen?`, `onOpenChange?`. Locks body scroll w
 ```
 
 Children are duplicated automatically for a seamless loop. Props: `duration?` (seconds per loop, default 20), `fade?` (edge gradients, default true).
+
+## Menubar
+
+```tsx
+<Menubar>
+  <MenubarMenu label="File">
+    <MenubarItem shortcut="⌘T" onSelect={…}>New Tab</MenubarItem>
+    <MenubarItem disabled>New Incognito Window</MenubarItem>
+    <MenubarSeparator />
+    <MenubarSub label="Share">
+      <MenubarItem>Email link</MenubarItem>
+    </MenubarSub>
+  </MenubarMenu>
+  <MenubarMenu label="View">
+    <MenubarItem checked>Always Show Bookmarks Bar</MenubarItem>
+    <MenubarItem inset shortcut="⌘R">Reload</MenubarItem>
+  </MenubarMenu>
+</Menubar>
+```
+
+Click a top-level label to open; once open, hovering switches menus; click-away closes. `MenubarItem` props: `shortcut?`, `disabled?`, `checked?` (check mark in the gutter), `inset?` (aligns with checkable items), `onSelect?`. `MenubarSub` reveals its children on hover.
 
 ## Modal
 
@@ -181,6 +255,37 @@ Children are duplicated automatically for a seamless loop. Props: `duration?` (s
 ```
 
 Root props: `open?`, `defaultOpen?`, `onOpenChange?`. `ModalContent` props: `hideCloseButton?`. Renders into `document.body` via a portal; closes on Escape and overlay click.
+
+## MonacoEditor
+
+```tsx
+<MonacoEditor
+  language="html"
+  defaultValue="<div>Hello</div>"
+  onChange={(value) => …}
+  fontSize={15}
+  placeholder="Start typing here"
+/>
+```
+
+Loads the Monaco editor from the cdnjs CDN at runtime (no npm dependency) and registers the Pines "blackboard" theme. Props: `defaultValue?`, `language?` (default `'html'`), `onChange?`, `fontSize?`, `placeholder?`, `theme?`. Requires network access to the CDN.
+
+## NavigationMenu
+
+```tsx
+<NavigationMenu closeDelay={200}>
+  <NavigationMenuItem label="Getting started">
+    {/* any panel content; NavigationMenuContentLink gives the Pines link style */}
+    <div style={{ display: 'flex', padding: '1.5rem' }}>
+      <NavigationMenuContentLink href="/docs" title="Introduction" description="Re-usable components." />
+    </div>
+  </NavigationMenuItem>
+  <NavigationMenuItem label="Learn More">…</NavigationMenuItem>
+  <NavigationMenuLink href="/docs">Documentation</NavigationMenuLink>
+</NavigationMenu>
+```
+
+Hovering a trigger opens a shared dropdown that slides/recenters under it; moving the pointer away closes after `closeDelay` ms. `NavigationMenuItem` children become that trigger's panel; `NavigationMenuLink` is a plain link in the bar; `NavigationMenuContentLink` (`title`, `description?`) is the styled panel link.
 
 ## Pagination
 
@@ -249,6 +354,16 @@ A styled native `<input type="range">`; all input attributes are forwarded.
 ```
 
 Props: `maxStars?` (default 5), `value?`/`defaultValue?`/`onValueChange?`, `disabled?`, `showReset?` (default true).
+
+## RetroGrid
+
+```tsx
+<RetroGrid angle={60} duration={15}>
+  <h1>Retro-Grid</h1>
+</RetroGrid>
+```
+
+An animated synthwave perspective grid background; children are centered on top. Props: `angle?` (degrees, default 60), `duration?` (seconds per loop, default 15). The container defaults to `min-height: 420px`.
 
 ## Select
 
@@ -373,3 +488,15 @@ Props: `text: ReactNode`, `position?: 'top' | 'bottom' | 'left' | 'right'` (defa
 ```
 
 Props: `texts: string[]`, `typeSpeed?`, `cursorSpeed?`, `pauseEnd?`, `pauseStart?` (all ms).
+
+## Video
+
+```tsx
+<Video
+  sources={{ mp4: '/video.mp4', webm: '/video.webm' }}
+  poster="/poster.jpg"
+  autoHideControlsDelay={3000}
+/>
+```
+
+A custom video player: a centered play button before playback, click-to-toggle play, volume control that expands on hover, a seek bar with elapsed/total time, fullscreen, and controls that auto-hide after `autoHideControlsDelay` ms while playing. Props: `sources: { mp4?, webm?, ogg? }`, `poster?`, `autoHideControlsDelay?`. Default size is `max-width: 640px` with a 16:9 aspect ratio — override via `className`/`style`.

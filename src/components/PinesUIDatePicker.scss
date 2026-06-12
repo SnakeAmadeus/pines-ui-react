@@ -1,0 +1,171 @@
+@use '../styles/core' as *;
+
+.pines-date-picker {
+  position: relative;
+  width: 17rem;
+
+  &__input {
+    display: flex;
+    width: 100%;
+    height: 2.5rem;
+    padding: 0.5rem 0.75rem;
+    box-sizing: border-box;
+    font-size: $text-sm;
+    line-height: $leading-sm;
+    font-family: inherit;
+    color: $neutral-600;
+    background-color: #fff;
+    border: 1px solid $neutral-300;
+    border-radius: $rounded-md;
+    cursor: pointer;
+
+    &::placeholder {
+      color: $neutral-400;
+    }
+
+    &:focus {
+      border-color: $neutral-300;
+      @include focus-ring($neutral-400);
+    }
+  }
+
+  &__icon {
+    @include reset-button;
+    position: absolute;
+    top: 0;
+    right: 0;
+    padding: 0.5rem 0.75rem;
+    color: $neutral-400;
+
+    &:hover {
+      color: $neutral-500;
+    }
+
+    svg {
+      width: 1.5rem;
+      height: 1.5rem;
+    }
+  }
+
+  &__panel {
+    position: absolute;
+    top: 0;
+    left: 0;
+    z-index: 50;
+    width: 17rem;
+    max-width: 32rem;
+    margin-top: 3rem;
+    padding: 1rem;
+    box-sizing: border-box;
+    background-color: #fff;
+    border: 1px solid rgba($neutral-200, 0.7);
+    border-radius: $rounded-lg;
+    box-shadow: 0 1px 3px 0 rgb(0 0 0 / 0.1), 0 1px 2px -1px rgb(0 0 0 / 0.1);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  &__header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 0.5rem;
+  }
+
+  &__month {
+    font-size: $text-lg;
+    line-height: $leading-lg;
+    font-weight: 700;
+    color: $gray-800;
+  }
+
+  &__year {
+    margin-left: 0.25rem;
+    font-size: $text-lg;
+    line-height: $leading-lg;
+    font-weight: 400;
+    color: $gray-600;
+  }
+
+  &__nav {
+    @include reset-button;
+    display: inline-flex;
+    padding: 0.25rem;
+    border-radius: $rounded-full;
+    transition: background-color 0.1s ease-in-out;
+
+    &:hover {
+      background-color: $gray-100;
+    }
+
+    svg {
+      display: inline-flex;
+      width: 1.5rem;
+      height: 1.5rem;
+      color: $gray-400;
+    }
+  }
+
+  &__day-names {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    margin-bottom: 0.75rem;
+  }
+
+  &__day-name {
+    padding: 0 0.125rem;
+    font-size: $text-xs;
+    line-height: $leading-xs;
+    font-weight: 500;
+    text-align: center;
+    color: $gray-800;
+  }
+
+  &__days {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+  }
+
+  &__blank {
+    padding: 0.25rem;
+    font-size: $text-sm;
+    text-align: center;
+    border: 1px solid transparent;
+  }
+
+  &__day-cell {
+    padding: 0 0.125rem;
+    margin-bottom: 0.25rem;
+    aspect-ratio: 1 / 1;
+  }
+
+  &__day {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 1.75rem;
+    height: 1.75rem;
+    font-size: $text-sm;
+    line-height: 1;
+    text-align: center;
+    color: $gray-600;
+    border-radius: $rounded-full;
+    cursor: pointer;
+
+    &:hover {
+      background-color: $neutral-200;
+    }
+
+    &--today {
+      background-color: $neutral-200;
+    }
+
+    &--selected {
+      background-color: $neutral-800;
+      color: #fff;
+
+      &:hover {
+        background-color: rgba($neutral-800, 0.7);
+      }
+    }
+  }
+}

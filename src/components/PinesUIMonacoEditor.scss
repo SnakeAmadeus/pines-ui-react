@@ -1,0 +1,73 @@
+@use '../styles/core' as *;
+
+@keyframes pines-monaco-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.pines-monaco {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  width: 100%;
+  min-height: 250px;
+  padding-top: 0.75rem;
+  box-sizing: border-box;
+  background-color: #0c1021;
+
+  &__loader {
+    position: absolute;
+    inset: 0;
+    z-index: 20;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  &__spinner {
+    width: 1rem;
+    height: 1rem;
+    color: $gray-400;
+    animation: pines-monaco-spin 1s linear infinite;
+  }
+
+  &__spinner-track {
+    opacity: 0.25;
+  }
+
+  &__spinner-head {
+    opacity: 0.75;
+  }
+
+  &__editor-wrap {
+    position: relative;
+    z-index: 10;
+    width: 100%;
+    height: 100%;
+    flex: 1;
+  }
+
+  &__editor {
+    width: 100%;
+    height: 100%;
+    min-height: 220px;
+  }
+
+  &__placeholder {
+    position: absolute;
+    top: 0;
+    left: 0;
+    z-index: 50;
+    width: 100%;
+    margin-top: 2px;
+    margin-left: 3.5rem;
+    transform: translateX(-2px);
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    color: $gray-500;
+    pointer-events: auto;
+    cursor: text;
+  }
+}

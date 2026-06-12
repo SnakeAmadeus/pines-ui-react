@@ -17,6 +17,20 @@ export {
 } from './components/PinesUICard';
 export { Checkbox, type CheckboxProps } from './components/PinesUICheckbox';
 export {
+  Combobox,
+  ComboboxItem,
+  type ComboboxProps,
+  type ComboboxItemProps,
+} from './components/PinesUICombobox';
+export {
+  Command,
+  CommandGroup,
+  CommandItem,
+  type CommandProps,
+  type CommandGroupProps,
+  type CommandItemProps,
+} from './components/PinesUICommand';
+export {
   ContextMenu,
   ContextMenuItem,
   ContextMenuSeparator,
@@ -24,6 +38,12 @@ export {
   type ContextMenuItemProps,
 } from './components/PinesUIContextMenu';
 export { CopyToClipboard, type CopyToClipboardProps } from './components/PinesUICopyToClipboard';
+export {
+  DatePicker,
+  formatDate,
+  type DatePickerProps,
+  type DatePickerFormat,
+} from './components/PinesUIDatePicker';
 export {
   DropdownMenu,
   DropdownMenuTrigger,
@@ -48,7 +68,23 @@ export {
   HoverCardContent,
   type HoverCardProps,
 } from './components/PinesUIHoverCard';
+export {
+  ImageGallery,
+  type ImageGalleryProps,
+  type GalleryImage,
+} from './components/PinesUIImageGallery';
 export { Marquee, type MarqueeProps } from './components/PinesUIMarquee';
+export {
+  Menubar,
+  MenubarMenu,
+  MenubarItem,
+  MenubarSeparator,
+  MenubarSub,
+  type MenubarMenuProps,
+  type MenubarItemProps,
+  type MenubarSubProps,
+} from './components/PinesUIMenubar';
+export { MonacoEditor, type MonacoEditorProps } from './components/PinesUIMonacoEditor';
 export {
   Modal,
   ModalTrigger,
@@ -57,6 +93,15 @@ export {
   type ModalProps,
   type ModalContentProps,
 } from './components/PinesUIModal';
+export {
+  NavigationMenu,
+  NavigationMenuItem,
+  NavigationMenuLink,
+  NavigationMenuContentLink,
+  type NavigationMenuProps,
+  type NavigationMenuItemProps,
+  type NavigationMenuContentLinkProps,
+} from './components/PinesUINavigationMenu';
 export { Pagination, type PaginationProps } from './components/PinesUIPagination';
 export {
   Popover,
@@ -75,6 +120,7 @@ export {
 } from './components/PinesUIRadioGroup';
 export { RangeSlider, type RangeSliderProps } from './components/PinesUIRangeSlider';
 export { Rating, type RatingProps } from './components/PinesUIRating';
+export { RetroGrid, type RetroGridProps } from './components/PinesUIRetroGrid';
 export { Select, SelectItem, type SelectProps, type SelectItemProps } from './components/PinesUISelect';
 export {
   SlideOver,
@@ -115,3 +161,4 @@ export {
 } from './components/PinesUIToast';
 export { Tooltip, type TooltipProps, type TooltipPosition } from './components/PinesUITooltip';
 export { TypingEffect, type TypingEffectProps } from './components/PinesUITypingEffect';
+export { Video, type VideoProps, type VideoSources } from './components/PinesUIVideo';
