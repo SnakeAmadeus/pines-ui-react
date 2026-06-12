@@ -88,6 +88,9 @@
     }
   }
 
+  // at rest the box is truly 0 wide: border WIDTH only appears on hover
+  // (the original's border-transparent sets color only) — otherwise the
+  // background paints under 2px of transparent border as a center speck
   &__underline {
     box-sizing: content-box;
     position: absolute;
@@ -98,8 +101,8 @@
     margin: 0 -1px;
     transform: translateY(1px);
     background-color: $neutral-900;
-    border-left: 1px solid transparent;
-    border-right: 1px solid transparent;
+    border-left: 0 solid $neutral-900;
+    border-right: 0 solid $neutral-900;
     transition: width 0.2s ease-out, left 0.2s ease-out;
   }
 
