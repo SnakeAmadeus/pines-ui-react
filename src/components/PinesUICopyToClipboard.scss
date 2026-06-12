@@ -36,6 +36,14 @@
     }
   }
 
+  &--icon-only {
+    padding: 0.25rem 0.5rem;
+
+    .pines-copy__icon {
+      margin-left: 0;
+    }
+  }
+
   &__icon {
     width: 1rem;
     height: 1rem;

@@ -4,12 +4,15 @@
   position: relative;
   display: inline-block;
 
+  // fixed positioning so the menu can be viewport-clamped, exactly like the
+  // official calculateContextMenuPosition
   &__content {
-    position: absolute;
+    position: fixed;
     z-index: 50;
     min-width: 8rem;
     width: 16rem;
     padding: 0.25rem;
+    box-sizing: border-box;
     background-color: #fff;
     border: 1px solid rgba($neutral-200, 0.7);
     border-radius: $rounded-md;
@@ -99,6 +102,10 @@
       visibility: visible;
       opacity: 1;
       margin-right: 0;
+
+      &--left {
+        margin-left: 0;
+      }
     }
   }
 
@@ -117,6 +124,16 @@
     visibility: hidden;
     opacity: 0;
     transition: opacity 0.2s ease-out, margin 0.2s ease-out;
+
+    // flipped to the left edge when it would run off screen
+    // (the official calculateSubMenuPosition)
+    &--left {
+      right: auto;
+      left: 0;
+      margin-right: 0;
+      margin-left: 0.25rem;
+      transform: translateX(-100%);
+    }
   }
 
   &__submenu-content {

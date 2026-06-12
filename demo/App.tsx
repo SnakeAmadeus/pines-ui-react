@@ -552,6 +552,7 @@ export function App() {
   const [clipboardText, setClipboardText] = useState('npm install pines-ui-react');
   const [clipboardSuccessBg, setClipboardSuccessBg] = useState('#ffffff');
   const [clipboardSuccessText, setClipboardSuccessText] = useState('#22c55e');
+  const [clipboardShowText, setClipboardShowText] = useState(true);
   const [breadcrumbsBorder, setBreadcrumbsBorder] = useState(true);
   const [breadcrumbsSeparator, setBreadcrumbsSeparator] = useState<BreadcrumbsSeparator>('>');
   const [badgeText, setBadgeText] = useState(defaultBadgeText);
@@ -921,6 +922,13 @@ export function App() {
                     onChange={(e) => setClipboardSuccessText(e.target.value)}
                   />
                 </Knob>
+                <Knob label="showText">
+                  <input
+                    type="checkbox"
+                    checked={clipboardShowText}
+                    onChange={(e) => setClipboardShowText(e.target.checked)}
+                  />
+                </Knob>
               </>
             }
           >
@@ -928,6 +936,7 @@ export function App() {
               text={clipboardText}
               successBgColor={clipboardSuccessBg}
               successTextColor={clipboardSuccessText}
+              showText={clipboardShowText}
             />
           </Section>
 

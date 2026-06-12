@@ -166,7 +166,9 @@ const [person, setPerson] = useState('Adam Wathan');
 </ContextMenu>
 ```
 
-`ContextMenu` props: `trigger: ReactNode` (the right-clickable area). The menu opens at the cursor and closes on click-away or selection.
+`ContextMenu` props: `trigger: ReactNode` (the right-clickable area), `open?`/`defaultOpen?`/`onOpenChange?` (the official `contextMenuOpen`, default closed — bind these for programmatic control). The menu opens at the cursor and closes on click-away, selection, or window resize, locking body scroll while open (the official `contextMenuToggle` behavior).
+
+**Positioning** (the official `calculateContextMenuPosition` / `calculateSubMenuPosition`): the menu is viewport-clamped — it shifts up when the click is near the bottom edge and flips left of the cursor near the right edge; submenus flip to open leftward when they'd run off the right of the screen and shift upward when they'd run off the bottom. All automatic, no props needed.
 
 - **Items** — `ContextMenuItem` props: `shortcut?`, `disabled?`, `checked?` (checkbox-style with a check or `indicator="dot"`), `icon?` (gutter icon), `onSelect?`, `keepOpen?`.
 - **Radio groups** — wrap `ContextMenuRadioItem`s in a `ContextMenuRadioGroup` (`value?`/`defaultValue?`/`onValueChange?`): selecting one item moves the dot from the previous selection, and binding `value` + `onValueChange` to your own `useState` gives you the selection externally. Works inside submenus too.
@@ -182,7 +184,7 @@ const [person, setPerson] = useState('Adam Wathan');
 />
 ```
 
-Props: `text` (required), `label?`, `copiedLabel?`, `notificationDuration?` (ms, default 3000), `successBgColor?` (button background while the success state shows; default unchanged white) and `successTextColor?` (text/icon color while it shows; default green).
+Props: `text` (required), `label?`, `copiedLabel?`, `notificationDuration?` (ms, default 3000), `successBgColor?` (button background while the success state shows; default unchanged white), `successTextColor?` (text/icon color while it shows; default green), and `showText?` (default `true`; set `false` for an icon-only button — the label then becomes the `aria-label`/tooltip).
 
 ## DatePicker
 

@@ -3,6 +3,7 @@ import {
   useContext,
   useEffect,
   useId,
+  useLayoutEffect,
   useMemo,
   useRef,
   useState,
@@ -18,6 +19,16 @@ interface ContextMenuContextValue {
 }
 
 const ContextMenuContext = createContext<ContextMenuContextValue | null>(null);
+
+// Published after the menu is positioned so submenus can run the official
+// calculateSubMenuPosition math (flip left / shift up when off screen).
+interface SubmenuPositionContextValue {
+  clickX: number;
+  menuWidth: number;
+  tick: number;
+}
+
+const SubmenuPositionContext = createContext<SubmenuPositionContextValue | null>(null);
 
 // ---------------------------------------------------------------------------
 // Per-level alignment: when any item on a menu level has a left adornment
@@ -82,38 +93,104 @@ function useLevelInset() {
 export interface ContextMenuProps extends HTMLAttributes<HTMLDivElement> {
   /** The right-clickable area. */
   trigger: ReactNode;
+  /** Controlled open state (the official contextMenuOpen; default false). */
+  open?: boolean;
+  defaultOpen?: boolean;
+  onOpenChange?: (open: boolean) => void;
 }
 
-export function ContextMenu({ trigger, className, children, ...rest }: ContextMenuProps) {
-  const [open, setOpen] = useState(false);
-  const [pos, setPos] = useState({ x: 0, y: 0 });
+export function ContextMenu({
+  trigger,
+  open,
+  defaultOpen = false,
+  onOpenChange,
+  className,
+  children,
+  ...rest
+}: ContextMenuProps) {
+  const [internalOpen, setInternalOpen] = useState(defaultOpen);
+  const isOpen = open ?? internalOpen;
+  const [pos, setPos] = useState<{ left: number; top: number } | null>(null);
+  const [positioned, setPositioned] = useState(false);
+  const [submenuInfo, setSubmenuInfo] = useState<SubmenuPositionContextValue | null>(null);
+  const click = useRef<{ x: number; y: number } | null>(null);
+  const [tick, setTick] = useState(0);
   const rootRef = useRef<HTMLDivElement>(null);
   const menuRef = useRef<HTMLDivElement>(null);
 
-  useClickAway(menuRef, open, () => setOpen(false));
+  const setOpen = (next: boolean) => {
+    if (open === undefined) setInternalOpen(next);
+    onOpenChange?.(next);
+  };
+
+  useClickAway(menuRef, isOpen, () => setOpen(false));
+
+  // the official contextMenuToggle: open, then position once measurable
+  const handleContextMenu = (event: React.MouseEvent) => {
+    event.preventDefault();
+    click.current = { x: event.clientX, y: event.clientY };
+    setPositioned(false);
+    setTick((t) => t + 1);
+    setOpen(true);
+  };
+
+  // the official calculateContextMenuPosition: clamp to the viewport
+  useLayoutEffect(() => {
+    if (!isOpen || !menuRef.current) return;
+    const menu = menuRef.current;
+    const point = click.current ?? {
+      x: rootRef.current?.getBoundingClientRect().left ?? 0,
+      y: rootRef.current?.getBoundingClientRect().top ?? 0,
+    };
+    const top =
+      window.innerHeight < point.y + menu.offsetHeight
+        ? window.innerHeight - menu.offsetHeight
+        : point.y;
+    const left =
+      window.innerWidth < point.x + menu.offsetWidth
+        ? point.x - menu.offsetWidth
+        : point.x;
+    setPos({ left, top });
+    setSubmenuInfo({ clickX: left, menuWidth: menu.offsetWidth, tick });
+    setPositioned(true);
+  }, [isOpen, tick]);
+
+  // official x-init behavior: lock body scroll while open, close on resize
+  useEffect(() => {
+    if (!isOpen) return;
+    document.body.style.overflow = 'hidden';
+    const onResize = () => setOpen(false);
+    window.addEventListener('resize', onResize);
+    return () => {
+      document.body.style.overflow = '';
+      window.removeEventListener('resize', onResize);
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isOpen]);
 
   return (
     <ContextMenuContext.Provider value={{ close: () => setOpen(false) }}>
       <div
         ref={rootRef}
         className={cx('pines-context-menu', className)}
-        onContextMenu={(event) => {
-          event.preventDefault();
-          const bounds = rootRef.current!.getBoundingClientRect();
-          setPos({ x: event.clientX - bounds.left, y: event.clientY - bounds.top });
-          setOpen(true);
-        }}
+        onContextMenu={handleContextMenu}
         {...rest}
       >
         {trigger}
-        {open && (
+        {isOpen && (
           <div
             ref={menuRef}
             role="menu"
             className="pines-context-menu__content"
-            style={{ left: pos.x, top: pos.y }}
+            style={{
+              left: pos?.left ?? 0,
+              top: pos?.top ?? 0,
+              visibility: positioned ? 'visible' : 'hidden',
+            }}
           >
-            <LevelProvider>{children}</LevelProvider>
+            <SubmenuPositionContext.Provider value={submenuInfo}>
+              <LevelProvider>{children}</LevelProvider>
+            </SubmenuPositionContext.Provider>
           </div>
         )}
       </div>
@@ -306,6 +383,32 @@ export interface ContextMenuSubmenuProps extends HTMLAttributes<HTMLDivElement> 
 
 export function ContextMenuSubmenu({ label, className, children, ...rest }: ContextMenuSubmenuProps) {
   const inset = useLevelInset();
+  const posInfo = useContext(SubmenuPositionContext);
+  const positionerRef = useRef<HTMLDivElement>(null);
+  const [side, setSide] = useState<'right' | 'left'>('right');
+  const [topShift, setTopShift] = useState<number | null>(null);
+
+  // the official calculateSubMenuPosition: flip to the left edge when the
+  // submenu would run off the right of the screen, and shift it up when it
+  // would run off the bottom
+  useLayoutEffect(() => {
+    const positioner = positionerRef.current;
+    if (!posInfo || !positioner) return;
+    setSide(
+      window.innerWidth < posInfo.clickX + posInfo.menuWidth + positioner.offsetWidth
+        ? 'left'
+        : 'right',
+    );
+    const row = positioner.previousElementSibling as HTMLElement | null;
+    if (row && window.innerHeight < row.getBoundingClientRect().top + positioner.offsetHeight) {
+      setTopShift(
+        window.innerHeight - row.getBoundingClientRect().top - positioner.offsetHeight,
+      );
+    } else {
+      setTopShift(null);
+    }
+  }, [posInfo]);
+
   return (
     <div className={cx('pines-context-menu__submenu', className)} {...rest}>
       <div className={cx('pines-context-menu__item', inset && 'pines-context-menu__item--inset')}>
@@ -323,7 +426,14 @@ export function ContextMenuSubmenu({ label, className, children, ...rest }: Cont
           <polyline points="9 18 15 12 9 6" />
         </svg>
       </div>
-      <div className="pines-context-menu__submenu-positioner">
+      <div
+        ref={positionerRef}
+        className={cx(
+          'pines-context-menu__submenu-positioner',
+          side === 'left' && 'pines-context-menu__submenu-positioner--left',
+        )}
+        style={topShift !== null ? { top: topShift } : undefined}
+      >
         <div className="pines-context-menu__submenu-content">
           {/* a submenu is its own alignment level */}
           <LevelProvider>{children}</LevelProvider>

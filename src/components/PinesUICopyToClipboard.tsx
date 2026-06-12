@@ -15,6 +15,8 @@ export interface CopyToClipboardProps extends ButtonHTMLAttributes<HTMLButtonEle
   successBgColor?: string;
   /** Text/icon color while the success state is shown; any CSS color. Defaults to green. */
   successTextColor?: string;
+  /** Show the label text; set false for an icon-only button. */
+  showText?: boolean;
 }
 
 export function CopyToClipboard({
@@ -24,6 +26,7 @@ export function CopyToClipboard({
   notificationDuration = 3000,
   successBgColor,
   successTextColor,
+  showText = true,
   className,
   style,
   onClick,
@@ -37,7 +40,14 @@ export function CopyToClipboard({
   return (
     <button
       type="button"
-      className={cx('pines-copy', copied && 'pines-copy--copied', className)}
+      className={cx(
+        'pines-copy',
+        copied && 'pines-copy--copied',
+        !showText && 'pines-copy--icon-only',
+        className,
+      )}
+      aria-label={showText ? undefined : copied ? copiedLabel : label}
+      title={showText ? undefined : copied ? copiedLabel : label}
       style={{
         ...(copied
           ? {
@@ -63,7 +73,7 @@ export function CopyToClipboard({
     >
       {copied ? (
         <>
-          <span className="pines-copy__copied">{copiedLabel}</span>
+          {showText && <span className="pines-copy__copied">{copiedLabel}</span>}
           <svg
             className="pines-copy__icon"
             xmlns="http://www.w3.org/2000/svg"
@@ -81,7 +91,7 @@ export function CopyToClipboard({
         </>
       ) : (
         <>
-          <span>{label}</span>
+          {showText && <span>{label}</span>}
           <svg
             className="pines-copy__icon"
             xmlns="http://www.w3.org/2000/svg"

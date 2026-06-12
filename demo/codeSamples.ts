@@ -112,6 +112,7 @@ const [person, setPerson] = useState('Adam Wathan');
   notificationDuration={3000}
   successBgColor="#ffffff"   // button background while copied
   successTextColor="#22c55e" // text/icon color while copied
+  showText                   // false renders an icon-only button
 />`,
 
   'date-picker': `<DatePicker
