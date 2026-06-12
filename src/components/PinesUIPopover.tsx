@@ -29,12 +29,16 @@ function usePopoverContext(component: string) {
 }
 
 export interface PopoverProps extends HTMLAttributes<HTMLDivElement> {
+  /** Controlled open state (the official popoverOpen). */
+  popoverOpen?: boolean;
+  /** Alias of popoverOpen. */
   open?: boolean;
   defaultOpen?: boolean;
   onOpenChange?: (open: boolean) => void;
 }
 
 export function Popover({
+  popoverOpen,
   open,
   defaultOpen = false,
   onOpenChange,
@@ -44,11 +48,12 @@ export function Popover({
 }: PopoverProps) {
   const [internal, setInternal] = useState(defaultOpen);
   const [position, setPosition] = useState<'top' | 'bottom'>('bottom');
-  const isOpen = open ?? internal;
+  const controlled = open ?? popoverOpen;
+  const isOpen = controlled ?? internal;
   const rootRef = useRef<HTMLDivElement>(null);
 
   const setOpen = (next: boolean) => {
-    if (open === undefined) setInternal(next);
+    if (controlled === undefined) setInternal(next);
     onOpenChange?.(next);
   };
 
@@ -83,15 +88,19 @@ export function PopoverTrigger({ children }: { children: ReactNode }) {
 }
 
 export interface PopoverContentProps extends HTMLAttributes<HTMLDivElement> {
-  /** Show the arrow pointing at the trigger. */
-  arrow?: boolean;
-  /** Gap between trigger and panel in px. */
-  offset?: number;
+  /** Show the arrow pointing at the trigger (the official popoverArrow). */
+  popoverArrow?: boolean;
+  /** Gap in px between trigger and panel (the official popoverOffset). */
+  popoverOffset?: number;
+  /** Preferred placement (the official popoverPosition); the position
+   * calculation flips it when there isn't room. */
+  popoverPosition?: 'top' | 'bottom';
 }
 
 export function PopoverContent({
-  arrow = true,
-  offset = 8,
+  popoverArrow = true,
+  popoverOffset = 8,
+  popoverPosition = 'bottom',
   className,
   children,
   ...rest
@@ -99,23 +108,39 @@ export function PopoverContent({
   const { open, position, setPosition, rootRef } = usePopoverContext('PopoverContent');
   const panelRef = useRef<HTMLDivElement>(null);
 
-  // Flip above the trigger when there's not enough room below (Pines'
-  // popoverPositionCalculate).
+  // the official popoverHeightCalculate + popoverPositionCalculate: measure
+  // the panel (the official popoverHeight) and flip above the trigger when
+  // window.innerHeight < triggerTop + triggerHeight + offset + panelHeight
   useLayoutEffect(() => {
-    if (!open) return;
+    if (!open) {
+      setPosition(popoverPosition);
+      return;
+    }
     const update = () => {
       const trigger = rootRef.current;
       const panel = panelRef.current;
       if (!trigger || !panel) return;
+      const popoverHeight = panel.offsetHeight;
       const fitsBelow =
         window.innerHeight >=
-        trigger.getBoundingClientRect().top + trigger.offsetHeight + offset + panel.offsetHeight;
+        trigger.getBoundingClientRect().top +
+          trigger.offsetHeight +
+          popoverOffset +
+          popoverHeight;
       setPosition(fitsBelow ? 'bottom' : 'top');
     };
     update();
     window.addEventListener('resize', update);
     return () => window.removeEventListener('resize', update);
-  }, [open, offset, rootRef, setPosition]);
+  }, [open, popoverOffset, popoverPosition, rootRef, setPosition]);
+
+  // the official behavior: focus the first field inside when opening
+  useEffect(() => {
+    if (!open) return;
+    panelRef.current
+      ?.querySelector<HTMLElement>('input, textarea, select, [autofocus]')
+      ?.focus();
+  }, [open]);
 
   if (!open) return null;
 
@@ -123,9 +148,10 @@ export function PopoverContent({
     <div
       ref={panelRef}
       className={cx('pines-popover__positioner', `pines-popover__positioner--${position}`)}
+      style={position === 'bottom' ? { marginTop: popoverOffset } : { marginBottom: popoverOffset }}
     >
       <div className={cx('pines-popover__content', className)} {...rest}>
-        {arrow && (
+        {popoverArrow && (
           <div className={cx('pines-popover__arrow-wrap', `pines-popover__arrow-wrap--${position}`)}>
             <div className={cx('pines-popover__arrow', `pines-popover__arrow--${position}`)} />
           </div>

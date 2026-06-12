@@ -28,14 +28,13 @@
     animation: pines-popover-in 0.15s ease-out;
     z-index: 40;
 
+    // the gap comes from popoverOffset (inline style)
     &--bottom {
       top: 100%;
-      margin-top: 0.5rem;
     }
 
     &--top {
       bottom: 100%;
-      margin-bottom: 0.5rem;
     }
   }
 

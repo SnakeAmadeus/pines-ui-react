@@ -381,43 +381,64 @@ Official property mapping: `monacoContent` (initial value), `monacoLanguage` (de
 ## NavigationMenu
 
 ```tsx
-<NavigationMenu closeDelay={200}>
-  <NavigationMenuItem label="Getting started">
+const [open, setOpen] = useState(false);
+const [menu, setMenu] = useState<string | null>(null);
+
+<NavigationMenu
+  navigationMenuOpen={open} onOpenChange={setOpen}
+  navigationMenu={menu} onMenuChange={setMenu}
+  navigationMenuCloseDelay={200}
+>
+  <NavigationMenuItem label="Getting started" value="getting-started">
     {/* any panel content; NavigationMenuContentLink gives the Pines link style */}
     <div style={{ display: 'flex', padding: '1.5rem' }}>
       <NavigationMenuContentLink href="/docs" title="Introduction" description="Re-usable components." />
     </div>
   </NavigationMenuItem>
-  <NavigationMenuItem label="Learn More">…</NavigationMenuItem>
+  <NavigationMenuItem label="Learn More" value="learn-more">…</NavigationMenuItem>
   <NavigationMenuLink href="/docs">Documentation</NavigationMenuLink>
 </NavigationMenu>
 ```
 
-Hovering a trigger opens a shared dropdown that slides/recenters under it; moving the pointer away closes after `closeDelay` ms. `NavigationMenuItem` children become that trigger's panel; `NavigationMenuLink` is a plain link in the bar; `NavigationMenuContentLink` (`title`, `description?`) is the styled panel link.
+Hovering a trigger opens a shared dropdown that slides/recenters under it; hovering the dropdown (including portaled panel content) keeps it open, and it closes only after the pointer has left both the triggers and the panel for `navigationMenuCloseDelay` ms. `NavigationMenuItem` children become that trigger's panel; `NavigationMenuLink` is a plain link in the bar; `NavigationMenuContentLink` (`title`, `description?`) is the styled panel link.
+
+Official property mapping: `navigationMenuOpen` (controlled, with `onOpenChange`), `navigationMenu` (the opened menu's `value`, with `onMenuChange`), `navigationMenuCloseDelay` (default 200). The `navigationMenuCloseTimeout` handle and the `navigationMenuLeave()` / `navigationMenuReposition(navElement)` / `navigationMenuClearCloseTimeout()` / `navigationMenuClose()` methods are managed internally by the hover handlers.
 
 ## Pagination
 
 ```tsx
 <Pagination
   page={page}
-  totalPages={8}
+  totalPages={20}
   onPageChange={setPage}
-  summary={<>Showing <strong>1</strong> to <strong>10</strong> of <strong>80</strong> results</>}
+  siblings={1}
+  hoverBgColor="#f9fafb"
+  hoverTextColor="#171717"
+  hoverUnderline
+  summary={<>Showing <strong>1</strong> to <strong>10</strong> of <strong>89</strong> results</>}
 />
 ```
 
-Props: `page`, `totalPages`, `onPageChange?`, `summary?: ReactNode`, `siblings?` (pages shown around the current one before collapsing to `…`, default 1).
+Props: `page`, `totalPages`, `onPageChange?`, `summary?: ReactNode`, `siblings?` (pages around the current one, default 1), `hoverBgColor?`/`hoverTextColor?` (hover colors of the links; defaults: no background change, near-black text), and `hoverUnderline?` (default `true`; `false` disables the hover-grow underline while keeping the current-page indicator).
+
+Ellipses follow the industry-standard windowing (one boundary page per end, the sibling window around the current page, `…` only when it hides two or more pages, constant item count): `1 … 4 5 [6] 7 8 … 20`.
 
 ## Popover
 
 ```tsx
-<Popover>
-  <PopoverTrigger><Button variant="secondary">Open</Button></PopoverTrigger>
-  <PopoverContent arrow offset={8}>…panel content…</PopoverContent>
+const [open, setOpen] = useState(false);
+
+<Popover popoverOpen={open} onOpenChange={setOpen}>
+  <PopoverTrigger><Button>Open</Button></PopoverTrigger>
+  <PopoverContent popoverArrow popoverOffset={8} popoverPosition="bottom">
+    …panel content…
+  </PopoverContent>
 </Popover>
 ```
 
-Root props: `open?`, `defaultOpen?`, `onOpenChange?`. The panel automatically flips above the trigger when there isn't room below.
+Root props: `popoverOpen?` (the official controlled open state; `open?` is an alias), `defaultOpen?`, `onOpenChange?`. `PopoverContent` props: `popoverArrow?` (default `true`), `popoverOffset?` (px gap to the trigger, default 8), `popoverPosition?` (preferred placement, default `'bottom'`).
+
+The official calculations run automatically: the panel height is measured (`popoverHeight` / `popoverHeightCalculate()`) and the panel flips above the trigger when `window.innerHeight < triggerTop + triggerHeight + popoverOffset + popoverHeight` (`popoverPositionCalculate()`), re-evaluating on window resize. On open, the first `input`/`textarea`/`select` inside the panel is focused automatically, matching the official behavior.
 
 ## Progress
 

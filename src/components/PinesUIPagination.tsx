@@ -1,4 +1,4 @@
-import type { HTMLAttributes, ReactNode } from 'react';
+import type { CSSProperties, HTMLAttributes, ReactNode } from 'react';
 import { cx } from '../internal/cx';
 import './PinesUIPagination.scss';
 
@@ -9,25 +9,58 @@ export interface PaginationProps extends HTMLAttributes<HTMLDivElement> {
   onPageChange?: (page: number) => void;
   /** Optional summary text rendered on the left ("Showing 1 to 10 of 89 results"). */
   summary?: ReactNode;
-  /** How many pages to show around the current page before collapsing to "...". */
+  /** How many pages to show around the current page (default 1). */
   siblings?: number;
+  /** Hover background of the page links; any CSS color. Default none. */
+  hoverBgColor?: string;
+  /** Hover text color of the page links; any CSS color. Default near-black. */
+  hoverTextColor?: string;
+  /** Animate the underline under hovered page numbers (default true). */
+  hoverUnderline?: boolean;
 }
 
-function pageRange(page: number, totalPages: number, siblings: number): Array<number | '...'> {
-  if (totalPages <= 7) return Array.from({ length: totalPages }, (_, i) => i + 1);
-  const pages = new Set<number>([1, totalPages]);
-  for (let p = page - siblings; p <= page + siblings; p++) {
-    if (p >= 1 && p <= totalPages) pages.add(p);
+function range(start: number, end: number): number[] {
+  return Array.from({ length: Math.max(0, end - start + 1) }, (_, i) => start + i);
+}
+
+/**
+ * Industry-standard pagination windowing (the MUI/Google style): one boundary
+ * page on each end, a sibling window around the current page, ellipses only
+ * when they hide two or more pages, and a constant item count so the bar
+ * doesn't jump while navigating.
+ */
+function pageItems(page: number, count: number, siblings: number): Array<number | '...'> {
+  const boundary = 1;
+  const startPages = range(1, Math.min(boundary, count));
+  const endPages = range(Math.max(count - boundary + 1, boundary + 1), count);
+
+  const siblingsStart = Math.max(
+    Math.min(page - siblings, count - boundary - siblings * 2 - 1),
+    boundary + 2,
+  );
+  const siblingsEnd = Math.min(
+    Math.max(page + siblings, boundary + siblings * 2 + 2),
+    endPages.length > 0 ? endPages[0] - 2 : count - 1,
+  );
+
+  const items: Array<number | '...'> = [...startPages];
+
+  if (siblingsStart > boundary + 2) {
+    items.push('...');
+  } else if (boundary + 1 < count - boundary) {
+    items.push(boundary + 1);
   }
-  const sorted = [...pages].sort((a, b) => a - b);
-  const out: Array<number | '...'> = [];
-  let prev = 0;
-  for (const p of sorted) {
-    if (prev && p - prev > 1) out.push('...');
-    out.push(p);
-    prev = p;
+
+  items.push(...range(siblingsStart, siblingsEnd));
+
+  if (siblingsEnd < count - boundary - 1) {
+    items.push('...');
+  } else if (count - boundary > boundary) {
+    items.push(count - boundary);
   }
-  return out;
+
+  items.push(...endPages);
+  return items;
 }
 
 export function Pagination({
@@ -36,7 +69,11 @@ export function Pagination({
   onPageChange,
   summary,
   siblings = 1,
+  hoverBgColor,
+  hoverTextColor,
+  hoverUnderline = true,
   className,
+  style,
   ...rest
 }: PaginationProps) {
   const go = (p: number) => {
@@ -44,7 +81,21 @@ export function Pagination({
   };
 
   return (
-    <div className={cx('pines-pagination', className)} {...rest}>
+    <div
+      className={cx(
+        'pines-pagination',
+        !hoverUnderline && 'pines-pagination--no-hover-underline',
+        className,
+      )}
+      style={
+        {
+          ...(hoverBgColor ? { '--pines-pagination-hover-bg': hoverBgColor } : null),
+          ...(hoverTextColor ? { '--pines-pagination-hover-text': hoverTextColor } : null),
+          ...style,
+        } as CSSProperties
+      }
+      {...rest}
+    >
       {summary && <p className="pines-pagination__summary">{summary}</p>}
       <nav>
         <ul className="pines-pagination__list">
@@ -57,7 +108,7 @@ export function Pagination({
               <span>Previous</span>
             </button>
           </li>
-          {pageRange(page, totalPages, siblings).map((p, i) =>
+          {pageItems(page, totalPages, siblings).map((p, i) =>
             p === '...' ? (
               <li key={`gap-${i}`} className="pines-pagination__item pines-pagination__item--page">
                 <div className="pines-pagination__ellipsis">

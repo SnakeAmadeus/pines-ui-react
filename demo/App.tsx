@@ -631,6 +631,13 @@ export function App() {
   const [modalVariant, setModalVariant] = useState<ModalVariant>('default');
   const [monacoRound, setMonacoRound] = useState(false);
   const monacoRef = useRef<MonacoEditorHandle>(null);
+  const [navMenuOpen, setNavMenuOpen] = useState(false);
+  const [navMenu, setNavMenu] = useState<string | null>(null);
+  const [pagHoverBg, setPagHoverBg] = useState('#f9fafb');
+  const [pagHoverText, setPagHoverText] = useState('#171717');
+  const [pagHoverUnderline, setPagHoverUnderline] = useState(true);
+  const [popoverArrowKnob, setPopoverArrowKnob] = useState(true);
+  const [popoverOpenState, setPopoverOpenState] = useState(false);
   const [galleryOpened, setGalleryOpened] = useState(false);
   const [galleryIndex, setGalleryIndex] = useState(1);
   const galleryRef = useRef<ImageGalleryHandle>(null);
@@ -1366,11 +1373,31 @@ export function App() {
           <Section
             id="navigation-menu"
             title="Navigation Menu"
-            description="A nav bar whose shared dropdown slides under the hovered trigger; panels are defined per item."
+            description="A nav bar whose shared dropdown slides under the hovered trigger; hovering the panel keeps it open, and the official navigationMenuOpen/navigationMenu states bind to React state."
+            knobs={
+              <>
+                <Knob label="navigationMenuOpen (state)">
+                  <input
+                    type="checkbox"
+                    checked={navMenuOpen}
+                    onChange={(e) => setNavMenuOpen(e.target.checked)}
+                  />
+                </Knob>
+                <Knob label="navigationMenu (state)">
+                  <code>{navMenu ?? 'null'}</code>
+                </Knob>
+              </>
+            }
             tall
           >
-            <NavigationMenu>
-              <NavigationMenuItem label={navigationMenuData.gettingStarted.label}>
+            <NavigationMenu
+              navigationMenuOpen={navMenuOpen}
+              onOpenChange={setNavMenuOpen}
+              navigationMenu={navMenu}
+              onMenuChange={setNavMenu}
+              navigationMenuCloseDelay={200}
+            >
+              <NavigationMenuItem label={navigationMenuData.gettingStarted.label} value="getting-started">
                 <div className="demo-nav-panel">
                   <div className="demo-nav-panel__promo">
                     <span className="demo-nav-panel__promo-title">
@@ -1392,7 +1419,7 @@ export function App() {
                   </div>
                 </div>
               </NavigationMenuItem>
-              <NavigationMenuItem label={navigationMenuData.learnMore.label}>
+              <NavigationMenuItem label={navigationMenuData.learnMore.label} value="learn-more">
                 <div className="demo-nav-panel">
                   {navigationMenuData.learnMore.columns.map((column, i) => (
                     <div key={i} className="demo-nav-panel__column">
@@ -1417,13 +1444,41 @@ export function App() {
           <Section
             id="pagination"
             title="Pagination"
-            description="Page navigation with an animated underline on hover and ellipsis collapsing."
+            description="Page navigation with industry-standard ellipsis windowing and a customizable hover effect."
+            knobs={
+              <>
+                <Knob label="hoverBgColor">
+                  <input
+                    type="color"
+                    value={pagHoverBg}
+                    onChange={(e) => setPagHoverBg(e.target.value)}
+                  />
+                </Knob>
+                <Knob label="hoverTextColor">
+                  <input
+                    type="color"
+                    value={pagHoverText}
+                    onChange={(e) => setPagHoverText(e.target.value)}
+                  />
+                </Knob>
+                <Knob label="hoverUnderline">
+                  <input
+                    type="checkbox"
+                    checked={pagHoverUnderline}
+                    onChange={(e) => setPagHoverUnderline(e.target.checked)}
+                  />
+                </Knob>
+              </>
+            }
           >
             <div style={{ width: '100%' }}>
               <Pagination
                 page={page}
                 totalPages={totalPages}
                 onPageChange={setPage}
+                hoverBgColor={pagHoverBg}
+                hoverTextColor={pagHoverText}
+                hoverUnderline={pagHoverUnderline}
                 summary={
                   <>
                     Showing <strong>{showingFrom}</strong> to <strong>{showingTo}</strong> of{' '}
@@ -1437,14 +1492,32 @@ export function App() {
           <Section
             id="popover"
             title="Popover"
-            description="A click-toggled panel with arrow; flips above the trigger when out of room."
+            description="A click-toggled panel with arrow; flips above the trigger when out of room and focuses the first field on open."
+            knobs={
+              <>
+                <Knob label="popoverArrow">
+                  <input
+                    type="checkbox"
+                    checked={popoverArrowKnob}
+                    onChange={(e) => setPopoverArrowKnob(e.target.checked)}
+                  />
+                </Knob>
+                <Knob label="popoverOpen (state)">
+                  <input
+                    type="checkbox"
+                    checked={popoverOpenState}
+                    onChange={(e) => setPopoverOpenState(e.target.checked)}
+                  />
+                </Knob>
+              </>
+            }
             tall
           >
-            <Popover>
+            <Popover popoverOpen={popoverOpenState} onOpenChange={setPopoverOpenState}>
               <PopoverTrigger>
                 <SecondaryButton>Open Popover</SecondaryButton>
               </PopoverTrigger>
-              <PopoverContent>
+              <PopoverContent popoverArrow={popoverArrowKnob} popoverOffset={8}>
                 <div style={{ display: 'grid', gap: '0.75rem' }}>
                   <div>
                     <h4 style={{ fontWeight: 500, lineHeight: 1, marginBottom: '0.4rem' }}>

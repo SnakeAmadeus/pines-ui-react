@@ -1,6 +1,7 @@
 import {
   createContext,
   useContext,
+  useEffect,
   useId,
   useRef,
   useState,
@@ -31,39 +32,94 @@ function useNavigationMenuContext(component: string) {
 }
 
 export interface NavigationMenuProps extends HTMLAttributes<HTMLElement> {
-  /** Delay in ms before the menu closes after the pointer leaves. */
-  closeDelay?: number;
+  /** Controlled open state (the official navigationMenuOpen). */
+  navigationMenuOpen?: boolean;
+  onOpenChange?: (open: boolean) => void;
+  /** Controlled currently-opened menu (the official navigationMenu, e.g. 'getting-started'). */
+  navigationMenu?: string | null;
+  onMenuChange?: (menu: string | null) => void;
+  /** ms before the menu closes after the pointer leaves (the official navigationMenuCloseDelay). */
+  navigationMenuCloseDelay?: number;
 }
 
-export function NavigationMenu({ closeDelay = 200, className, children, ...rest }: NavigationMenuProps) {
-  const [open, setOpen] = useState(false);
-  const [activeMenu, setActiveMenu] = useState<string | null>(null);
+export function NavigationMenu({
+  navigationMenuOpen,
+  onOpenChange,
+  navigationMenu,
+  onMenuChange,
+  navigationMenuCloseDelay = 200,
+  className,
+  children,
+  ...rest
+}: NavigationMenuProps) {
+  const [internalOpen, setInternalOpen] = useState(false);
+  const [internalMenu, setInternalMenu] = useState<string | null>(null);
+  const open = navigationMenuOpen ?? internalOpen;
+  const activeMenu = navigationMenu !== undefined ? navigationMenu : internalMenu;
   const [dropdownEl, setDropdownEl] = useState<HTMLDivElement | null>(null);
   const dropdownRef = useRef<HTMLDivElement>(null);
-  const closeTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
+  // the official navigationMenuCloseTimeout — managed internally
+  const closeTimeout = useRef<ReturnType<typeof setTimeout>>(undefined);
 
-  const close = () => {
-    setOpen(false);
-    setActiveMenu(null);
+  const setOpen = (next: boolean) => {
+    if (navigationMenuOpen === undefined) setInternalOpen(next);
+    onOpenChange?.(next);
   };
 
+  const setMenu = (next: string | null) => {
+    if (navigationMenu === undefined) setInternalMenu(next);
+    onMenuChange?.(next);
+  };
+
+  // the official navigationMenuClose
+  const close = () => {
+    setOpen(false);
+    setMenu(null);
+  };
+
+  // the official navigationMenuReposition: center the shared dropdown under
+  // the hovered trigger
   const enter = (id: string, trigger: HTMLElement) => {
-    clearTimeout(closeTimer.current);
+    clearTimeout(closeTimeout.current);
     setOpen(true);
-    setActiveMenu(id);
-    // center the shared dropdown under the hovered trigger
+    setMenu(id);
     if (dropdownRef.current) {
       dropdownRef.current.style.left = `${trigger.offsetLeft}px`;
       dropdownRef.current.style.marginLeft = `${trigger.offsetWidth / 2}px`;
     }
   };
 
+  // the official navigationMenuLeave
   const leave = () => {
-    clearTimeout(closeTimer.current);
-    closeTimer.current = setTimeout(close, closeDelay);
+    clearTimeout(closeTimeout.current);
+    closeTimeout.current = setTimeout(close, navigationMenuCloseDelay);
   };
 
-  const cancelLeave = () => clearTimeout(closeTimer.current);
+  // the official navigationMenuClearCloseTimeout
+  const cancelLeave = () => clearTimeout(closeTimeout.current);
+
+  // keep the latest handlers reachable from the native listeners below
+  const handlers = useRef({ leave, cancelLeave });
+  handlers.current = { leave, cancelLeave };
+
+  // The panel content is portaled into the dropdown, so React synthetic
+  // events from it bubble through the React tree (the trigger item), not the
+  // dropdown element — native DOM listeners are required for hovering the
+  // panel to cancel the close timer.
+  useEffect(() => {
+    const el = dropdownRef.current;
+    if (!el) return;
+    const over = () => handlers.current.cancelLeave();
+    const out = () => handlers.current.leave();
+    el.addEventListener('mouseover', over);
+    el.addEventListener('mouseleave', out);
+    return () => {
+      el.removeEventListener('mouseover', over);
+      el.removeEventListener('mouseleave', out);
+    };
+  }, [dropdownEl]);
+
+  useEffect(() => () => clearTimeout(closeTimeout.current), []);
 
   return (
     <NavigationMenuContext.Provider
@@ -79,8 +135,6 @@ export function NavigationMenu({ closeDelay = 200, className, children, ...rest 
             setDropdownEl(el);
           }}
           className={cx('pines-nav-menu__dropdown', open && 'pines-nav-menu__dropdown--open')}
-          onMouseOver={cancelLeave}
-          onMouseLeave={leave}
         >
           <div className="pines-nav-menu__panel" />
         </div>
@@ -92,13 +146,22 @@ export function NavigationMenu({ closeDelay = 200, className, children, ...rest 
 export interface NavigationMenuItemProps extends HTMLAttributes<HTMLLIElement> {
   /** Label of the hover trigger. */
   label: ReactNode;
+  /** Stable menu id reported as navigationMenu (e.g. 'getting-started'). */
+  value?: string;
   /** Panel content shown in the shared dropdown. */
   children: ReactNode;
 }
 
-export function NavigationMenuItem({ label, className, children, ...rest }: NavigationMenuItemProps) {
+export function NavigationMenuItem({
+  label,
+  value,
+  className,
+  children,
+  ...rest
+}: NavigationMenuItemProps) {
   const ctx = useNavigationMenuContext('NavigationMenuItem');
-  const id = useId();
+  const autoId = useId();
+  const id = value ?? autoId;
   const active = ctx.open && ctx.activeMenu === id;
   const panel = ctx.dropdownEl?.querySelector('.pines-nav-menu__panel');
 

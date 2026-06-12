@@ -305,16 +305,24 @@ monacoRef.current?.monacoEditorFocus();
 monacoRef.current?.updatePlaceholder('');
 {/* the loader script is added to <head> automatically, once per page */}`,
 
-  'navigation-menu': `<NavigationMenu closeDelay={200}>
-  <NavigationMenuItem label="Getting started">
-    {/* this item's panel; the shared dropdown re-centers under the trigger */}
+  'navigation-menu': `const [open, setOpen] = useState(false);   // navigationMenuOpen
+const [menu, setMenu] = useState(null);     // navigationMenu ('getting-started', ...)
+
+<NavigationMenu
+  navigationMenuOpen={open} onOpenChange={setOpen}
+  navigationMenu={menu} onMenuChange={setMenu}
+  navigationMenuCloseDelay={200}
+>
+  <NavigationMenuItem label="Getting started" value="getting-started">
+    {/* this item's panel; the shared dropdown re-centers under the
+        trigger, and hovering the panel keeps it open */}
     <NavigationMenuContentLink
       href="/docs"
       title="Introduction"
       description="Re-usable elements built using Alpine JS and Tailwind CSS."
     />
   </NavigationMenuItem>
-  <NavigationMenuItem label="Learn More">…</NavigationMenuItem>
+  <NavigationMenuItem label="Learn More" value="learn-more">…</NavigationMenuItem>
   <NavigationMenuLink href="/docs">Documentation</NavigationMenuLink>
 </NavigationMenu>`,
 
@@ -322,18 +330,25 @@ monacoRef.current?.updatePlaceholder('');
   page={page}
   totalPages={9}
   onPageChange={setPage}
-  siblings={1}
+  siblings={1}              // pages around the current one
+  hoverBgColor="#f9fafb"    // hover colors of the page links
+  hoverTextColor="#171717"
+  hoverUnderline            // false disables the underline animation
   summary={<>Showing <strong>1</strong> to <strong>10</strong> of <strong>89</strong> results</>}
-/>`,
+/>
+{/* ellipses follow the standard windowing: 1 … 4 5 [6] 7 8 … 20 */}`,
 
-  popover: `<Popover>
+  popover: `const [open, setOpen] = useState(false);
+
+<Popover popoverOpen={open} onOpenChange={setOpen}>
   <PopoverTrigger>
     <Button>Open Popover</Button>
   </PopoverTrigger>
-  <PopoverContent arrow offset={8}>
+  <PopoverContent popoverArrow popoverOffset={8} popoverPosition="bottom">
     <h4>Dimensions</h4>
-    <p>Set the dimensions for the layer.</p>
-    {/* flips above the trigger when there's no room below */}
+    <input defaultValue="100%" /> {/* focused automatically on open */}
+    {/* flips above the trigger when there's no room below
+        (the official popoverHeightCalculate / popoverPositionCalculate) */}
   </PopoverContent>
 </Popover>`,
 
