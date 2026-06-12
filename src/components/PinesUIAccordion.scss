@@ -12,8 +12,6 @@
   border-radius: $rounded-md;
 
   &__item {
-    cursor: pointer;
-
     & + & {
       border-top: 1px solid $gray-200;
     }
@@ -41,6 +39,7 @@
     padding: 1rem;
     text-align: left;
     user-select: none;
+    cursor: pointer;
   }
 
   &__chevron {
