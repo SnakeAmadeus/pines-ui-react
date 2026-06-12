@@ -239,6 +239,8 @@ Props: `value?: Date | null`, `defaultValue?` (defaults to today; pass `null` to
 
 Props on the root: `fullscreenModal?: boolean` (the official property — toggles the modal open/closed; `open?` is an alias), `defaultOpen?`, `onOpenChange?`, and `variant?: 'default' | 'slide'` (default `'default'` fades; `'slide'` enters and leaves by sliding up from the bottom edge over 300ms, per the official example). Locks body scroll while open; closes on Escape or the built-in Close button.
 
+`FullScreenModalContent` props: `sideImage?: string` — a decorative image panel taking a third of the width on large screens (hidden below 1024px), with the official dark bottom gradient; when omitted, no side panel renders at all. `sideImagePosition?: 'left' | 'right'` (default `'left'`) picks its side.
+
 ## HoverCard
 
 ```tsx

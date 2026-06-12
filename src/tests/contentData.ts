@@ -96,6 +96,7 @@ export const modalData = {
 };
 export const slideOverTitle = 'Slide Over Title';
 export const fullScreenModalData = {
+  sideImage: 'https://cdn.devdojo.com/images/may2023/pines-bg-2.png',
   heading: 'Create an account',
   subheading: 'Enter your email below to create your account',
   emailPlaceholder: 'name@example.com',

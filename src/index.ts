@@ -74,6 +74,7 @@ export {
   FullScreenModalTrigger,
   FullScreenModalContent,
   type FullScreenModalProps,
+  type FullScreenModalContentProps,
   type FullScreenModalVariant,
 } from './components/PinesUIFullScreenModal';
 export {

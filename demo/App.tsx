@@ -585,6 +585,8 @@ export function App() {
   const [dropdownTheme, setDropdownTheme] = useState('light');
   const [fsmOpen, setFsmOpen] = useState(false);
   const [fsmVariant, setFsmVariant] = useState<FullScreenModalVariant>('default');
+  const [fsmSideImage, setFsmSideImage] = useState(true);
+  const [fsmSidePos, setFsmSidePos] = useState<'left' | 'right'>('left');
   const [dropdownHoverBg, setDropdownHoverBg] = useState('#f5f5f5');
   const [dropdownHoverText, setDropdownHoverText] = useState('#404040');
   const [breadcrumbsBorder, setBreadcrumbsBorder] = useState(true);
@@ -1079,6 +1081,22 @@ export function App() {
                     onChange={(e) => setFsmOpen(e.target.checked)}
                   />
                 </Knob>
+                <Knob label="sideImage">
+                  <input
+                    type="checkbox"
+                    checked={fsmSideImage}
+                    onChange={(e) => setFsmSideImage(e.target.checked)}
+                  />
+                </Knob>
+                <Knob label="sideImagePosition">
+                  <select
+                    value={fsmSidePos}
+                    onChange={(e) => setFsmSidePos(e.target.value as 'left' | 'right')}
+                  >
+                    <option>left</option>
+                    <option>right</option>
+                  </select>
+                </Knob>
               </>
             }
           >
@@ -1090,7 +1108,10 @@ export function App() {
               <FullScreenModalTrigger>
                 <SecondaryButton>Preview</SecondaryButton>
               </FullScreenModalTrigger>
-              <FullScreenModalContent>
+              <FullScreenModalContent
+                sideImage={fsmSideImage ? fullScreenModalData.sideImage : undefined}
+                sideImagePosition={fsmSidePos}
+              >
                 <div className="demo-signup">
                   <h1>{fullScreenModalData.heading}</h1>
                   <p className="demo-signup__sub">{fullScreenModalData.subheading}</p>

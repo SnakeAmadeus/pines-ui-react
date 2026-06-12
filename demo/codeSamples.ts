@@ -165,7 +165,10 @@ const [person, setPerson] = useState('Adam Wathan');
   <FullScreenModalTrigger>
     <Button>Preview</Button>
   </FullScreenModalTrigger>
-  <FullScreenModalContent>
+  <FullScreenModalContent
+    sideImage="/pines-bg-2.png"   // omit for no side panel at all
+    sideImagePosition="left"      // or 'right'
+  >
     {/* fills the whole viewport; Escape or the built-in button closes */}
     <h1>Create an account</h1>
   </FullScreenModalContent>

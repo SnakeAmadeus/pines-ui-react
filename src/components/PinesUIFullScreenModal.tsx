@@ -86,14 +86,29 @@ export function FullScreenModalTrigger({ children }: { children: ReactNode }) {
   );
 }
 
+export interface FullScreenModalContentProps extends HTMLAttributes<HTMLDivElement> {
+  /** URL of a decorative side image; omitted = no side panel at all. */
+  sideImage?: string;
+  /** Which side the image panel sits on (default 'left'). */
+  sideImagePosition?: 'left' | 'right';
+}
+
 export function FullScreenModalContent({
+  sideImage,
+  sideImagePosition = 'left',
   className,
   children,
   ...rest
-}: HTMLAttributes<HTMLDivElement>) {
+}: FullScreenModalContentProps) {
   const { open, setOpen, variant } = useFullScreenModalContext('FullScreenModalContent');
   const { mounted, stage } = useMountTransition(open, variant === 'slide' ? 300 : 150);
   if (!mounted) return null;
+
+  const side = sideImage ? (
+    <aside className="pines-fullscreen-modal__side">
+      <img src={sideImage} alt="" />
+    </aside>
+  ) : null;
 
   return createPortal(
     <div
@@ -113,7 +128,9 @@ export function FullScreenModalContent({
         </svg>
         <span>Close</span>
       </button>
-      {children}
+      {sideImagePosition === 'left' && side}
+      <div className="pines-fullscreen-modal__body">{children}</div>
+      {sideImagePosition === 'right' && side}
     </div>,
     document.body,
   );
