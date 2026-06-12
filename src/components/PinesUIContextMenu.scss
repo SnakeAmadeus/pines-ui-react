@@ -126,10 +126,12 @@
     background-color: $neutral-200;
   }
 
+  // the panel is revealed by the --open class (managed in JS with an open
+  // delay + safe-triangle grace), not by raw CSS :hover
   &__submenu {
     position: relative;
 
-    &:hover > .pines-context-menu__submenu-positioner {
+    &--open > .pines-context-menu__submenu-positioner {
       visibility: visible;
       opacity: 1;
       margin-right: 0;

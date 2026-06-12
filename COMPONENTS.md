@@ -172,6 +172,8 @@ const [person, setPerson] = useState('Adam Wathan');
 
 **Positioning** (the official `calculateContextMenuPosition` / `calculateSubMenuPosition`): the menu is viewport-clamped — it shifts up when the click is near the bottom edge and flips left of the cursor near the right edge; submenus flip to open leftward when they'd run off the right of the screen and shift upward when they'd run off the bottom. All automatic, no props needed.
 
+**Submenu aiming (safe triangle):** an open submenu stays open while the pointer travels diagonally toward its panel inside the triangle formed by the exit point and the panel's near corners, so grazing sibling items doesn't close it. Rows open their submenu after a 100ms hover delay (drive-by crossings don't trigger it), and resting outside the panel for 300ms closes it.
+
 - **Items** — `ContextMenuItem` props: `shortcut?`, `disabled?`, `checked?` (checkbox-style with a check or `indicator="dot"`), `icon?` (gutter icon), `onSelect?`, `keepOpen?`.
 - **Radio groups** — wrap `ContextMenuRadioItem`s in a `ContextMenuRadioGroup` (`value?`/`defaultValue?`/`onValueChange?`): selecting one item moves the dot from the previous selection, and binding `value` + `onValueChange` to your own `useState` gives you the selection externally. Works inside submenus too.
 - **Alignment** — items never need a manual inset: as soon as any item on a menu level (or submenu level) carries a gutter mark (check, dot, or icon), every item, label, and submenu row on that level indents so the text lines up; levels without gutter marks stay flush left.
