@@ -35,11 +35,15 @@ export {
   ContextMenu,
   ContextMenuItem,
   ContextMenuLabel,
+  ContextMenuRadioGroup,
+  ContextMenuRadioItem,
   ContextMenuSeparator,
-  ContextMenuSub,
+  ContextMenuSubmenu,
   type ContextMenuProps,
   type ContextMenuItemProps,
-  type ContextMenuSubProps,
+  type ContextMenuRadioGroupProps,
+  type ContextMenuRadioItemProps,
+  type ContextMenuSubmenuProps,
 } from './components/PinesUIContextMenu';
 export { CopyToClipboard, type CopyToClipboardProps } from './components/PinesUICopyToClipboard';
 export {

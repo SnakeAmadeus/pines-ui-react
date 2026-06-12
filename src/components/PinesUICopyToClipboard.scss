@@ -26,19 +26,24 @@
     outline: none;
   }
 
+  // success state inherits its color so successTextColor/successBgColor
+  // inline styles can override the default green-on-white
+  &--copied {
+    color: $green-500;
+
+    &:hover {
+      color: $green-500;
+    }
+  }
+
   &__icon {
     width: 1rem;
     height: 1rem;
     margin-left: 0.375rem;
     stroke: currentColor;
-
-    &--copied {
-      color: $green-500;
-    }
   }
 
   &__copied {
     letter-spacing: -0.025em;
-    color: $green-500;
   }
 }

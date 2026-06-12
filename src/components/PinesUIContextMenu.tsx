@@ -1,6 +1,9 @@
 import {
   createContext,
   useContext,
+  useEffect,
+  useId,
+  useMemo,
   useRef,
   useState,
   type HTMLAttributes,
@@ -15,6 +18,66 @@ interface ContextMenuContextValue {
 }
 
 const ContextMenuContext = createContext<ContextMenuContextValue | null>(null);
+
+// ---------------------------------------------------------------------------
+// Per-level alignment: when any item on a menu level has a left adornment
+// (check, radio dot, or icon), every item on that level insets its text so
+// all labels start at the same x; levels without adornments stay flush.
+
+interface LevelContextValue {
+  hasAdornment: boolean;
+  registerAdornment: (id: string, has: boolean) => void;
+  unregisterAdornment: (id: string) => void;
+}
+
+const LevelContext = createContext<LevelContextValue | null>(null);
+
+function LevelProvider({ children }: { children: ReactNode }) {
+  const [ids, setIds] = useState<ReadonlySet<string>>(new Set());
+
+  const value = useMemo<LevelContextValue>(
+    () => ({
+      hasAdornment: ids.size > 0,
+      registerAdornment: (id, has) =>
+        setIds((cur) => {
+          if (cur.has(id) === has) return cur;
+          const next = new Set(cur);
+          if (has) next.add(id);
+          else next.delete(id);
+          return next;
+        }),
+      unregisterAdornment: (id) =>
+        setIds((cur) => {
+          if (!cur.has(id)) return cur;
+          const next = new Set(cur);
+          next.delete(id);
+          return next;
+        }),
+    }),
+    [ids],
+  );
+
+  return <LevelContext.Provider value={value}>{children}</LevelContext.Provider>;
+}
+
+/** Items call this with whether they carry a left adornment. */
+function useRegisterAdornment(has: boolean) {
+  const id = useId();
+  const level = useContext(LevelContext);
+  useEffect(() => {
+    level?.registerAdornment(id, has);
+    return () => level?.unregisterAdornment(id);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [id, has]);
+  return level?.hasAdornment ?? false;
+}
+
+/** Non-item rows (labels, submenu rows) just follow the level's inset. */
+function useLevelInset() {
+  return useContext(LevelContext)?.hasAdornment ?? false;
+}
+
+// ---------------------------------------------------------------------------
 
 export interface ContextMenuProps extends HTMLAttributes<HTMLDivElement> {
   /** The right-clickable area. */
@@ -50,7 +113,7 @@ export function ContextMenu({ trigger, className, children, ...rest }: ContextMe
             className="pines-context-menu__content"
             style={{ left: pos.x, top: pos.y }}
           >
-            {children}
+            <LevelProvider>{children}</LevelProvider>
           </div>
         )}
       </div>
@@ -61,12 +124,12 @@ export function ContextMenu({ trigger, className, children, ...rest }: ContextMe
 export interface ContextMenuItemProps extends HTMLAttributes<HTMLDivElement> {
   shortcut?: ReactNode;
   disabled?: boolean;
-  /** Shows a check (or dot) in the inset gutter. */
+  /** Checkbox-style item: shows a check (or dot) in the gutter when true. */
   checked?: boolean;
   /** Gutter indicator style when checked. */
   indicator?: 'check' | 'dot';
-  /** Indents the label to align with checkable items. */
-  inset?: boolean;
+  /** Optional gutter icon (used when the item isn't checkable). */
+  icon?: ReactNode;
   onSelect?: () => void;
   /** Keep the menu open after selecting. */
   keepOpen?: boolean;
@@ -77,7 +140,7 @@ export function ContextMenuItem({
   disabled,
   checked,
   indicator = 'check',
-  inset,
+  icon,
   onSelect,
   keepOpen,
   className,
@@ -85,13 +148,18 @@ export function ContextMenuItem({
   ...rest
 }: ContextMenuItemProps) {
   const ctx = useContext(ContextMenuContext);
+  // checkable items reserve gutter space even while unchecked, so toggling
+  // doesn't shift the text
+  const inset = useRegisterAdornment(checked !== undefined || icon != null);
+
   return (
     <div
-      role="menuitem"
+      role={checked !== undefined ? 'menuitemcheckbox' : 'menuitem'}
+      aria-checked={checked}
       data-disabled={disabled || undefined}
       className={cx(
         'pines-context-menu__item',
-        (inset || checked !== undefined) && 'pines-context-menu__item--inset',
+        inset && 'pines-context-menu__item--inset',
         disabled && 'pines-context-menu__item--disabled',
         className,
       )}
@@ -102,10 +170,10 @@ export function ContextMenuItem({
       }}
       {...rest}
     >
-      {checked && (
-        <span className="pines-context-menu__indicator">
+      {checked ? (
+        <span className="pines-context-menu__gutter">
           {indicator === 'dot' ? (
-            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" className="pines-context-menu__dot">
               <circle cx="12" cy="12" r="10" />
             </svg>
           ) : (
@@ -114,6 +182,8 @@ export function ContextMenuItem({
             </svg>
           )}
         </span>
+      ) : (
+        icon && <span className="pines-context-menu__gutter">{icon}</span>
       )}
       <span>{children}</span>
       {shortcut && <span className="pines-context-menu__shortcut">{shortcut}</span>}
@@ -121,25 +191,127 @@ export function ContextMenuItem({
   );
 }
 
+// ---------------------------------------------------------------------------
+// Radio group
+
+interface RadioGroupContextValue {
+  value: string | null;
+  pick: (value: string) => void;
+}
+
+const RadioGroupContext = createContext<RadioGroupContextValue | null>(null);
+
+export interface ContextMenuRadioGroupProps {
+  /** Controlled selected value — bind this to your own React state. */
+  value?: string;
+  defaultValue?: string;
+  onValueChange?: (value: string) => void;
+  children: ReactNode;
+}
+
+export function ContextMenuRadioGroup({
+  value,
+  defaultValue,
+  onValueChange,
+  children,
+}: ContextMenuRadioGroupProps) {
+  const [internal, setInternal] = useState<string | null>(defaultValue ?? null);
+  const current = value !== undefined ? value : internal;
+
+  const pick = (next: string) => {
+    if (value === undefined) setInternal(next);
+    onValueChange?.(next);
+  };
+
+  return (
+    <RadioGroupContext.Provider value={{ value: current, pick }}>
+      {children}
+    </RadioGroupContext.Provider>
+  );
+}
+
+export interface ContextMenuRadioItemProps extends HTMLAttributes<HTMLDivElement> {
+  value: string;
+  disabled?: boolean;
+  onSelect?: () => void;
+  /** Keep the menu open after selecting. */
+  keepOpen?: boolean;
+}
+
+export function ContextMenuRadioItem({
+  value,
+  disabled,
+  onSelect,
+  keepOpen,
+  className,
+  children,
+  ...rest
+}: ContextMenuRadioItemProps) {
+  const menu = useContext(ContextMenuContext);
+  const group = useContext(RadioGroupContext);
+  if (!group) throw new Error('ContextMenuRadioItem must be used inside <ContextMenuRadioGroup>');
+  const selected = group.value === value;
+  const inset = useRegisterAdornment(true);
+
+  return (
+    <div
+      role="menuitemradio"
+      aria-checked={selected}
+      data-disabled={disabled || undefined}
+      className={cx(
+        'pines-context-menu__item',
+        inset && 'pines-context-menu__item--inset',
+        disabled && 'pines-context-menu__item--disabled',
+        className,
+      )}
+      onClick={() => {
+        if (disabled) return;
+        group.pick(value);
+        onSelect?.();
+        if (!keepOpen) menu?.close();
+      }}
+      {...rest}
+    >
+      {selected && (
+        <span className="pines-context-menu__gutter">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" className="pines-context-menu__dot">
+            <circle cx="12" cy="12" r="10" />
+          </svg>
+        </span>
+      )}
+      <span>{children}</span>
+    </div>
+  );
+}
+
+// ---------------------------------------------------------------------------
+
 export function ContextMenuLabel({ className, ...rest }: HTMLAttributes<HTMLDivElement>) {
-  return <div className={cx('pines-context-menu__label', className)} {...rest} />;
+  const inset = useLevelInset();
+  return (
+    <div
+      className={cx('pines-context-menu__label', inset && 'pines-context-menu__label--inset', className)}
+      {...rest}
+    />
+  );
 }
 
 export function ContextMenuSeparator({ className, ...rest }: HTMLAttributes<HTMLDivElement>) {
   return <div role="separator" className={cx('pines-context-menu__separator', className)} {...rest} />;
 }
 
-export interface ContextMenuSubProps extends HTMLAttributes<HTMLDivElement> {
+export interface ContextMenuSubmenuProps extends HTMLAttributes<HTMLDivElement> {
   label: ReactNode;
 }
 
-export function ContextMenuSub({ label, className, children, ...rest }: ContextMenuSubProps) {
+export function ContextMenuSubmenu({ label, className, children, ...rest }: ContextMenuSubmenuProps) {
+  const inset = useLevelInset();
   return (
-    <div className={cx('pines-context-menu__sub', className)} {...rest}>
-      <div className="pines-context-menu__item pines-context-menu__item--inset">
+    <div className={cx('pines-context-menu__submenu', className)} {...rest}>
+      <div className={cx('pines-context-menu__item', inset && 'pines-context-menu__item--inset')}>
         <span>{label}</span>
         <svg
-          className="pines-context-menu__sub-chevron"
+          className="pines-context-menu__submenu-chevron"
           xmlns="http://www.w3.org/2000/svg"
           viewBox="0 0 24 24"
           fill="none"
@@ -151,8 +323,11 @@ export function ContextMenuSub({ label, className, children, ...rest }: ContextM
           <polyline points="9 18 15 12 9 6" />
         </svg>
       </div>
-      <div className="pines-context-menu__sub-positioner">
-        <div className="pines-context-menu__sub-content">{children}</div>
+      <div className="pines-context-menu__submenu-positioner">
+        <div className="pines-context-menu__submenu-content">
+          {/* a submenu is its own alignment level */}
+          <LevelProvider>{children}</LevelProvider>
+        </div>
       </div>
     </div>
   );

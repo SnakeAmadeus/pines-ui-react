@@ -22,8 +22,10 @@ import {
   ContextMenu,
   ContextMenuItem,
   ContextMenuLabel,
+  ContextMenuRadioGroup,
+  ContextMenuRadioItem,
   ContextMenuSeparator,
-  ContextMenuSub,
+  ContextMenuSubmenu,
   CopyToClipboard,
   DatePicker,
   DropdownMenu,
@@ -345,13 +347,15 @@ function renderContextEntries(entries: MenuEntry[]): ReactNode {
         return <ContextMenuSeparator key={i} />;
       case 'sub':
         return (
-          <ContextMenuSub key={i} label={entry.label}>
+          <ContextMenuSubmenu key={i} label={entry.label}>
             {renderContextEntries(entry.entries)}
-          </ContextMenuSub>
+          </ContextMenuSubmenu>
         );
       case 'item':
+        // no inset needed — items align automatically when any sibling
+        // carries a gutter adornment
         return (
-          <ContextMenuItem key={i} shortcut={entry.shortcut} disabled={entry.disabled} inset={entry.inset}>
+          <ContextMenuItem key={i} shortcut={entry.shortcut} disabled={entry.disabled}>
             {entry.label}
           </ContextMenuItem>
         );
@@ -369,7 +373,12 @@ function ContextMenuSection() {
     <Section
       id="context-menu"
       title="Context Menu"
-      description="Right-click the dashed area to open the menu at the cursor."
+      description="Right-click the dashed area. Items auto-align when any sibling has a gutter mark; the People radio group binds to a React state."
+      knobs={
+        <Knob label="selected person (state)">
+          <code>{person}</code>
+        </Knob>
+      }
       tall
     >
       <ContextMenu
@@ -392,16 +401,13 @@ function ContextMenuSection() {
         ))}
         <ContextMenuSeparator />
         <ContextMenuLabel>People</ContextMenuLabel>
-        {contextMenuPeople.map((name) => (
-          <ContextMenuItem
-            key={name}
-            checked={person === name}
-            indicator="dot"
-            onSelect={() => setPerson(name)}
-          >
-            {name}
-          </ContextMenuItem>
-        ))}
+        <ContextMenuRadioGroup value={person} onValueChange={setPerson}>
+          {contextMenuPeople.map((name) => (
+            <ContextMenuRadioItem key={name} value={name}>
+              {name}
+            </ContextMenuRadioItem>
+          ))}
+        </ContextMenuRadioGroup>
       </ContextMenu>
     </Section>
   );
@@ -543,6 +549,9 @@ export function App() {
   const [bannerVisible, setBannerVisible] = useState(true);
   const [checkboxChecked, setCheckboxChecked] = useState(true);
   const [selectSearchable, setSelectSearchable] = useState(false);
+  const [clipboardText, setClipboardText] = useState('npm install pines-ui-react');
+  const [clipboardSuccessBg, setClipboardSuccessBg] = useState('#ffffff');
+  const [clipboardSuccessText, setClipboardSuccessText] = useState('#22c55e');
   const [breadcrumbsBorder, setBreadcrumbsBorder] = useState(true);
   const [breadcrumbsSeparator, setBreadcrumbsSeparator] = useState<BreadcrumbsSeparator>('>');
   const [badgeText, setBadgeText] = useState(defaultBadgeText);
@@ -888,9 +897,38 @@ export function App() {
           <Section
             id="copy-to-clipboard"
             title="Copy to Clipboard"
-            description="Copies the given text and confirms with a temporary success state."
+            description="Copies the given text and confirms with a temporary success state with customizable colors."
+            knobs={
+              <>
+                <Knob label="text">
+                  <input
+                    type="text"
+                    value={clipboardText}
+                    onChange={(e) => setClipboardText(e.target.value)}
+                  />
+                </Knob>
+                <Knob label="successBgColor">
+                  <input
+                    type="color"
+                    value={clipboardSuccessBg}
+                    onChange={(e) => setClipboardSuccessBg(e.target.value)}
+                  />
+                </Knob>
+                <Knob label="successTextColor">
+                  <input
+                    type="color"
+                    value={clipboardSuccessText}
+                    onChange={(e) => setClipboardSuccessText(e.target.value)}
+                  />
+                </Knob>
+              </>
+            }
           >
-            <CopyToClipboard text="npm install pines-ui-react" />
+            <CopyToClipboard
+              text={clipboardText}
+              successBgColor={clipboardSuccessBg}
+              successTextColor={clipboardSuccessText}
+            />
           </Section>
 
           <Section

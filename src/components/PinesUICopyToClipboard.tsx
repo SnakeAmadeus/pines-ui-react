@@ -11,6 +11,10 @@ export interface CopyToClipboardProps extends ButtonHTMLAttributes<HTMLButtonEle
   copiedLabel?: string;
   /** How long (ms) the success state stays visible. */
   notificationDuration?: number;
+  /** Button background while the success state is shown; any CSS color. */
+  successBgColor?: string;
+  /** Text/icon color while the success state is shown; any CSS color. Defaults to green. */
+  successTextColor?: string;
 }
 
 export function CopyToClipboard({
@@ -18,7 +22,10 @@ export function CopyToClipboard({
   label = 'Copy to Clipboard',
   copiedLabel = 'Copied to Clipboard',
   notificationDuration = 3000,
+  successBgColor,
+  successTextColor,
   className,
+  style,
   onClick,
   ...rest
 }: CopyToClipboardProps) {
@@ -30,9 +37,23 @@ export function CopyToClipboard({
   return (
     <button
       type="button"
-      className={cx('pines-copy', className)}
+      className={cx('pines-copy', copied && 'pines-copy--copied', className)}
+      style={{
+        ...(copied
+          ? {
+              ...(successBgColor ? { backgroundColor: successBgColor } : null),
+              ...(successTextColor ? { color: successTextColor } : null),
+            }
+          : null),
+        ...style,
+      }}
       onClick={(event) => {
-        navigator.clipboard.writeText(text);
+        // never let a restricted clipboard (iframe/permissions) crash the UI
+        try {
+          navigator.clipboard?.writeText(text)?.catch(() => {});
+        } catch {
+          /* ignore */
+        }
         setCopied(true);
         clearTimeout(timer.current);
         timer.current = setTimeout(() => setCopied(false), notificationDuration);
@@ -44,7 +65,7 @@ export function CopyToClipboard({
         <>
           <span className="pines-copy__copied">{copiedLabel}</span>
           <svg
-            className="pines-copy__icon pines-copy__icon--copied"
+            className="pines-copy__icon"
             xmlns="http://www.w3.org/2000/svg"
             fill="none"
             viewBox="0 0 24 24"

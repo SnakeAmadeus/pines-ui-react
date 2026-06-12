@@ -148,23 +148,41 @@ A command palette: typing filters items by title prefix; Arrow Up/Down moves the
 ## ContextMenu
 
 ```tsx
+const [person, setPerson] = useState('Adam Wathan');
+
 <ContextMenu trigger={<div>Right click here</div>}>
   <ContextMenuItem shortcut="⌘[" onSelect={…}>Back</ContextMenuItem>
   <ContextMenuItem disabled>Forward</ContextMenuItem>
+  <ContextMenuSubmenu label="More Tools">
+    <ContextMenuItem shortcut="⇧⌘S">Save Page As...</ContextMenuItem>
+  </ContextMenuSubmenu>
   <ContextMenuSeparator />
-  <ContextMenuItem>Reload</ContextMenuItem>
+  <ContextMenuItem checked={bookmarks} keepOpen onSelect={…}>Show Bookmarks Bar</ContextMenuItem>
+  <ContextMenuLabel>People</ContextMenuLabel>
+  <ContextMenuRadioGroup value={person} onValueChange={setPerson}>
+    <ContextMenuRadioItem value="Adam Wathan">Adam Wathan</ContextMenuRadioItem>
+    <ContextMenuRadioItem value="Caleb Porzio">Caleb Porzio</ContextMenuRadioItem>
+  </ContextMenuRadioGroup>
 </ContextMenu>
 ```
 
-`ContextMenu` props: `trigger: ReactNode` (the right-clickable area). The menu opens at the cursor and closes on click-away or selection. `ContextMenuItem` props: `shortcut?`, `disabled?`, `onSelect?`.
+`ContextMenu` props: `trigger: ReactNode` (the right-clickable area). The menu opens at the cursor and closes on click-away or selection.
+
+- **Items** — `ContextMenuItem` props: `shortcut?`, `disabled?`, `checked?` (checkbox-style with a check or `indicator="dot"`), `icon?` (gutter icon), `onSelect?`, `keepOpen?`.
+- **Radio groups** — wrap `ContextMenuRadioItem`s in a `ContextMenuRadioGroup` (`value?`/`defaultValue?`/`onValueChange?`): selecting one item moves the dot from the previous selection, and binding `value` + `onValueChange` to your own `useState` gives you the selection externally. Works inside submenus too.
+- **Alignment** — items never need a manual inset: as soon as any item on a menu level (or submenu level) carries a gutter mark (check, dot, or icon), every item, label, and submenu row on that level indents so the text lines up; levels without gutter marks stay flush left.
 
 ## CopyToClipboard
 
 ```tsx
-<CopyToClipboard text="npm install pines-ui-react" />
+<CopyToClipboard
+  text="npm install pines-ui-react"
+  successBgColor="#22c55e"
+  successTextColor="#ffffff"
+/>
 ```
 
-Props: `text` (required), `label?`, `copiedLabel?`, `notificationDuration?` (ms, default 3000).
+Props: `text` (required), `label?`, `copiedLabel?`, `notificationDuration?` (ms, default 3000), `successBgColor?` (button background while the success state shows; default unchanged white) and `successTextColor?` (text/icon color while it shows; default green).
 
 ## DatePicker
 

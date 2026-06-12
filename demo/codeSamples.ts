@@ -87,16 +87,22 @@ const [checked, setChecked] = useState(true);
   </CommandGroup>
 </Command>`,
 
-  'context-menu': `<ContextMenu trigger={<div>Right click here</div>}>
-  <ContextMenuItem shortcut="⌘[" inset>Back</ContextMenuItem>
-  <ContextMenuItem shortcut="⌘]" disabled inset>Forward</ContextMenuItem>
-  <ContextMenuSub label="More Tools">
+  'context-menu': `// items auto-inset when any sibling on the level has a gutter mark
+const [person, setPerson] = useState('Adam Wathan');
+
+<ContextMenu trigger={<div>Right click here</div>}>
+  <ContextMenuItem shortcut="⌘[">Back</ContextMenuItem>
+  <ContextMenuItem shortcut="⌘]" disabled>Forward</ContextMenuItem>
+  <ContextMenuSubmenu label="More Tools">
     <ContextMenuItem shortcut="⇧⌘S">Save Page As...</ContextMenuItem>
-  </ContextMenuSub>
+  </ContextMenuSubmenu>
   <ContextMenuSeparator />
   <ContextMenuItem checked keepOpen onSelect={toggle}>Show Bookmarks Bar</ContextMenuItem>
   <ContextMenuLabel>People</ContextMenuLabel>
-  <ContextMenuItem checked indicator="dot">Adam Wathan</ContextMenuItem>
+  <ContextMenuRadioGroup value={person} onValueChange={setPerson}>
+    <ContextMenuRadioItem value="Adam Wathan">Adam Wathan</ContextMenuRadioItem>
+    <ContextMenuRadioItem value="Caleb Porzio">Caleb Porzio</ContextMenuRadioItem>
+  </ContextMenuRadioGroup>
 </ContextMenu>`,
 
   'copy-to-clipboard': `<CopyToClipboard
@@ -104,6 +110,8 @@ const [checked, setChecked] = useState(true);
   label="Copy to Clipboard"
   copiedLabel="Copied to Clipboard"
   notificationDuration={3000}
+  successBgColor="#ffffff"   // button background while copied
+  successTextColor="#22c55e" // text/icon color while copied
 />`,
 
   'date-picker': `<DatePicker

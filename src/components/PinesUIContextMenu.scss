@@ -34,17 +34,19 @@
       background-color: $neutral-100;
     }
 
+    // applied to every item on a level as soon as one of them carries a
+    // gutter adornment (check, dot, or icon)
+    &--inset {
+      padding-left: 2rem;
+    }
+
     &--disabled {
       pointer-events: none;
       opacity: 0.5;
     }
   }
 
-  &__item--inset {
-    padding-left: 2rem;
-  }
-
-  &__indicator {
+  &__gutter {
     position: absolute;
     left: 0.5rem;
     display: flex;
@@ -53,22 +55,27 @@
     width: 0.875rem;
     height: 0.875rem;
 
-    svg {
+    svg,
+    img {
       width: 1rem;
       height: 1rem;
     }
 
-    svg[fill='currentColor'] {
+    .pines-context-menu__dot {
       width: 0.5rem;
       height: 0.5rem;
     }
   }
 
   &__label {
-    padding: 0.375rem 0.5rem 0.375rem 2rem;
+    padding: 0.375rem 0.5rem;
     font-size: $text-sm;
     line-height: $leading-sm;
     font-weight: 600;
+
+    &--inset {
+      padding-left: 2rem;
+    }
   }
 
   &__shortcut {
@@ -85,23 +92,23 @@
     background-color: $neutral-200;
   }
 
-  &__sub {
+  &__submenu {
     position: relative;
 
-    &:hover > .pines-context-menu__sub-positioner {
+    &:hover > .pines-context-menu__submenu-positioner {
       visibility: visible;
       opacity: 1;
       margin-right: 0;
     }
   }
 
-  &__sub-chevron {
+  &__submenu-chevron {
     width: 1rem;
     height: 1rem;
     margin-left: auto;
   }
 
-  &__sub-positioner {
+  &__submenu-positioner {
     position: absolute;
     top: 0;
     right: 0;
@@ -112,7 +119,7 @@
     transition: opacity 0.2s ease-out, margin 0.2s ease-out;
   }
 
-  &__sub-content {
+  &__submenu-content {
     z-index: 50;
     min-width: 8rem;
     width: 12rem;

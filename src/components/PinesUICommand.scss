@@ -63,7 +63,7 @@
 
   &__heading {
     margin: 0.25rem 0.25rem 0;
-    padding: 0.25rem 0.5rem;
+    padding: calc(0.25rem + 1px) 0.5rem;
     font-size: $text-xs;
     line-height: $leading-xs;
     font-weight: 500;
@@ -109,6 +109,6 @@
     font-size: $text-xs;
     line-height: $leading-xs;
     letter-spacing: 0.1em;
-    color: $neutral-500;
+    color: #000;
   }
 }
