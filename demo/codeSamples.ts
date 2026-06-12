@@ -90,8 +90,12 @@ const [checked, setChecked] = useState(true);
   'context-menu': `// items auto-inset when any sibling on the level has a gutter mark
 const [person, setPerson] = useState('Adam Wathan');
 
-<ContextMenu trigger={<div>Right click here</div>} variant="normal">
-  {/* variant="compact" = Finder-style blue hover with white text */}
+<ContextMenu
+  trigger={<div>Right click here</div>}
+  variant="normal"            // 'compact' tightens the row spacing
+  hoverBgColor="#f5f5f5"      // hover colors for all rows (also per-item)
+  hoverTextColor="#404040"
+>
   <ContextMenuItem shortcut="⌘[">Back</ContextMenuItem>
   <ContextMenuItem shortcut="⌘]" disabled>Forward</ContextMenuItem>
   <ContextMenuSubmenu label="More Tools">

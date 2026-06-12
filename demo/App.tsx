@@ -370,6 +370,8 @@ function ContextMenuSection() {
   const [options, setOptions] = useState(contextMenuOptions.map((o) => o.checked));
   const [person, setPerson] = useState(contextMenuPersonDefault);
   const [variant, setVariant] = useState<ContextMenuVariant>('normal');
+  const [hoverBg, setHoverBg] = useState('#f5f5f5');
+  const [hoverText, setHoverText] = useState('#404040');
 
   return (
     <Section
@@ -384,6 +386,12 @@ function ContextMenuSection() {
               <option>compact</option>
             </select>
           </Knob>
+          <Knob label="hoverBgColor">
+            <input type="color" value={hoverBg} onChange={(e) => setHoverBg(e.target.value)} />
+          </Knob>
+          <Knob label="hoverTextColor">
+            <input type="color" value={hoverText} onChange={(e) => setHoverText(e.target.value)} />
+          </Knob>
           <Knob label="selected person (state)">
             <code>{person}</code>
           </Knob>
@@ -393,6 +401,8 @@ function ContextMenuSection() {
     >
       <ContextMenu
         variant={variant}
+        hoverBgColor={hoverBg}
+        hoverTextColor={hoverText}
         trigger={<div className="demo-context-area">Right click here</div>}
       >
         {renderContextEntries(contextMenuEntries)}

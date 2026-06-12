@@ -15,6 +15,14 @@ import { useBodyScrollLock } from '../internal/useBodyScrollLock';
 import { useClickAway } from '../internal/useClickAway';
 import './PinesUIContextMenu.scss';
 
+/** Builds the inline CSS-variable style for custom hover colors. */
+function hoverVars(hoverBgColor?: string, hoverTextColor?: string) {
+  return {
+    ...(hoverBgColor ? { ['--pines-context-menu-hover-bg' as string]: hoverBgColor } : null),
+    ...(hoverTextColor ? { ['--pines-context-menu-hover-text' as string]: hoverTextColor } : null),
+  };
+}
+
 interface ContextMenuContextValue {
   close: () => void;
 }
@@ -100,8 +108,12 @@ export interface ContextMenuProps extends HTMLAttributes<HTMLDivElement> {
   open?: boolean;
   defaultOpen?: boolean;
   onOpenChange?: (open: boolean) => void;
-  /** 'compact' uses the official Finder-style look: blue hover with white text. */
+  /** 'compact' tightens the vertical spacing between items. */
   variant?: ContextMenuVariant;
+  /** Hover background for every hoverable row; any CSS color. Defaults to the normal shade. */
+  hoverBgColor?: string;
+  /** Hover text color for every hoverable row; any CSS color. */
+  hoverTextColor?: string;
 }
 
 export function ContextMenu({
@@ -110,6 +122,8 @@ export function ContextMenu({
   defaultOpen = false,
   onOpenChange,
   variant = 'normal',
+  hoverBgColor,
+  hoverTextColor,
   className,
   children,
   ...rest
@@ -193,6 +207,7 @@ export function ContextMenu({
               left: pos?.left ?? 0,
               top: pos?.top ?? 0,
               visibility: positioned ? 'visible' : 'hidden',
+              ...hoverVars(hoverBgColor, hoverTextColor),
             }}
           >
             <SubmenuPositionContext.Provider value={submenuInfo}>
@@ -217,6 +232,9 @@ export interface ContextMenuItemProps extends HTMLAttributes<HTMLDivElement> {
   onSelect?: () => void;
   /** Keep the menu open after selecting. */
   keepOpen?: boolean;
+  /** Per-item hover colors, overriding the menu-level ones. */
+  hoverBgColor?: string;
+  hoverTextColor?: string;
 }
 
 export function ContextMenuItem({
@@ -227,7 +245,10 @@ export function ContextMenuItem({
   icon,
   onSelect,
   keepOpen,
+  hoverBgColor,
+  hoverTextColor,
   className,
+  style,
   children,
   ...rest
 }: ContextMenuItemProps) {
@@ -247,6 +268,7 @@ export function ContextMenuItem({
         disabled && 'pines-context-menu__item--disabled',
         className,
       )}
+      style={{ ...hoverVars(hoverBgColor, hoverTextColor), ...style }}
       onClick={() => {
         if (disabled) return;
         onSelect?.();
@@ -320,6 +342,9 @@ export interface ContextMenuRadioItemProps extends HTMLAttributes<HTMLDivElement
   onSelect?: () => void;
   /** Keep the menu open after selecting. */
   keepOpen?: boolean;
+  /** Per-item hover colors, overriding the menu-level ones. */
+  hoverBgColor?: string;
+  hoverTextColor?: string;
 }
 
 export function ContextMenuRadioItem({
@@ -327,7 +352,10 @@ export function ContextMenuRadioItem({
   disabled,
   onSelect,
   keepOpen,
+  hoverBgColor,
+  hoverTextColor,
   className,
+  style,
   children,
   ...rest
 }: ContextMenuRadioItemProps) {
@@ -348,6 +376,7 @@ export function ContextMenuRadioItem({
         disabled && 'pines-context-menu__item--disabled',
         className,
       )}
+      style={{ ...hoverVars(hoverBgColor, hoverTextColor), ...style }}
       onClick={() => {
         if (disabled) return;
         group.pick(value);
@@ -386,9 +415,19 @@ export function ContextMenuSeparator({ className, ...rest }: HTMLAttributes<HTML
 
 export interface ContextMenuSubmenuProps extends HTMLAttributes<HTMLDivElement> {
   label: ReactNode;
+  /** Hover colors of the submenu's own row, overriding the menu-level ones. */
+  hoverBgColor?: string;
+  hoverTextColor?: string;
 }
 
-export function ContextMenuSubmenu({ label, className, children, ...rest }: ContextMenuSubmenuProps) {
+export function ContextMenuSubmenu({
+  label,
+  hoverBgColor,
+  hoverTextColor,
+  className,
+  children,
+  ...rest
+}: ContextMenuSubmenuProps) {
   const inset = useLevelInset();
   const posInfo = useContext(SubmenuPositionContext);
   const positionerRef = useRef<HTMLDivElement>(null);
@@ -418,7 +457,10 @@ export function ContextMenuSubmenu({ label, className, children, ...rest }: Cont
 
   return (
     <div className={cx('pines-context-menu__submenu', className)} {...rest}>
-      <div className={cx('pines-context-menu__item', inset && 'pines-context-menu__item--inset')}>
+      <div
+        className={cx('pines-context-menu__item', inset && 'pines-context-menu__item--inset')}
+        style={hoverVars(hoverBgColor, hoverTextColor)}
+      >
         <span>{label}</span>
         <svg
           className="pines-context-menu__submenu-chevron"
