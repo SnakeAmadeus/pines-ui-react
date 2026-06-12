@@ -158,6 +158,7 @@ import {
   videoSources,
   type MenuEntry,
 } from '../src/tests';
+import { codeSamples } from './codeSamples';
 
 function Section({
   id,
@@ -176,23 +177,54 @@ function Section({
   tall?: boolean;
   plain?: boolean;
 }) {
+  const [showCode, setShowCode] = useState(false);
+  const code = codeSamples[id];
+
   return (
     <section id={id} className="section">
-      <h2 className="section__title">{title}</h2>
-      <p className="section__description">{description}</p>
-      <div
-        className={[
-          'section__preview',
-          tall && 'section__preview--tall',
-          plain && 'section__preview--plain',
-        ]
-          .filter(Boolean)
-          .join(' ')}
-        style={knobs ? undefined : { borderRadius: '0.75rem' }}
-      >
-        {children}
+      <div className="section__header">
+        <h2 className="section__title">{title}</h2>
+        {code && (
+          <div className="section__view-toggle" role="group" aria-label="View">
+            <button
+              type="button"
+              className={!showCode ? 'is-active' : undefined}
+              onClick={() => setShowCode(false)}
+            >
+              Preview
+            </button>
+            <button
+              type="button"
+              className={showCode ? 'is-active' : undefined}
+              onClick={() => setShowCode(true)}
+            >
+              {'</> Code'}
+            </button>
+          </div>
+        )}
       </div>
-      {knobs && <div className="section__knobs">{knobs}</div>}
+      <p className="section__description">{description}</p>
+      {showCode && code ? (
+        <pre className="section__code">
+          <code>{code}</code>
+        </pre>
+      ) : (
+        <>
+          <div
+            className={[
+              'section__preview',
+              tall && 'section__preview--tall',
+              plain && 'section__preview--plain',
+            ]
+              .filter(Boolean)
+              .join(' ')}
+            style={knobs ? undefined : { borderRadius: '0.75rem' }}
+          >
+            {children}
+          </div>
+          {knobs && <div className="section__knobs">{knobs}</div>}
+        </>
+      )}
     </section>
   );
 }

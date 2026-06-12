@@ -1,0 +1,357 @@
+/**
+ * Read-only code snippets shown by each demo section's Preview/Code toggle.
+ * Keyed by section id.
+ */
+export const codeSamples: Record<string, string> = {
+  accordion: `<Accordion hoverUnderline hoverShade={false}>
+  <AccordionItem title="What is Pines?">
+    Pines is a UI library built for AlpineJS and TailwindCSS.
+  </AccordionItem>
+  {/* items need no key — stable ones are assigned automatically */}
+  <AccordionItem title="Can items contain rich content?">
+    <p>
+      Yes — <b>bold</b>, <a href="https://devdojo.com/pines">links</a>,
+      <span>spans</span>,<br /> line breaks, and paragraphs.
+    </p>
+    <img src="/mountains.jpeg" alt="" /> {/* centered by default */}
+  </AccordionItem>
+</Accordion>`,
+
+  alert: `<Alert icon={<TerminalIcon />}>
+  <AlertTitle>Alert Message Headline</AlertTitle> {/* renders an <h5> */}
+  <AlertDescription>
+    This is the subtext for your alert message. {/* renders a <div> */}
+  </AlertDescription>
+</Alert>`,
+
+  badge: `<Badge>Badge</Badge>
+<Badge bgColor="#2563eb" textColor="#ffffff" size="medium">New</Badge>
+{/* size: 'small' (default) | 'medium' | 'large' */}`,
+
+  banner: `const [visible, setVisible] = useState(true);
+
+<Banner
+  bannerVisible={visible}          // default false
+  bannerVisibleAfter={300}         // ms before the slide-in
+  lead="New Feature"
+  icon={<MagicWandIcon />}
+  onClose={() => setVisible(false)}
+>
+  Click here to learn about our latest feature
+</Banner>`,
+
+  breadcrumbs: `<Breadcrumbs showBorder separator=">">  {/* '>' | '/' | '|' | '\\\\' */}
+  <BreadcrumbsItem href="/" icon={<HomeIcon />}>Dashboard</BreadcrumbsItem>
+  <BreadcrumbsItem href="/settings" icon={<CogIcon />}>Settings</BreadcrumbsItem>
+  <BreadcrumbsItem href="/users" icon={<UsersIcon />}>Users</BreadcrumbsItem>
+  <BreadcrumbsItem active>Adam Wathan</BreadcrumbsItem>
+</Breadcrumbs>`,
+
+  button: `<Button>Button</Button>
+
+{/* custom colors; hover darkens automatically */}
+<Button bgColor="#2563eb" textColor="#ffffff">Save</Button>
+
+{/* a single icon before or after the text */}
+<Button><PlusIcon /> New item</Button>
+<Button>Next <ArrowIcon /></Button>`,
+
+  card: `<Card>
+  <CardImage src="/product.jpg" alt="Product" />
+  <CardContent>
+    <CardTitle>Product Name</CardTitle>
+    <CardDescription>
+      This card element can be used to display a product, post, or any
+      other type of data.
+    </CardDescription>
+    <Button style={{ width: '100%' }}>View Product</Button>
+  </CardContent>
+</Card>`,
+
+  checkbox: `<Checkbox defaultChecked onChange={(e) => console.log(e.target.checked)}>
+  Checkbox
+</Checkbox>`,
+
+  combobox: `<Combobox placeholder="Select Item" onValueChange={(v) => console.log(v)}>
+  <ComboboxItem value="milk">Milk</ComboboxItem>
+  <ComboboxItem value="eggs">Eggs</ComboboxItem>
+  <ComboboxItem value="cheese">Cheese</ComboboxItem>
+  {/* item children must be plain strings */}
+</Combobox>`,
+
+  command: `<Command placeholder="Type a command or search..." onSelect={(v) => run(v)}>
+  <CommandGroup heading="Suggestions">
+    <CommandItem value="calendar" icon={<CalendarIcon />}>Calendar</CommandItem>
+    <CommandItem value="emoji" icon={<SmileIcon />}>Search Emoji</CommandItem>
+  </CommandGroup>
+  <CommandGroup heading="Settings">
+    <CommandItem value="profile" icon={<UserIcon />} shortcut="⌘P">Profile</CommandItem>
+    {/* searchOnly items stay hidden until a search matches them */}
+    <CommandItem value="keyboard" shortcut="⌘K" searchOnly>Keyboard Settings</CommandItem>
+  </CommandGroup>
+</Command>`,
+
+  'context-menu': `<ContextMenu trigger={<div>Right click here</div>}>
+  <ContextMenuItem shortcut="⌘[" inset>Back</ContextMenuItem>
+  <ContextMenuItem shortcut="⌘]" disabled inset>Forward</ContextMenuItem>
+  <ContextMenuSub label="More Tools">
+    <ContextMenuItem shortcut="⇧⌘S">Save Page As...</ContextMenuItem>
+  </ContextMenuSub>
+  <ContextMenuSeparator />
+  <ContextMenuItem checked keepOpen onSelect={toggle}>Show Bookmarks Bar</ContextMenuItem>
+  <ContextMenuLabel>People</ContextMenuLabel>
+  <ContextMenuItem checked indicator="dot">Adam Wathan</ContextMenuItem>
+</ContextMenu>`,
+
+  'copy-to-clipboard': `<CopyToClipboard
+  text="npm install pines-ui-react"
+  label="Copy to Clipboard"
+  copiedLabel="Copied to Clipboard"
+  notificationDuration={3000}
+/>`,
+
+  'date-picker': `<DatePicker
+  format="M d, Y"   // 'M d, Y' | 'MM-DD-YYYY' | 'DD-MM-YYYY' | 'YYYY-MM-DD' | 'D d M, Y'
+  placeholder="Select date"
+  onValueChange={(date, formatted) => console.log(date, formatted)}
+/>`,
+
+  'dropdown-menu': `<DropdownMenu>
+  <DropdownMenuTrigger>
+    <button>Adam Wathan</button> {/* any trigger element */}
+  </DropdownMenuTrigger>
+  <DropdownMenuContent>
+    <DropdownMenuLabel>My Account</DropdownMenuLabel>
+    <DropdownMenuSeparator />
+    <DropdownMenuItem icon={<UserIcon />} shortcut="⇧⌘P">Profile</DropdownMenuItem>
+    <DropdownMenuSub label="Invite users" icon={<UserPlusIcon />}>
+      <DropdownMenuItem icon={<MailIcon />}>Email</DropdownMenuItem>
+    </DropdownMenuSub>
+    <DropdownMenuItem disabled>API</DropdownMenuItem>
+  </DropdownMenuContent>
+</DropdownMenu>`,
+
+  'full-screen-modal': `<FullScreenModal>
+  <FullScreenModalTrigger>
+    <Button>Preview</Button>
+  </FullScreenModalTrigger>
+  <FullScreenModalContent>
+    {/* fills the whole viewport; Escape or the built-in button closes */}
+    <h1>Create an account</h1>
+  </FullScreenModalContent>
+</FullScreenModal>`,
+
+  'hover-card': `<HoverCard openDelay={600} closeDelay={500}>
+  <HoverCardTrigger>
+    <a href="https://devdojo.com">@thedevdojo</a>
+  </HoverCardTrigger>
+  <HoverCardContent>
+    <img src="/devdojo.jpg" alt="" />
+    <div>
+      <p>@thedevdojo</p>
+      <p>The creative platform for developers.</p>
+    </div>
+  </HoverCardContent>
+</HoverCard>`,
+
+  'image-gallery': `<ImageGallery
+  columns={5}
+  images={[
+    { src: '/mountains-01.jpeg', alt: 'Photo of Mountains' },
+    { src: '/mountains-02.jpeg', alt: 'Photo of Mountains 02' },
+    // ...
+  ]}
+/>
+{/* click to open the lightbox; arrows or ← → navigate, Esc closes */}`,
+
+  marquee: `<Marquee duration={20} fade>
+  <span>Laravel</span>
+  <span>Tailwind CSS</span>
+  <span>Alpine JS</span>
+  {/* children are duplicated automatically for a seamless loop */}
+</Marquee>`,
+
+  menubar: `<Menubar>
+  <MenubarMenu label="File">
+    <MenubarItem shortcut="⌘T">New Tab</MenubarItem>
+    <MenubarItem disabled>New Incognito Window</MenubarItem>
+    <MenubarSeparator />
+    <MenubarSub label="Share">
+      <MenubarItem>Email link</MenubarItem>
+    </MenubarSub>
+  </MenubarMenu>
+  <MenubarMenu label="View">
+    <MenubarItem checked onSelect={toggle}>Always Show Bookmarks Bar</MenubarItem>
+    <MenubarItem inset shortcut="⌘R">Reload</MenubarItem>
+  </MenubarMenu>
+  <MenubarMenu label="Profiles">
+    <MenubarItem checked indicator="dot">Taylor Otwell</MenubarItem>
+  </MenubarMenu>
+</Menubar>`,
+
+  modal: `<Modal onOpenChange={(open) => console.log(open)}>
+  <ModalTrigger>
+    <Button>Open</Button>
+  </ModalTrigger>
+  <ModalContent>
+    <ModalTitle>Modal Title</ModalTitle>
+    <p>This is placeholder text. Replace it with your own content.</p>
+  </ModalContent>
+</Modal>`,
+
+  'monaco-editor': `<MonacoEditor
+  language="html"
+  placeholder="Start typing here"
+  fontSize={15}
+  onChange={(value) => console.log(value)}
+/>
+{/* loads Monaco from the cdnjs CDN at runtime; 'blackboard' theme built in */}`,
+
+  'navigation-menu': `<NavigationMenu closeDelay={200}>
+  <NavigationMenuItem label="Getting started">
+    {/* this item's panel; the shared dropdown re-centers under the trigger */}
+    <NavigationMenuContentLink
+      href="/docs"
+      title="Introduction"
+      description="Re-usable elements built using Alpine JS and Tailwind CSS."
+    />
+  </NavigationMenuItem>
+  <NavigationMenuItem label="Learn More">…</NavigationMenuItem>
+  <NavigationMenuLink href="/docs">Documentation</NavigationMenuLink>
+</NavigationMenu>`,
+
+  pagination: `<Pagination
+  page={page}
+  totalPages={9}
+  onPageChange={setPage}
+  siblings={1}
+  summary={<>Showing <strong>1</strong> to <strong>10</strong> of <strong>89</strong> results</>}
+/>`,
+
+  popover: `<Popover>
+  <PopoverTrigger>
+    <Button>Open Popover</Button>
+  </PopoverTrigger>
+  <PopoverContent arrow offset={8}>
+    <h4>Dimensions</h4>
+    <p>Set the dimensions for the layer.</p>
+    {/* flips above the trigger when there's no room below */}
+  </PopoverContent>
+</Popover>`,
+
+  progress: `<Progress value={42} /> {/* 0–100, clamped */}`,
+
+  quote: `<Quote>
+  These are some of the sleekest looking designs built for Alpine and
+  Tailwind. I will definitely be using these in my next project.
+  <QuoteAuthor name="John Doe" title="Web Designer" avatar="/johndoe.png" />
+</Quote>`,
+
+  'radio-group': `<RadioGroup defaultValue="tailwind" onValueChange={(v) => console.log(v)}>
+  <RadioGroupItem
+    value="tailwind"
+    title="Tailwind CSS"
+    description="A utility-first CSS framework for rapid UI development."
+  />
+  <RadioGroupItem value="alpine" title="Alpine JS" description="…" />
+</RadioGroup>`,
+
+  'range-slider': `<RangeSlider
+  min={0}
+  max={100}
+  value={value}
+  onChange={(e) => setValue(Number(e.target.value))}
+/>`,
+
+  rating: `<Rating
+  maxStars={5}
+  defaultValue={0}
+  onValueChange={(stars) => console.log(stars)}
+  showReset
+/>`,
+
+  'retro-grid': `<RetroGrid angle={60} duration={15}>
+  <h1>Retro-Grid</h1> {/* children are centered over the grid */}
+</RetroGrid>`,
+
+  select: `<Select placeholder="Select Item" onValueChange={(v) => console.log(v)}>
+  <SelectItem value="milk">Milk</SelectItem>
+  <SelectItem value="eggs">Eggs</SelectItem>
+  {/* ↑ ↓ Enter Esc + type-ahead all supported */}
+</Select>`,
+
+  'slide-over': `<SlideOver>
+  <SlideOverTrigger>
+    <Button>Open</Button>
+  </SlideOverTrigger>
+  <SlideOverContent title="Slide Over Title">
+    …panel body…
+  </SlideOverContent>
+</SlideOver>`,
+
+  switch: `<Switch defaultChecked onCheckedChange={(on) => console.log(on)}>
+  Enable Feature
+</Switch>`,
+
+  table: `<Table>
+  <TableHeader>
+    <TableRow>
+      <TableHead>Name</TableHead>
+      <TableHead align="right">Action</TableHead>
+    </TableRow>
+  </TableHeader>
+  <TableBody>
+    <TableRow>
+      <TableCell emphasized>Richard Hendricks</TableCell>
+      <TableCell align="right"><a href="#">Edit</a></TableCell>
+    </TableRow>
+  </TableBody>
+</Table>`,
+
+  tabs: `<Tabs defaultValue="account">
+  <TabsList>
+    <TabsTrigger value="account">Account</TabsTrigger>
+    <TabsTrigger value="password">Password</TabsTrigger>
+  </TabsList>
+  <TabsContent value="account">…</TabsContent>
+  <TabsContent value="password">…</TabsContent>
+</Tabs>`,
+
+  'text-input': `<TextInput placeholder="Name" />`,
+
+  textarea: `<Textarea placeholder="Type your message here." autoResize />`,
+
+  toast: `// 1. wrap your app once
+<ToastProvider position="top-right">
+  <App />
+</ToastProvider>
+
+// 2. fire toasts from any descendant
+const { toast } = useToast();
+toast({
+  title: 'Default Toast Notification',
+  description: 'This is an example toast notification',
+  type: 'success',   // 'default' | 'success' | 'info' | 'warning' | 'danger'
+  duration: 4000,
+});`,
+
+  tooltip: `<Tooltip text="Tooltip text" position="top" arrow>
+  <span>hover me</span>
+</Tooltip>
+{/* position: 'top' | 'bottom' | 'left' | 'right' */}`,
+
+  'typing-effect': `<TypingEffect
+  texts={['Alpine JS is Amazing', 'It is Truly Awesome!', 'You Have to Try It!']}
+  typeSpeed={110}
+  pauseEnd={1500}
+/>`,
+
+  video: `<Video
+  sources={{
+    mp4: '/coast.mp4',
+    webm: '/coast.webm',
+    ogg: '/coast.ogg',
+  }}
+  autoHideControlsDelay={3000}
+/>`,
+};
