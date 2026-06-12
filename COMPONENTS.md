@@ -13,15 +13,24 @@ Every component accepts `className` (merged onto its root element) and forwards 
 ## Accordion
 
 ```tsx
-<Accordion>
+<Accordion hoverUnderline hoverShade={false}>
   <AccordionItem title="What is Pines?">
     Pines is a UI library built for AlpineJS and TailwindCSS.
   </AccordionItem>
-  <AccordionItem title="How do I install it?">…</AccordionItem>
+  <AccordionItem title="Rich content">
+    <p>Items handle basic rich text: <b>bold</b>, <a href="…">links</a>, <span>spans</span>,<br />
+    line breaks, and paragraphs.</p>
+    <img src="/photo.jpg" alt="" />
+  </AccordionItem>
 </Accordion>
 ```
 
+`Accordion` props: `hoverUnderline?: boolean` (default `true`) underlines the hovered item's title; `hoverShade?: boolean` (default `false`) shades the hovered item's background. Both apply to every item in the accordion.
+
 `AccordionItem` props: `title: ReactNode`. One item is open at a time; clicking the open item closes it.
+
+- **Keys:** optional — unkeyed items get stable positional keys automatically, so mixed static/dynamic children reconcile correctly either way. (If you generate items with `.map()`, React's dev tools still print their usual call-site "missing key" hint — that comes from React itself, not the Accordion; behavior is correct regardless.)
+- **Rich content:** item bodies handle `<br>`, `<b>`, `<a href>`, `<p>`, `<span>` with sensible styling, and `<img>` elements render block-level and horizontally centered by default (override with your own styles).
 
 ## Alert
 
@@ -34,11 +43,16 @@ Every component accepts `className` (merged onto its root element) and forwards 
 
 `Alert` props: `icon?: ReactNode` (rendered top-left; content gets extra left padding automatically).
 
+**Styling the text:** `AlertTitle` renders a real `<h5>` and `AlertDescription` renders a `<div>`, so you can restyle them the same way you'd style those tags — via a `className`/`style` on each subcomponent, or with a CSS rule targeting `h5` / `div` inside your alert (e.g. `.my-alert h5 { color: red; }`). All standard heading/div attributes pass through.
+
 ## Badge
 
 ```tsx
 <Badge>Badge</Badge>
+<Badge bgColor="#2563eb" textColor="#fff" size="medium">New</Badge>
 ```
+
+Props: `bgColor?` (any CSS color, default black), `textColor?` (any CSS color, default white), `size?: 'small' | 'medium' | 'large'` (default `'small'` — the original Pines look; medium/large scale the padding and font together).
 
 ## Banner
 

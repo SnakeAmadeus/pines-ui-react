@@ -1,6 +1,11 @@
-export { Accordion, AccordionItem, type AccordionItemProps } from './components/PinesUIAccordion';
+export {
+  Accordion,
+  AccordionItem,
+  type AccordionProps,
+  type AccordionItemProps,
+} from './components/PinesUIAccordion';
 export { Alert, AlertTitle, AlertDescription, type AlertProps } from './components/PinesUIAlert';
-export { Badge, type BadgeProps } from './components/PinesUIBadge';
+export { Badge, type BadgeProps, type BadgeSize } from './components/PinesUIBadge';
 export { Banner, type BannerProps } from './components/PinesUIBanner';
 export {
   Breadcrumbs,

@@ -2,11 +2,27 @@
 
 .pines-badge {
   display: inline-block;
-  padding: 0.125rem 0.625rem;
   border-radius: $rounded-full;
   color: #fff;
   background-color: #000;
-  font-size: $text-xs;
-  line-height: $leading-xs;
   font-weight: 600;
+
+  // the original Pines badge
+  &--small {
+    padding: 0.125rem 0.625rem;
+    font-size: $text-xs;
+    line-height: $leading-xs;
+  }
+
+  &--medium {
+    padding: 0.25rem 0.875rem;
+    font-size: $text-sm;
+    line-height: $leading-sm;
+  }
+
+  &--large {
+    padding: 0.375rem 1.125rem;
+    font-size: $text-base;
+    line-height: $leading-base;
+  }
 }

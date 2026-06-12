@@ -92,6 +92,7 @@ import {
   TypingEffect,
   Video,
   useToast,
+  type BadgeSize,
   type ToastPosition,
   type ToastType,
   type TooltipPosition,
@@ -492,6 +493,11 @@ export function App() {
   const [buttonVariant, setButtonVariant] = useState<'primary' | 'secondary'>('primary');
   const [buttonText, setButtonText] = useState(defaultButtonText);
   const [badgeText, setBadgeText] = useState(defaultBadgeText);
+  const [badgeBgColor, setBadgeBgColor] = useState('#000000');
+  const [badgeTextColor, setBadgeTextColor] = useState('#ffffff');
+  const [badgeSize, setBadgeSize] = useState<BadgeSize>('small');
+  const [accordionHoverUnderline, setAccordionHoverUnderline] = useState(true);
+  const [accordionHoverShade, setAccordionHoverShade] = useState(false);
   const [alertIcon, setAlertIcon] = useState(true);
   const [tooltipPos, setTooltipPos] = useState<TooltipPosition>('top');
   const [tooltipArrow, setTooltipArrow] = useState(true);
@@ -538,15 +544,48 @@ export function App() {
           <Section
             id="accordion"
             title="Accordion"
-            description="Toggleable sections; opening one closes the others."
+            description="Toggleable sections; opening one closes the others. Items handle rich text and centered images; no keys needed."
+            knobs={
+              <>
+                <Knob label="hoverUnderline">
+                  <input
+                    type="checkbox"
+                    checked={accordionHoverUnderline}
+                    onChange={(e) => setAccordionHoverUnderline(e.target.checked)}
+                  />
+                </Knob>
+                <Knob label="hoverShade">
+                  <input
+                    type="checkbox"
+                    checked={accordionHoverShade}
+                    onChange={(e) => setAccordionHoverShade(e.target.checked)}
+                  />
+                </Knob>
+              </>
+            }
           >
             <div style={{ width: '100%', maxWidth: '32rem' }}>
-              <Accordion>
+              <Accordion hoverUnderline={accordionHoverUnderline} hoverShade={accordionHoverShade}>
                 {accordionItems.map((item) => (
                   <AccordionItem key={item.title} title={item.title}>
                     {item.content}
                   </AccordionItem>
                 ))}
+                {/* static items need no key — the Accordion assigns stable ones */}
+                <AccordionItem title="Can items contain rich content?">
+                  <p>
+                    Yes — items handle <b>bold text</b>, <span>spans</span>,{' '}
+                    <a href="https://devdojo.com/pines">links</a>,
+                    <br />
+                    line breaks, and paragraphs like this one.
+                  </p>
+                  <img
+                    src={galleryImages[0].src}
+                    alt={galleryImages[0].alt}
+                    style={{ maxWidth: '14rem' }}
+                  />
+                  <p>Images render block-level and centered by default.</p>
+                </AccordionItem>
               </Accordion>
             </div>
           </Section>
@@ -576,14 +615,39 @@ export function App() {
           <Section
             id="badge"
             title="Badge"
-            description="A small pill for statuses and counts."
+            description="A small pill for statuses and counts, with adjustable colors and size."
             knobs={
-              <Knob label="text">
-                <input type="text" value={badgeText} onChange={(e) => setBadgeText(e.target.value)} />
-              </Knob>
+              <>
+                <Knob label="text">
+                  <input type="text" value={badgeText} onChange={(e) => setBadgeText(e.target.value)} />
+                </Knob>
+                <Knob label="bgColor">
+                  <input
+                    type="color"
+                    value={badgeBgColor}
+                    onChange={(e) => setBadgeBgColor(e.target.value)}
+                  />
+                </Knob>
+                <Knob label="textColor">
+                  <input
+                    type="color"
+                    value={badgeTextColor}
+                    onChange={(e) => setBadgeTextColor(e.target.value)}
+                  />
+                </Knob>
+                <Knob label="size">
+                  <select value={badgeSize} onChange={(e) => setBadgeSize(e.target.value as BadgeSize)}>
+                    <option>small</option>
+                    <option>medium</option>
+                    <option>large</option>
+                  </select>
+                </Knob>
+              </>
             }
           >
-            <Badge>{badgeText}</Badge>
+            <Badge bgColor={badgeBgColor} textColor={badgeTextColor} size={badgeSize}>
+              {badgeText}
+            </Badge>
           </Section>
 
           <Section

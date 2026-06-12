@@ -13,14 +13,19 @@
 
   &__item {
     cursor: pointer;
+    transition: background-color 0.15s ease-out;
 
     & + & {
       border-top: 1px solid $gray-200;
     }
+  }
 
-    &:hover .pines-accordion__trigger span {
-      text-decoration: underline;
-    }
+  &--hover-underline &__item:hover .pines-accordion__trigger span {
+    text-decoration: underline;
+  }
+
+  &--hover-shade &__item:hover {
+    background-color: $neutral-100;
   }
 
   &__trigger {
@@ -64,5 +69,36 @@
   &__content {
     padding: 0 1rem 1rem;
     opacity: 0.7;
+
+    // basic rich text support inside items
+    img {
+      display: block;
+      max-width: 100%;
+      height: auto;
+      margin: 0.5rem auto; // images center by default
+      border-radius: $rounded;
+    }
+
+    p {
+      margin: 0 0 0.5rem;
+
+      &:last-child {
+        margin-bottom: 0;
+      }
+    }
+
+    a {
+      color: $blue-600;
+      text-decoration: underline;
+
+      &:hover {
+        color: $blue-700;
+      }
+    }
+
+    b,
+    strong {
+      font-weight: 600;
+    }
   }
 }

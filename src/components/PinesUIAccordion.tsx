@@ -1,4 +1,5 @@
 import {
+  Children,
   createContext,
   useContext,
   useId,
@@ -16,14 +17,37 @@ interface AccordionContextValue {
 
 const AccordionContext = createContext<AccordionContextValue | null>(null);
 
-export function Accordion({ className, children, ...rest }: HTMLAttributes<HTMLDivElement>) {
+export interface AccordionProps extends HTMLAttributes<HTMLDivElement> {
+  /** Underline the item title while hovering it (default true). */
+  hoverUnderline?: boolean;
+  /** Shade the hovered item's background (default false). */
+  hoverShade?: boolean;
+}
+
+export function Accordion({
+  hoverUnderline = true,
+  hoverShade = false,
+  className,
+  children,
+  ...rest
+}: AccordionProps) {
   const [activeId, setActiveId] = useState<string | null>(null);
   const toggle = (id: string) => setActiveId((cur) => (cur === id ? null : id));
 
   return (
     <AccordionContext.Provider value={{ activeId, toggle }}>
-      <div className={cx('pines-accordion', className)} {...rest}>
-        {children}
+      <div
+        className={cx(
+          'pines-accordion',
+          hoverUnderline && 'pines-accordion--hover-underline',
+          hoverShade && 'pines-accordion--hover-shade',
+          className,
+        )}
+        {...rest}
+      >
+        {/* Children.toArray assigns stable positional keys to items the
+            caller didn't key explicitly; explicit keys are preserved. */}
+        {Children.toArray(children)}
       </div>
     </AccordionContext.Provider>
   );
