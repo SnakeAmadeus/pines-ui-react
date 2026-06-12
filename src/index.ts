@@ -86,6 +86,7 @@ export {
 export {
   ImageGallery,
   type ImageGalleryProps,
+  type ImageGalleryHandle,
   type GalleryImage,
 } from './components/PinesUIImageGallery';
 export { Marquee, type MarqueeProps } from './components/PinesUIMarquee';

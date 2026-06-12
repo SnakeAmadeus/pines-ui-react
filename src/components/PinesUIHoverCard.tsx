@@ -17,47 +17,66 @@ interface HoverCardContextValue {
 const HoverCardContext = createContext<HoverCardContextValue | null>(null);
 
 export interface HoverCardProps extends HTMLAttributes<HTMLDivElement> {
-  /** Delay in ms before the card appears. */
-  openDelay?: number;
-  /** Delay in ms before the card hides after the pointer leaves. */
-  closeDelay?: number;
+  /** Controlled visibility (the official hoverCardHovered). */
+  hoverCardHovered?: boolean;
+  onHoveredChange?: (hovered: boolean) => void;
+  /** ms the pointer must hover before the card shows (the official hoverCardDelay). */
+  hoverCardDelay?: number;
+  /** ms after the pointer leaves before the card hides (the official hoverCardLeaveDelay). */
+  hoverCardLeaveDelay?: number;
 }
 
 export function HoverCard({
-  openDelay = 600,
-  closeDelay = 500,
+  hoverCardHovered,
+  onHoveredChange,
+  hoverCardDelay = 600,
+  hoverCardLeaveDelay = 500,
   className,
   children,
   ...rest
 }: HoverCardProps) {
-  const [hovered, setHovered] = useState(false);
-  const openTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
-  const closeTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
+  const [internal, setInternal] = useState(false);
+  const hovered = hoverCardHovered ?? internal;
+  // the official hoverCardTimout / hoverCardLeaveTimeout — managed
+  // internally, callers never need to touch them
+  const hoverCardTimout = useRef<ReturnType<typeof setTimeout>>(undefined);
+  const hoverCardLeaveTimeout = useRef<ReturnType<typeof setTimeout>>(undefined);
+
+  const setHovered = (next: boolean) => {
+    if (hoverCardHovered === undefined) setInternal(next);
+    onHoveredChange?.(next);
+  };
 
   useEffect(
     () => () => {
-      clearTimeout(openTimer.current);
-      clearTimeout(closeTimer.current);
+      clearTimeout(hoverCardTimout.current);
+      clearTimeout(hoverCardLeaveTimeout.current);
     },
     [],
   );
+
+  // the official hoverCardEnter()
+  const hoverCardEnter = () => {
+    clearTimeout(hoverCardLeaveTimeout.current);
+    if (hovered) return;
+    clearTimeout(hoverCardTimout.current);
+    hoverCardTimout.current = setTimeout(() => setHovered(true), hoverCardDelay);
+  };
+
+  // the official hoverCardLeave()
+  const hoverCardLeave = () => {
+    clearTimeout(hoverCardTimout.current);
+    if (!hovered) return;
+    clearTimeout(hoverCardLeaveTimeout.current);
+    hoverCardLeaveTimeout.current = setTimeout(() => setHovered(false), hoverCardLeaveDelay);
+  };
 
   return (
     <HoverCardContext.Provider value={{ hovered }}>
       <div
         className={cx('pines-hover-card', className)}
-        onMouseOver={() => {
-          clearTimeout(closeTimer.current);
-          if (hovered) return;
-          clearTimeout(openTimer.current);
-          openTimer.current = setTimeout(() => setHovered(true), openDelay);
-        }}
-        onMouseLeave={() => {
-          clearTimeout(openTimer.current);
-          if (!hovered) return;
-          clearTimeout(closeTimer.current);
-          closeTimer.current = setTimeout(() => setHovered(false), closeDelay);
-        }}
+        onMouseOver={hoverCardEnter}
+        onMouseLeave={hoverCardLeave}
         {...rest}
       >
         {children}

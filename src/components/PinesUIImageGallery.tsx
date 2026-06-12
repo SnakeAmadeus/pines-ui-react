@@ -1,4 +1,11 @@
-import { useCallback, useEffect, useState, type HTMLAttributes } from 'react';
+import {
+  useCallback,
+  useEffect,
+  useImperativeHandle,
+  useState,
+  type HTMLAttributes,
+  type Ref,
+} from 'react';
 import { createPortal } from 'react-dom';
 import { cx } from '../internal/cx';
 import { useMountTransition } from '../internal/useMountTransition';
@@ -9,46 +16,102 @@ export interface GalleryImage {
   alt?: string;
 }
 
+/** The official gallery methods, callable through a ref. */
+export interface ImageGalleryHandle {
+  /** Open the lightbox at a 1-based image index (defaults to the current/first image). */
+  imageGalleryOpen: (imageIndex?: number) => void;
+  imageGalleryClose: () => void;
+  imageGalleryNext: () => void;
+  imageGalleryPrev: () => void;
+}
+
 export interface ImageGalleryProps extends HTMLAttributes<HTMLDivElement> {
   images: GalleryImage[];
   /** Grid columns on large screens (2 columns below the breakpoint). */
   columns?: number;
+  /** Controlled lightbox visibility (the official imageGalleryOpened). */
+  imageGalleryOpened?: boolean;
+  onOpenedChange?: (opened: boolean) => void;
+  /**
+   * Reports the active image whenever it changes: the 1-based
+   * imageGalleryImageIndex (matching the data-index attributes on the
+   * thumbnails) and the imageGalleryActiveUrl.
+   */
+  onActiveImageChange?: (imageGalleryImageIndex: number, imageGalleryActiveUrl: string) => void;
+  ref?: Ref<ImageGalleryHandle>;
 }
 
-export function ImageGallery({ images, columns = 5, className, ...rest }: ImageGalleryProps) {
-  const [index, setIndex] = useState<number | null>(null);
-  const open = index !== null;
-  const { mounted, stage } = useMountTransition(open, 300);
-  // keep the last shown image during the close transition
+export function ImageGallery({
+  images,
+  columns = 5,
+  imageGalleryOpened,
+  onOpenedChange,
+  onActiveImageChange,
+  ref,
+  className,
+  ...rest
+}: ImageGalleryProps) {
+  const [internalOpened, setInternalOpened] = useState(false);
+  const opened = imageGalleryOpened ?? internalOpened;
+  // 0-based internally; reported 1-based like the official data-index
   const [shownIndex, setShownIndex] = useState(0);
+  const { mounted, stage } = useMountTransition(opened, 300);
 
-  const next = useCallback(
-    () => setIndex((i) => (i === null ? i : (i + 1) % images.length)),
+  const setOpened = useCallback(
+    (next: boolean) => {
+      if (imageGalleryOpened === undefined) setInternalOpened(next);
+      onOpenedChange?.(next);
+    },
+    [imageGalleryOpened, onOpenedChange],
+  );
+
+  // report the active image whenever it changes while the lightbox is open
+  useEffect(() => {
+    if (!opened) return;
+    const image = images[shownIndex];
+    if (image) onActiveImageChange?.(shownIndex + 1, image.src);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [opened, shownIndex]);
+
+  // the official imageGalleryOpen / Close / Next / Prev — functional updates
+  // so rapid successive calls never read a stale index
+  const imageGalleryOpen = useCallback(
+    (imageIndex?: number) => {
+      if (imageIndex !== undefined) setShownIndex(imageIndex - 1);
+      setOpened(true);
+    },
+    [setOpened],
+  );
+  const imageGalleryClose = useCallback(() => setOpened(false), [setOpened]);
+  const imageGalleryNext = useCallback(
+    () => setShownIndex((cur) => (cur + 1) % images.length),
     [images.length],
   );
-  const prev = useCallback(
-    () => setIndex((i) => (i === null ? i : (i - 1 + images.length) % images.length)),
+  const imageGalleryPrev = useCallback(
+    () => setShownIndex((cur) => (cur - 1 + images.length) % images.length),
     [images.length],
+  );
+
+  useImperativeHandle(
+    ref,
+    () => ({ imageGalleryOpen, imageGalleryClose, imageGalleryNext, imageGalleryPrev }),
+    [imageGalleryOpen, imageGalleryClose, imageGalleryNext, imageGalleryPrev],
   );
 
   useEffect(() => {
-    if (index !== null) setShownIndex(index);
-  }, [index]);
-
-  useEffect(() => {
-    if (!open) return;
+    if (!opened) return;
     document.body.style.overflow = 'hidden';
     const handler = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setIndex(null);
-      if (e.key === 'ArrowRight') next();
-      if (e.key === 'ArrowLeft') prev();
+      if (e.key === 'Escape') imageGalleryClose();
+      if (e.key === 'ArrowRight') imageGalleryNext();
+      if (e.key === 'ArrowLeft') imageGalleryPrev();
     };
     window.addEventListener('keyup', handler);
     return () => {
       document.body.style.overflow = '';
       window.removeEventListener('keyup', handler);
     };
-  }, [open, next, prev]);
+  }, [opened, imageGalleryClose, imageGalleryNext, imageGalleryPrev]);
 
   const active = images[shownIndex];
 
@@ -63,8 +126,9 @@ export function ImageGallery({ images, columns = 5, className, ...rest }: ImageG
             <img
               src={image.src}
               alt={image.alt ?? ''}
+              data-index={i + 1}
               className="pines-gallery__thumb"
-              onClick={() => setIndex(i)}
+              onClick={() => imageGalleryOpen(i + 1)}
             />
           </li>
         ))}
@@ -73,7 +137,7 @@ export function ImageGallery({ images, columns = 5, className, ...rest }: ImageG
         createPortal(
           <div
             className={cx('pines-gallery__lightbox', `pines-gallery__lightbox--${stage}`)}
-            onClick={() => setIndex(null)}
+            onClick={imageGalleryClose}
           >
             <div className="pines-gallery__stage">
               <button
@@ -82,7 +146,7 @@ export function ImageGallery({ images, columns = 5, className, ...rest }: ImageG
                 className="pines-gallery__arrow pines-gallery__arrow--prev"
                 onClick={(e) => {
                   e.stopPropagation();
-                  prev();
+                  imageGalleryPrev();
                 }}
               >
                 <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor">
@@ -98,7 +162,7 @@ export function ImageGallery({ images, columns = 5, className, ...rest }: ImageG
                 className="pines-gallery__arrow pines-gallery__arrow--next"
                 onClick={(e) => {
                   e.stopPropagation();
-                  next();
+                  imageGalleryNext();
                 }}
               >
                 <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor">

@@ -244,25 +244,49 @@ Props on the root: `fullscreenModal?: boolean` (the official property — toggle
 ## HoverCard
 
 ```tsx
-<HoverCard openDelay={600} closeDelay={500}>
+const [hovered, setHovered] = useState(false);
+
+<HoverCard
+  hoverCardHovered={hovered}
+  onHoveredChange={setHovered}
+  hoverCardDelay={600}
+  hoverCardLeaveDelay={500}
+>
   <HoverCardTrigger><a href="…">@thedevdojo</a></HoverCardTrigger>
-  <HoverCardContent>…rich preview…</HoverCardContent>
+  <HoverCardContent>
+    <h1>@thedevdojo</h1>
+    <p>The creative platform for developers.</p>
+    <footer>Joined June 2020</footer>
+  </HoverCardContent>
 </HoverCard>
 ```
+
+Official property mapping: `hoverCardHovered` (controlled visibility, pair with `onHoveredChange`), `hoverCardDelay` (ms before showing, default 600), `hoverCardLeaveDelay` (ms before hiding, default 500). The `hoverCardTimout`/`hoverCardLeaveTimeout` handles and the `hoverCardEnter()`/`hoverCardLeave()` methods are managed internally by the component's mouse handlers — you never need to touch them.
+
+**Card typography (enforced):** inside `HoverCardContent`, `h1` renders at 24px line-height (1rem size, bold, small bottom spacing), `p` at 14px/20px, and `footer` at 12px/16px.
 
 ## ImageGallery
 
 ```tsx
+const galleryRef = useRef<ImageGalleryHandle>(null);
+const [opened, setOpened] = useState(false);
+
 <ImageGallery
+  ref={galleryRef}
   columns={5}
   images={[
     { src: '/photos/01.jpg', alt: 'Photo 1' },
     { src: '/photos/02.jpg', alt: 'Photo 2' },
   ]}
+  imageGalleryOpened={opened}
+  onOpenedChange={setOpened}
+  onActiveImageChange={(imageIndex, activeUrl) => …}
 />
 ```
 
-A thumbnail grid that opens a fullscreen lightbox. Click-away or Escape closes it; on-screen arrows or Arrow Left/Right navigate. Props: `images: { src, alt? }[]`, `columns?` (large-screen grid columns, default 5).
+A thumbnail grid that opens a fullscreen lightbox. Click-away or Escape closes it; on-screen arrows or Arrow Left/Right navigate (wrapping around). Props: `images: { src, alt? }[]`, `columns?` (large-screen grid columns, default 5).
+
+Official property mapping: `imageGalleryOpened` is the controlled lightbox visibility (pair with `onOpenedChange`); thumbnails automatically get `data-index="1"`, `"2"`, … attributes; `onActiveImageChange(imageGalleryImageIndex, imageGalleryActiveUrl)` reports the 1-based active index and its src whenever the active image changes; and the four official methods — `imageGalleryOpen(index?)` (1-based), `imageGalleryClose()`, `imageGalleryNext()`, `imageGalleryPrev()` — are callable through the component `ref` (`ImageGalleryHandle`).
 
 ## Marquee
 
@@ -273,7 +297,7 @@ A thumbnail grid that opens a fullscreen lightbox. Click-away or Escape closes i
 </Marquee>
 ```
 
-Children are duplicated automatically for a seamless loop. Props: `duration?` (seconds per loop, default 20), `fade?` (edge gradients, default true).
+Children are duplicated automatically for a seamless loop and centered vertically in the strip. Props: `duration?` (seconds per loop, default 20), `fade?` (edge gradients, default true). `p`, `span`, and `a` elements inside the marquee default to `rgb(226, 226, 226)` text.
 
 ## Menubar
 

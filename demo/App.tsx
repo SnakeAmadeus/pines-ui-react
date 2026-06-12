@@ -44,6 +44,7 @@ import {
   HoverCardContent,
   HoverCardTrigger,
   ImageGallery,
+  type ImageGalleryHandle,
   Marquee,
   Menubar,
   MenubarItem,
@@ -587,6 +588,10 @@ export function App() {
   const [fsmVariant, setFsmVariant] = useState<FullScreenModalVariant>('default');
   const [fsmSideImage, setFsmSideImage] = useState(true);
   const [fsmSidePos, setFsmSidePos] = useState<'left' | 'right'>('left');
+  const [hoverCardHovered, setHoverCardHovered] = useState(false);
+  const [galleryOpened, setGalleryOpened] = useState(false);
+  const [galleryIndex, setGalleryIndex] = useState(1);
+  const galleryRef = useRef<ImageGalleryHandle>(null);
   const [dropdownHoverBg, setDropdownHoverBg] = useState('#f5f5f5');
   const [dropdownHoverText, setDropdownHoverText] = useState('#404040');
   const [breadcrumbsBorder, setBreadcrumbsBorder] = useState(true);
@@ -1140,10 +1145,24 @@ export function App() {
           <Section
             id="hover-card"
             title="Hover Card"
-            description="Reveals a rich preview card after hovering the trigger (600ms in, 500ms out)."
+            description="Reveals a rich preview card after hovering the trigger (hoverCardDelay 600ms in, hoverCardLeaveDelay 500ms out); hoverCardHovered binds the visibility."
+            knobs={
+              <Knob label="hoverCardHovered (state)">
+                <input
+                  type="checkbox"
+                  checked={hoverCardHovered}
+                  onChange={(e) => setHoverCardHovered(e.target.checked)}
+                />
+              </Knob>
+            }
             tall
           >
-            <HoverCard>
+            <HoverCard
+              hoverCardHovered={hoverCardHovered}
+              onHoveredChange={setHoverCardHovered}
+              hoverCardDelay={600}
+              hoverCardLeaveDelay={500}
+            >
               <HoverCardTrigger>
                 <a href="#hover-card">{hoverCardData.handle}</a>
               </HoverCardTrigger>
@@ -1154,14 +1173,12 @@ export function App() {
                   style={{ width: '3.5rem', height: '3.5rem', borderRadius: '9999px' }}
                 />
                 <div>
-                  <p style={{ fontWeight: 700, marginBottom: '0.25rem' }}>{hoverCardData.handle}</p>
-                  <p style={{ fontSize: '0.875rem', color: '#4b5563', marginBottom: '0.25rem' }}>
-                    {hoverCardData.description}
-                  </p>
-                  <p className="demo-joined">
+                  <h1>{hoverCardData.handle}</h1>
+                  <p style={{ color: '#4b5563' }}>{hoverCardData.description}</p>
+                  <footer className="demo-joined">
                     <span className="demo-joined__icon">{CalendarDaysIcon}</span>
                     <span>{hoverCardData.joined}</span>
-                  </p>
+                  </footer>
                 </div>
               </HoverCardContent>
             </HoverCard>
@@ -1170,10 +1187,35 @@ export function App() {
           <Section
             id="image-gallery"
             title="Image Gallery"
-            description="A thumbnail grid that opens a lightbox with previous/next controls and arrow-key navigation."
+            description="A thumbnail grid that opens a lightbox with previous/next controls and arrow-key navigation; the opened state and active image bind to React state, and the official methods are callable through a ref."
+            knobs={
+              <>
+                <Knob label="imageGalleryOpened (state)">
+                  <input
+                    type="checkbox"
+                    checked={galleryOpened}
+                    onChange={(e) => setGalleryOpened(e.target.checked)}
+                  />
+                </Knob>
+                <Knob label="imageGalleryImageIndex (state)">
+                  <code>{galleryIndex}</code>
+                </Knob>
+                <Knob label="ref methods">
+                  <button onClick={() => galleryRef.current?.imageGalleryPrev()}>prev()</button>
+                  <button onClick={() => galleryRef.current?.imageGalleryNext()}>next()</button>
+                </Knob>
+              </>
+            }
             tall
           >
-            <ImageGallery columns={5} images={galleryImages} />
+            <ImageGallery
+              ref={galleryRef}
+              columns={5}
+              images={galleryImages}
+              imageGalleryOpened={galleryOpened}
+              onOpenedChange={setGalleryOpened}
+              onActiveImageChange={(index) => setGalleryIndex(index)}
+            />
           </Section>
 
           <Section
@@ -1197,6 +1239,7 @@ export function App() {
               {marqueeItems.map((item) => (
                 <span key={item}>{item}</span>
               ))}
+              <a href="https://devdojo.com/pines">Pines UI</a>
             </Marquee>
           </Section>
 

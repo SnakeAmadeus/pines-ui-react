@@ -174,34 +174,55 @@ const [person, setPerson] = useState('Adam Wathan');
   </FullScreenModalContent>
 </FullScreenModal>`,
 
-  'hover-card': `<HoverCard openDelay={600} closeDelay={500}>
+  'hover-card': `const [hovered, setHovered] = useState(false);
+
+<HoverCard
+  hoverCardHovered={hovered}    // controlled visibility
+  onHoveredChange={setHovered}
+  hoverCardDelay={600}          // ms before the card shows
+  hoverCardLeaveDelay={500}     // ms before it hides after leaving
+>
   <HoverCardTrigger>
     <a href="https://devdojo.com">@thedevdojo</a>
   </HoverCardTrigger>
   <HoverCardContent>
     <img src="/devdojo.jpg" alt="" />
     <div>
-      <p>@thedevdojo</p>
-      <p>The creative platform for developers.</p>
+      <h1>@thedevdojo</h1>  {/* 24px line-height */}
+      <p>The creative platform for developers.</p> {/* 14px / 20px */}
+      <footer>Joined June 2020</footer> {/* 12px / 16px */}
     </div>
   </HoverCardContent>
 </HoverCard>`,
 
-  'image-gallery': `<ImageGallery
+  'image-gallery': `const galleryRef = useRef<ImageGalleryHandle>(null);
+const [opened, setOpened] = useState(false);
+
+<ImageGallery
+  ref={galleryRef}
   columns={5}
   images={[
     { src: '/mountains-01.jpeg', alt: 'Photo of Mountains' },
     { src: '/mountains-02.jpeg', alt: 'Photo of Mountains 02' },
-    // ...
+    // ...thumbnails get data-index="1", "2", ... automatically
   ]}
+  imageGalleryOpened={opened}   // controlled lightbox visibility
+  onOpenedChange={setOpened}
+  onActiveImageChange={(imageIndex, activeUrl) => console.log(imageIndex, activeUrl)}
 />
-{/* click to open the lightbox; arrows or ← → navigate, Esc closes */}`,
+
+{/* the official methods, via the ref */}
+galleryRef.current?.imageGalleryOpen(3); // 1-based index
+galleryRef.current?.imageGalleryNext();
+galleryRef.current?.imageGalleryPrev();
+galleryRef.current?.imageGalleryClose();`,
 
   marquee: `<Marquee duration={20} fade>
   <span>Laravel</span>
   <span>Tailwind CSS</span>
-  <span>Alpine JS</span>
-  {/* children are duplicated automatically for a seamless loop */}
+  <a href="https://devdojo.com/pines">Pines UI</a>
+  {/* children are duplicated automatically for a seamless loop;
+      p / span / a inside default to rgb(226, 226, 226) text */}
 </Marquee>`,
 
   menubar: `<Menubar>
