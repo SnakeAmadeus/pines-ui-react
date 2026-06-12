@@ -89,7 +89,12 @@ export {
   type ImageGalleryHandle,
   type GalleryImage,
 } from './components/PinesUIImageGallery';
-export { Marquee, type MarqueeProps } from './components/PinesUIMarquee';
+export {
+  Marquee,
+  MarqueeTrack,
+  type MarqueeProps,
+  type MarqueeTrackProps,
+} from './components/PinesUIMarquee';
 export {
   Menubar,
   MenubarMenu,

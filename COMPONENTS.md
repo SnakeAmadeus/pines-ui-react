@@ -291,13 +291,20 @@ Official property mapping: `imageGalleryOpened` is the controlled lightbox visib
 ## Marquee
 
 ```tsx
+// single track (children scroll left)
 <Marquee duration={20} fade>
   <span>Item one</span>
   <span>Item two</span>
 </Marquee>
+
+// multiple tracks with their own directions
+<Marquee duration={20}>
+  <MarqueeTrack slideDirection="left">…</MarqueeTrack>
+  <MarqueeTrack slideDirection="right" duration={30}>…</MarqueeTrack>
+</Marquee>
 ```
 
-Children are duplicated automatically for a seamless loop and centered vertically in the strip. Props: `duration?` (seconds per loop, default 20), `fade?` (edge gradients, default true). `p`, `span`, and `a` elements inside the marquee default to `rgb(226, 226, 226)` text.
+Track children are duplicated automatically for a seamless loop, and tracks center vertically in the container. `Marquee` props: `duration?` (seconds per loop, default 20), `fade?` (edge gradients, default true). `MarqueeTrack` props: `slideDirection?: 'left' | 'right'` (default `'left'`) and an optional per-track `duration?` override. Stacking multiple tracks grows the container automatically; it keeps a `min-height` of `4rem` (the single-track default height). `p`, `span`, and `a` elements inside default to `rgb(226, 226, 226)` text.
 
 ## Menubar
 

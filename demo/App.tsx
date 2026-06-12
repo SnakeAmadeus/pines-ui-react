@@ -46,6 +46,7 @@ import {
   ImageGallery,
   type ImageGalleryHandle,
   Marquee,
+  MarqueeTrack,
   Menubar,
   MenubarItem,
   MenubarMenu,
@@ -1221,7 +1222,7 @@ export function App() {
           <Section
             id="marquee"
             title="Marquee"
-            description="An infinitely scrolling strip; children are duplicated automatically for a seamless loop. (The official demo scrolls brand logos; their names stand in here.)"
+            description="An infinitely scrolling strip; stack multiple MarqueeTracks with their own slideDirection and the container grows to fit. (The official demo scrolls brand logos; their names stand in here.)"
             plain
             knobs={
               <Knob label="duration (s)">
@@ -1236,10 +1237,17 @@ export function App() {
             }
           >
             <Marquee duration={marqueeDuration}>
-              {marqueeItems.map((item) => (
-                <span key={item}>{item}</span>
-              ))}
-              <a href="https://devdojo.com/pines">Pines UI</a>
+              <MarqueeTrack slideDirection="left">
+                {marqueeItems.map((item) => (
+                  <span key={item}>{item}</span>
+                ))}
+                <a href="https://devdojo.com/pines">Pines UI</a>
+              </MarqueeTrack>
+              <MarqueeTrack slideDirection="right">
+                {[...marqueeItems].reverse().map((item) => (
+                  <span key={item}>{item}</span>
+                ))}
+              </MarqueeTrack>
             </Marquee>
           </Section>
 

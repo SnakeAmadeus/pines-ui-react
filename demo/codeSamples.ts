@@ -217,12 +217,22 @@ galleryRef.current?.imageGalleryNext();
 galleryRef.current?.imageGalleryPrev();
 galleryRef.current?.imageGalleryClose();`,
 
-  marquee: `<Marquee duration={20} fade>
+  marquee: `{/* single track: children scroll left by default */}
+<Marquee duration={20} fade>
   <span>Laravel</span>
   <span>Tailwind CSS</span>
-  <a href="https://devdojo.com/pines">Pines UI</a>
-  {/* children are duplicated automatically for a seamless loop;
-      p / span / a inside default to rgb(226, 226, 226) text */}
+</Marquee>
+
+{/* multiple tracks: the container grows to fit (min-height 4rem) */}
+<Marquee duration={20}>
+  <MarqueeTrack slideDirection="left">
+    <span>Laravel</span>
+    <a href="https://devdojo.com/pines">Pines UI</a>
+  </MarqueeTrack>
+  <MarqueeTrack slideDirection="right" duration={30}>
+    <span>Alpine JS</span>
+  </MarqueeTrack>
+  {/* p / span / a inside default to rgb(226, 226, 226) text */}
 </Marquee>`,
 
   menubar: `<Menubar>
