@@ -2,26 +2,25 @@ import {
   createContext,
   useContext,
   useEffect,
-  useId,
   useLayoutEffect,
-  useMemo,
   useRef,
   useState,
   type HTMLAttributes,
   type ReactNode,
 } from 'react';
 import { cx } from '../internal/cx';
+import {
+  LevelProvider,
+  hoverVars,
+  useLevelInset,
+  useRegisterAdornment,
+} from '../internal/menuLevel';
 import { useBodyScrollLock } from '../internal/useBodyScrollLock';
 import { useClickAway } from '../internal/useClickAway';
+import { useSubmenuAim } from '../internal/useSubmenuAim';
 import './PinesUIContextMenu.scss';
 
-/** Builds the inline CSS-variable style for custom hover colors. */
-function hoverVars(hoverBgColor?: string, hoverTextColor?: string) {
-  return {
-    ...(hoverBgColor ? { ['--pines-context-menu-hover-bg' as string]: hoverBgColor } : null),
-    ...(hoverTextColor ? { ['--pines-context-menu-hover-text' as string]: hoverTextColor } : null),
-  };
-}
+const HOVER_VAR = '--pines-context-menu-hover';
 
 interface ContextMenuContextValue {
   close: () => void;
@@ -38,66 +37,6 @@ interface SubmenuPositionContextValue {
 }
 
 const SubmenuPositionContext = createContext<SubmenuPositionContextValue | null>(null);
-
-// ---------------------------------------------------------------------------
-// Per-level alignment: when any item on a menu level has a left adornment
-// (check, radio dot, or icon), every item on that level insets its text so
-// all labels start at the same x; levels without adornments stay flush.
-
-interface LevelContextValue {
-  hasAdornment: boolean;
-  registerAdornment: (id: string, has: boolean) => void;
-  unregisterAdornment: (id: string) => void;
-}
-
-const LevelContext = createContext<LevelContextValue | null>(null);
-
-function LevelProvider({ children }: { children: ReactNode }) {
-  const [ids, setIds] = useState<ReadonlySet<string>>(new Set());
-
-  const value = useMemo<LevelContextValue>(
-    () => ({
-      hasAdornment: ids.size > 0,
-      registerAdornment: (id, has) =>
-        setIds((cur) => {
-          if (cur.has(id) === has) return cur;
-          const next = new Set(cur);
-          if (has) next.add(id);
-          else next.delete(id);
-          return next;
-        }),
-      unregisterAdornment: (id) =>
-        setIds((cur) => {
-          if (!cur.has(id)) return cur;
-          const next = new Set(cur);
-          next.delete(id);
-          return next;
-        }),
-    }),
-    [ids],
-  );
-
-  return <LevelContext.Provider value={value}>{children}</LevelContext.Provider>;
-}
-
-/** Items call this with whether they carry a left adornment. */
-function useRegisterAdornment(has: boolean) {
-  const id = useId();
-  const level = useContext(LevelContext);
-  useEffect(() => {
-    level?.registerAdornment(id, has);
-    return () => level?.unregisterAdornment(id);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [id, has]);
-  return level?.hasAdornment ?? false;
-}
-
-/** Non-item rows (labels, submenu rows) just follow the level's inset. */
-function useLevelInset() {
-  return useContext(LevelContext)?.hasAdornment ?? false;
-}
-
-// ---------------------------------------------------------------------------
 
 export type ContextMenuVariant = 'normal' | 'compact';
 
@@ -261,7 +200,7 @@ export function ContextMenuItem({
         disabled && 'pines-context-menu__item--disabled',
         className,
       )}
-      style={{ ...hoverVars(hoverBgColor, hoverTextColor), ...style }}
+      style={{ ...hoverVars(HOVER_VAR, hoverBgColor, hoverTextColor), ...style }}
       onClick={() => {
         if (disabled) return;
         onSelect?.();
@@ -369,7 +308,7 @@ export function ContextMenuRadioItem({
         disabled && 'pines-context-menu__item--disabled',
         className,
       )}
-      style={{ ...hoverVars(hoverBgColor, hoverTextColor), ...style }}
+      style={{ ...hoverVars(HOVER_VAR, hoverBgColor, hoverTextColor), ...style }}
       onClick={() => {
         if (disabled) return;
         group.pick(value);
@@ -406,26 +345,6 @@ export function ContextMenuSeparator({ className, ...rest }: HTMLAttributes<HTML
   return <div role="separator" className={cx('pines-context-menu__separator', className)} {...rest} />;
 }
 
-// point-in-triangle test via sign checks, used by the safe-triangle logic
-function pointInTriangle(
-  p: { x: number; y: number },
-  a: { x: number; y: number },
-  b: { x: number; y: number },
-  c: { x: number; y: number },
-) {
-  const sign = (p1: typeof p, p2: typeof p, p3: typeof p) =>
-    (p1.x - p3.x) * (p2.y - p3.y) - (p2.x - p3.x) * (p1.y - p3.y);
-  const d1 = sign(p, a, b);
-  const d2 = sign(p, b, c);
-  const d3 = sign(p, c, a);
-  const hasNeg = d1 < 0 || d2 < 0 || d3 < 0;
-  const hasPos = d1 > 0 || d2 > 0 || d3 > 0;
-  return !(hasNeg && hasPos);
-}
-
-const SUBMENU_OPEN_DELAY = 100; // ms before a hovered row opens its submenu
-const SUBMENU_STALL_TIMEOUT = 300; // ms the pointer may rest inside the triangle
-
 export interface ContextMenuSubmenuProps extends HTMLAttributes<HTMLDivElement> {
   label: ReactNode;
   /** Hover colors of the submenu's own row; any CSS color. */
@@ -447,82 +366,14 @@ export function ContextMenuSubmenu({
   const positionerRef = useRef<HTMLDivElement>(null);
   const [side, setSide] = useState<'right' | 'left'>('right');
   const [topShift, setTopShift] = useState<number | null>(null);
-  const [subOpen, setSubOpen] = useState(false);
-  const openTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
-  const cancelGrace = useRef<(() => void) | null>(null);
-
-  const clearGrace = () => {
-    cancelGrace.current?.();
-    cancelGrace.current = null;
-  };
-
-  useEffect(
-    () => () => {
-      clearTimeout(openTimer.current);
-      clearGrace();
-    },
-    [],
+  const sideRef = useRef(side);
+  sideRef.current = side;
+  // safe-triangle aiming: open delay + grace while traveling to the panel
+  const { open: subOpen, handleEnter, handleLeave } = useSubmenuAim(
+    wrapperRef,
+    positionerRef,
+    () => sideRef.current,
   );
-
-  const handleEnter = () => {
-    clearGrace();
-    if (subOpen) return;
-    clearTimeout(openTimer.current);
-    openTimer.current = setTimeout(() => setSubOpen(true), SUBMENU_OPEN_DELAY);
-  };
-
-  // safe triangle: after leaving the wrapper, keep the submenu open while the
-  // pointer travels inside the triangle (exit point -> panel's near corners)
-  const handleLeave = (event: React.MouseEvent) => {
-    clearTimeout(openTimer.current);
-    if (!subOpen) return;
-    const panel = positionerRef.current;
-    if (!panel) return setSubOpen(false);
-
-    const rect = panel.getBoundingClientRect();
-    const nearX = side === 'right' ? rect.left : rect.right;
-    // nudge the apex away from the panel so the triangle has some width even
-    // when the pointer exits right at the row's edge
-    const apex = {
-      x: event.clientX + (side === 'right' ? -5 : 5),
-      y: event.clientY,
-    };
-    const cornerTop = { x: nearX, y: rect.top - 5 };
-    const cornerBottom = { x: nearX, y: rect.bottom + 5 };
-
-    let lastMove = Date.now();
-
-    const close = () => {
-      clearGrace();
-      setSubOpen(false);
-    };
-
-    const onMove = (ev: PointerEvent) => {
-      const target = ev.target as Node;
-      // back over the row or onto the panel: grace fulfilled, stay open
-      if (wrapperRef.current?.contains(target)) {
-        clearGrace();
-        return;
-      }
-      if (!pointInTriangle({ x: ev.clientX, y: ev.clientY }, apex, cornerTop, cornerBottom)) {
-        close();
-        return;
-      }
-      lastMove = Date.now();
-    };
-
-    // resting inside the triangle without reaching the panel also closes it
-    const stallTimer = setInterval(() => {
-      if (Date.now() - lastMove > SUBMENU_STALL_TIMEOUT) close();
-    }, 100);
-
-    document.addEventListener('pointermove', onMove);
-    cancelGrace.current = () => {
-      document.removeEventListener('pointermove', onMove);
-      clearInterval(stallTimer);
-      cancelGrace.current = null;
-    };
-  };
 
   // the official calculateSubMenuPosition: flip to the left edge when the
   // submenu would run off the right of the screen, and shift it up when it
@@ -559,7 +410,7 @@ export function ContextMenuSubmenu({
     >
       <div
         className={cx('pines-context-menu__item', inset && 'pines-context-menu__item--inset')}
-        style={hoverVars(hoverBgColor, hoverTextColor)}
+        style={hoverVars(HOVER_VAR, hoverBgColor, hoverTextColor)}
       >
         <span>{label}</span>
         <svg

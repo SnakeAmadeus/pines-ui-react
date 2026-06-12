@@ -7,9 +7,17 @@ import {
   type ReactNode,
 } from 'react';
 import { cx } from '../internal/cx';
+import {
+  LevelProvider,
+  hoverVars,
+  useRegisterAdornment,
+} from '../internal/menuLevel';
 import { useClickAway } from '../internal/useClickAway';
 import { useMountTransition } from '../internal/useMountTransition';
+import { useSubmenuAim } from '../internal/useSubmenuAim';
 import './PinesUIDropdownMenu.scss';
+
+const HOVER_VAR = '--pines-dropdown-hover';
 
 interface DropdownMenuContextValue {
   open: boolean;
@@ -75,7 +83,7 @@ export function DropdownMenuContent({ className, children, ...rest }: HTMLAttrib
   return (
     <div className={cx('pines-dropdown__positioner', `pines-dropdown__positioner--${stage}`)}>
       <div role="menu" className={cx('pines-dropdown__content', className)} {...rest}>
-        {children}
+        <LevelProvider>{children}</LevelProvider>
       </div>
     </div>
   );
@@ -90,33 +98,58 @@ export function DropdownMenuSeparator({ className, ...rest }: HTMLAttributes<HTM
 }
 
 export interface DropdownMenuItemProps extends HTMLAttributes<HTMLDivElement> {
-  /** Optional leading icon. */
+  /** Optional leading icon, rendered inline before the text (original look). */
   icon?: ReactNode;
   /** Optional trailing keyboard shortcut hint. */
   shortcut?: ReactNode;
   disabled?: boolean;
+  /** Checkbox-style item: shows a check (or dot) in the gutter when true. */
+  checked?: boolean;
+  /** Gutter indicator style when checked. */
+  indicator?: 'check' | 'dot';
   /** Called when the item is picked; the menu closes afterwards. */
   onSelect?: () => void;
   /** Keep the menu open after selecting. */
   keepOpen?: boolean;
+  /** Hover colors of this item; any CSS color. Defaults to the normal shade. */
+  hoverBgColor?: string;
+  hoverTextColor?: string;
 }
 
 export function DropdownMenuItem({
   icon,
   shortcut,
   disabled,
+  checked,
+  indicator = 'check',
   onSelect,
   keepOpen,
+  hoverBgColor,
+  hoverTextColor,
   className,
+  style,
   children,
   ...rest
 }: DropdownMenuItemProps) {
   const { setOpen } = useDropdownMenuContext('DropdownMenuItem');
+  // inline icons and gutter indicators both count as left adornments; items
+  // without their own adornment inset so all texts align at the same x
+  const hasOwnAdornment = checked !== undefined || icon != null;
+  const levelHasAdornment = useRegisterAdornment(hasOwnAdornment);
+  const showInlineIcon = checked === undefined && icon != null;
+
   return (
     <div
-      role="menuitem"
+      role={checked !== undefined ? 'menuitemcheckbox' : 'menuitem'}
+      aria-checked={checked}
       data-disabled={disabled || undefined}
-      className={cx('pines-dropdown__item', disabled && 'pines-dropdown__item--disabled', className)}
+      className={cx(
+        'pines-dropdown__item',
+        levelHasAdornment && !showInlineIcon && 'pines-dropdown__item--inset',
+        disabled && 'pines-dropdown__item--disabled',
+        className,
+      )}
+      style={{ ...hoverVars(HOVER_VAR, hoverBgColor, hoverTextColor), ...style }}
       onClick={() => {
         if (disabled) return;
         onSelect?.();
@@ -124,23 +157,172 @@ export function DropdownMenuItem({
       }}
       {...rest}
     >
-      {icon && <span className="pines-dropdown__item-icon">{icon}</span>}
+      {checked && (
+        <span className="pines-dropdown__gutter">
+          {indicator === 'dot' ? (
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" className="pines-dropdown__dot">
+              <circle cx="12" cy="12" r="10" />
+            </svg>
+          ) : (
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
+              <polyline points="20 6 9 17 4 12" />
+            </svg>
+          )}
+        </span>
+      )}
+      {showInlineIcon && <span className="pines-dropdown__item-icon">{icon}</span>}
       <span>{children}</span>
       {shortcut && <span className="pines-dropdown__shortcut">{shortcut}</span>}
     </div>
   );
 }
 
+// ---------------------------------------------------------------------------
+// Radio group
+
+interface RadioGroupContextValue {
+  value: string | null;
+  pick: (value: string) => void;
+}
+
+const RadioGroupContext = createContext<RadioGroupContextValue | null>(null);
+
+export interface DropdownMenuRadioGroupProps {
+  /** Controlled selected value — bind this to your own React state. */
+  value?: string;
+  defaultValue?: string;
+  onValueChange?: (value: string) => void;
+  children: ReactNode;
+}
+
+export function DropdownMenuRadioGroup({
+  value,
+  defaultValue,
+  onValueChange,
+  children,
+}: DropdownMenuRadioGroupProps) {
+  const [internal, setInternal] = useState<string | null>(defaultValue ?? null);
+  const current = value !== undefined ? value : internal;
+
+  const pick = (next: string) => {
+    if (value === undefined) setInternal(next);
+    onValueChange?.(next);
+  };
+
+  return (
+    <RadioGroupContext.Provider value={{ value: current, pick }}>
+      {children}
+    </RadioGroupContext.Provider>
+  );
+}
+
+export interface DropdownMenuRadioItemProps extends HTMLAttributes<HTMLDivElement> {
+  value: string;
+  disabled?: boolean;
+  onSelect?: () => void;
+  /** Keep the menu open after selecting. */
+  keepOpen?: boolean;
+  /** Hover colors of this item; any CSS color. Defaults to the normal shade. */
+  hoverBgColor?: string;
+  hoverTextColor?: string;
+}
+
+export function DropdownMenuRadioItem({
+  value,
+  disabled,
+  onSelect,
+  keepOpen,
+  hoverBgColor,
+  hoverTextColor,
+  className,
+  style,
+  children,
+  ...rest
+}: DropdownMenuRadioItemProps) {
+  const { setOpen } = useDropdownMenuContext('DropdownMenuRadioItem');
+  const group = useContext(RadioGroupContext);
+  if (!group) throw new Error('DropdownMenuRadioItem must be used inside <DropdownMenuRadioGroup>');
+  const selected = group.value === value;
+  const inset = useRegisterAdornment(true);
+
+  return (
+    <div
+      role="menuitemradio"
+      aria-checked={selected}
+      data-disabled={disabled || undefined}
+      className={cx(
+        'pines-dropdown__item',
+        inset && 'pines-dropdown__item--inset',
+        disabled && 'pines-dropdown__item--disabled',
+        className,
+      )}
+      style={{ ...hoverVars(HOVER_VAR, hoverBgColor, hoverTextColor), ...style }}
+      onClick={() => {
+        if (disabled) return;
+        group.pick(value);
+        onSelect?.();
+        if (!keepOpen) setOpen(false);
+      }}
+      {...rest}
+    >
+      {selected && (
+        <span className="pines-dropdown__gutter">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" className="pines-dropdown__dot">
+            <circle cx="12" cy="12" r="10" />
+          </svg>
+        </span>
+      )}
+      <span>{children}</span>
+    </div>
+  );
+}
+
+// ---------------------------------------------------------------------------
+
 export interface DropdownMenuSubProps extends HTMLAttributes<HTMLDivElement> {
   /** Label of the parent item that reveals the submenu on hover. */
   label: ReactNode;
   icon?: ReactNode;
+  /** Hover colors of the submenu's own row; any CSS color. */
+  hoverBgColor?: string;
+  hoverTextColor?: string;
 }
 
-export function DropdownMenuSub({ label, icon, className, children, ...rest }: DropdownMenuSubProps) {
+export function DropdownMenuSub({
+  label,
+  icon,
+  hoverBgColor,
+  hoverTextColor,
+  className,
+  children,
+  ...rest
+}: DropdownMenuSubProps) {
+  const wrapperRef = useRef<HTMLDivElement>(null);
+  const positionerRef = useRef<HTMLDivElement>(null);
+  // counts as an adornment owner when it has an inline icon
+  const levelHasAdornment = useRegisterAdornment(icon != null);
+  // safe-triangle aiming: open delay + grace while traveling to the panel
+  const { open: subOpen, handleEnter, handleLeave } = useSubmenuAim(
+    wrapperRef,
+    positionerRef,
+    () => 'right',
+  );
+
   return (
-    <div className={cx('pines-dropdown__sub', className)} {...rest}>
-      <div className="pines-dropdown__item">
+    <div
+      ref={wrapperRef}
+      className={cx('pines-dropdown__sub', subOpen && 'pines-dropdown__sub--open', className)}
+      onMouseEnter={handleEnter}
+      onMouseLeave={handleLeave}
+      {...rest}
+    >
+      <div
+        className={cx(
+          'pines-dropdown__item',
+          levelHasAdornment && icon == null && 'pines-dropdown__item--inset',
+        )}
+        style={hoverVars(HOVER_VAR, hoverBgColor, hoverTextColor)}
+      >
         {icon && <span className="pines-dropdown__item-icon">{icon}</span>}
         <span>{label}</span>
         <svg
@@ -156,8 +338,11 @@ export function DropdownMenuSub({ label, icon, className, children, ...rest }: D
           <polyline points="9 18 15 12 9 6" />
         </svg>
       </div>
-      <div className="pines-dropdown__sub-positioner">
-        <div className="pines-dropdown__sub-content">{children}</div>
+      <div ref={positionerRef} className="pines-dropdown__sub-positioner">
+        <div className="pines-dropdown__sub-content">
+          {/* a submenu is its own alignment level */}
+          <LevelProvider>{children}</LevelProvider>
+        </div>
       </div>
     </div>
   );

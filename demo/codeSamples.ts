@@ -128,7 +128,9 @@ const [person, setPerson] = useState('Adam Wathan');
   onValueChange={(date, formatted) => console.log(date, formatted)}
 />`,
 
-  'dropdown-menu': `<DropdownMenu>
+  'dropdown-menu': `const [theme, setTheme] = useState('light');
+
+<DropdownMenu>
   <DropdownMenuTrigger>
     <button>Adam Wathan</button> {/* any trigger element */}
   </DropdownMenuTrigger>
@@ -136,10 +138,20 @@ const [person, setPerson] = useState('Adam Wathan');
     <DropdownMenuLabel>My Account</DropdownMenuLabel>
     <DropdownMenuSeparator />
     <DropdownMenuItem icon={<UserIcon />} shortcut="⇧⌘P">Profile</DropdownMenuItem>
+    {/* submenus use safe-triangle aiming; items auto-align when any
+        sibling has an icon, check, or radio dot */}
     <DropdownMenuSub label="Invite users" icon={<UserPlusIcon />}>
       <DropdownMenuItem icon={<MailIcon />}>Email</DropdownMenuItem>
     </DropdownMenuSub>
     <DropdownMenuItem disabled>API</DropdownMenuItem>
+    <DropdownMenuItem checked keepOpen onSelect={toggle}>Notifications</DropdownMenuItem>
+    {/* hover colors are per item */}
+    <DropdownMenuItem hoverBgColor="#fee2e2" hoverTextColor="#dc2626">Delete</DropdownMenuItem>
+    <DropdownMenuSeparator />
+    <DropdownMenuRadioGroup value={theme} onValueChange={setTheme}>
+      <DropdownMenuRadioItem value="light">Light</DropdownMenuRadioItem>
+      <DropdownMenuRadioItem value="dark">Dark</DropdownMenuRadioItem>
+    </DropdownMenuRadioGroup>
   </DropdownMenuContent>
 </DropdownMenu>`,
 

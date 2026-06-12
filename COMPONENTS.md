@@ -221,7 +221,12 @@ Props: `value?: Date | null`, `defaultValue?` (defaults to today; pass `null` to
 </DropdownMenu>
 ```
 
-`DropdownMenu` props: `open?`, `defaultOpen?`, `onOpenChange?` (controlled or uncontrolled). `DropdownMenuItem` props: `icon?`, `shortcut?`, `disabled?`, `onSelect?`, `keepOpen?`. `DropdownMenuSub` reveals its children on hover.
+`DropdownMenu` props: `open?`, `defaultOpen?`, `onOpenChange?` (controlled or uncontrolled).
+
+- **Items** — `DropdownMenuItem` props: `icon?` (inline, the original look), `shortcut?`, `disabled?`, `checked?` (checkbox-style gutter check or `indicator="dot"`), `onSelect?`, `keepOpen?`, and per-item `hoverBgColor?`/`hoverTextColor?` (any CSS color; default the normal shade). `DropdownMenuSub` rows accept the same hover props.
+- **Radio groups** — `DropdownMenuRadioGroup` (`value?`/`defaultValue?`/`onValueChange?`) with `DropdownMenuRadioItem`s: single-select dot state, bindable to external React state, also usable inside submenus.
+- **Alignment** — items auto-align per level: when any sibling carries a left adornment (inline icon, check, or radio dot), adornment-less items inset so all texts start at the same x.
+- **Submenu aiming (safe triangle)** — `DropdownMenuSub` opens after a 100ms hover delay and stays open while the pointer travels inside the triangle toward its panel; exiting the triangle or stalling 300ms closes it.
 
 ## FullScreenModal
 

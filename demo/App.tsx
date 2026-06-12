@@ -32,6 +32,8 @@ import {
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuLabel,
+  DropdownMenuRadioGroup,
+  DropdownMenuRadioItem,
   DropdownMenuSeparator,
   DropdownMenuSub,
   DropdownMenuTrigger,
@@ -579,6 +581,9 @@ export function App() {
   const [clipboardSuccessBg, setClipboardSuccessBg] = useState('#ffffff');
   const [clipboardSuccessText, setClipboardSuccessText] = useState('#22c55e');
   const [clipboardShowText, setClipboardShowText] = useState(true);
+  const [dropdownTheme, setDropdownTheme] = useState('light');
+  const [dropdownHoverBg, setDropdownHoverBg] = useState('#f5f5f5');
+  const [dropdownHoverText, setDropdownHoverText] = useState('#404040');
   const [breadcrumbsBorder, setBreadcrumbsBorder] = useState(true);
   const [breadcrumbsSeparator, setBreadcrumbsSeparator] = useState<BreadcrumbsSeparator>('>');
   const [badgeText, setBadgeText] = useState(defaultBadgeText);
@@ -985,7 +990,28 @@ export function App() {
           <Section
             id="dropdown-menu"
             title="Dropdown Menu"
-            description="A menu with labels, items, shortcuts, separators, and a hover submenu."
+            description="A menu with labels, items, shortcuts, separators, a safe-triangle hover submenu, and a radio group bound to a React state."
+            knobs={
+              <>
+                <Knob label="hoverBgColor (theme items)">
+                  <input
+                    type="color"
+                    value={dropdownHoverBg}
+                    onChange={(e) => setDropdownHoverBg(e.target.value)}
+                  />
+                </Knob>
+                <Knob label="hoverTextColor (theme items)">
+                  <input
+                    type="color"
+                    value={dropdownHoverText}
+                    onChange={(e) => setDropdownHoverText(e.target.value)}
+                  />
+                </Knob>
+                <Knob label="theme (state)">
+                  <code>{dropdownTheme}</code>
+                </Knob>
+              </>
+            }
             tall
           >
             <DropdownMenu>
@@ -1008,7 +1034,23 @@ export function App() {
                   </svg>
                 </button>
               </DropdownMenuTrigger>
-              <DropdownMenuContent>{renderDropdownEntries(dropdownMenuEntries)}</DropdownMenuContent>
+              <DropdownMenuContent>
+                {renderDropdownEntries(dropdownMenuEntries)}
+                <DropdownMenuSeparator />
+                <DropdownMenuLabel>Theme</DropdownMenuLabel>
+                <DropdownMenuRadioGroup value={dropdownTheme} onValueChange={setDropdownTheme}>
+                  {['light', 'dark', 'system'].map((theme) => (
+                    <DropdownMenuRadioItem
+                      key={theme}
+                      value={theme}
+                      hoverBgColor={dropdownHoverBg}
+                      hoverTextColor={dropdownHoverText}
+                    >
+                      {theme[0].toUpperCase() + theme.slice(1)}
+                    </DropdownMenuRadioItem>
+                  ))}
+                </DropdownMenuRadioGroup>
+              </DropdownMenuContent>
             </DropdownMenu>
           </Section>
 
