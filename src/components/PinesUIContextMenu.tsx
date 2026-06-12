@@ -108,12 +108,8 @@ export interface ContextMenuProps extends HTMLAttributes<HTMLDivElement> {
   open?: boolean;
   defaultOpen?: boolean;
   onOpenChange?: (open: boolean) => void;
-  /** 'compact' tightens the vertical spacing between items. */
+  /** 'compact' tightens the vertical spacing and the gutter inset. */
   variant?: ContextMenuVariant;
-  /** Hover background for every hoverable row; any CSS color. Defaults to the normal shade. */
-  hoverBgColor?: string;
-  /** Hover text color for every hoverable row; any CSS color. */
-  hoverTextColor?: string;
 }
 
 export function ContextMenu({
@@ -122,8 +118,6 @@ export function ContextMenu({
   defaultOpen = false,
   onOpenChange,
   variant = 'normal',
-  hoverBgColor,
-  hoverTextColor,
   className,
   children,
   ...rest
@@ -207,7 +201,6 @@ export function ContextMenu({
               left: pos?.left ?? 0,
               top: pos?.top ?? 0,
               visibility: positioned ? 'visible' : 'hidden',
-              ...hoverVars(hoverBgColor, hoverTextColor),
             }}
           >
             <SubmenuPositionContext.Provider value={submenuInfo}>
@@ -232,7 +225,7 @@ export interface ContextMenuItemProps extends HTMLAttributes<HTMLDivElement> {
   onSelect?: () => void;
   /** Keep the menu open after selecting. */
   keepOpen?: boolean;
-  /** Per-item hover colors, overriding the menu-level ones. */
+  /** Hover colors of this item; any CSS color. Defaults to the normal shade. */
   hoverBgColor?: string;
   hoverTextColor?: string;
 }
@@ -342,7 +335,7 @@ export interface ContextMenuRadioItemProps extends HTMLAttributes<HTMLDivElement
   onSelect?: () => void;
   /** Keep the menu open after selecting. */
   keepOpen?: boolean;
-  /** Per-item hover colors, overriding the menu-level ones. */
+  /** Hover colors of this item; any CSS color. Defaults to the normal shade. */
   hoverBgColor?: string;
   hoverTextColor?: string;
 }
@@ -415,7 +408,7 @@ export function ContextMenuSeparator({ className, ...rest }: HTMLAttributes<HTML
 
 export interface ContextMenuSubmenuProps extends HTMLAttributes<HTMLDivElement> {
   label: ReactNode;
-  /** Hover colors of the submenu's own row, overriding the menu-level ones. */
+  /** Hover colors of the submenu's own row; any CSS color. */
   hoverBgColor?: string;
   hoverTextColor?: string;
 }

@@ -166,7 +166,9 @@ const [person, setPerson] = useState('Adam Wathan');
 </ContextMenu>
 ```
 
-`ContextMenu` props: `trigger: ReactNode` (the right-clickable area), `open?`/`defaultOpen?`/`onOpenChange?` (the official `contextMenuOpen`, default closed — bind these for programmatic control), `variant?: 'normal' | 'compact'` (default `'normal'`; `'compact'` tightens the vertical spacing between rows), and `hoverBgColor?`/`hoverTextColor?` (hover colors for every hoverable row — items, radio items, submenu rows; defaults are the normal neutral shade in both variants). The same two hover props also exist per-item on `ContextMenuItem`, `ContextMenuRadioItem`, and `ContextMenuSubmenu` to override the menu-level colors; `ContextMenuLabel` is not hoverable. The menu opens at the cursor and closes on click-away, selection, or window resize, locking body scroll while open (the official `contextMenuToggle` behavior).
+`ContextMenu` props: `trigger: ReactNode` (the right-clickable area), `open?`/`defaultOpen?`/`onOpenChange?` (the official `contextMenuOpen`, default closed — bind these for programmatic control), and `variant?: 'normal' | 'compact'` (default `'normal'`; `'compact'` tightens the vertical spacing between rows and the gutter inset for checks/dots/icons).
+
+**Hover colors are per item**: `ContextMenuItem`, `ContextMenuRadioItem`, and `ContextMenuSubmenu` each accept `hoverBgColor?`/`hoverTextColor?` (any CSS color; default is the normal neutral shade in both variants). `ContextMenuLabel` is not hoverable and takes no hover props. The menu opens at the cursor and closes on click-away, selection, or window resize, locking body scroll while open (the official `contextMenuToggle` behavior).
 
 **Positioning** (the official `calculateContextMenuPosition` / `calculateSubMenuPosition`): the menu is viewport-clamped — it shifts up when the click is near the bottom edge and flips left of the cursor near the right edge; submenus flip to open leftward when they'd run off the right of the screen and shift upward when they'd run off the bottom. All automatic, no props needed.
 

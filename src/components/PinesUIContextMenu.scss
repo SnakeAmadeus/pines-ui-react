@@ -20,13 +20,22 @@
     color: $neutral-700;
   }
 
-  // 'compact' tightens the vertical rhythm between rows; gutter icons get
-  // the official example's 1px optical nudge
+  // 'compact' tightens the vertical rhythm between rows and the gutter
+  // inset; gutter icons get the official example's 1px optical nudge
   &__content--compact {
     .pines-context-menu__item,
     .pines-context-menu__label {
       padding-top: 0.125rem;
       padding-bottom: 0.125rem;
+    }
+
+    .pines-context-menu__item--inset,
+    .pines-context-menu__label--inset {
+      padding-left: 1.5rem;
+    }
+
+    .pines-context-menu__gutter {
+      left: 0.25rem;
     }
 
     .pines-context-menu__separator {

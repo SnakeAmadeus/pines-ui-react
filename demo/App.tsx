@@ -386,10 +386,10 @@ function ContextMenuSection() {
               <option>compact</option>
             </select>
           </Knob>
-          <Knob label="hoverBgColor">
+          <Knob label="hoverBgColor (options + people)">
             <input type="color" value={hoverBg} onChange={(e) => setHoverBg(e.target.value)} />
           </Knob>
-          <Knob label="hoverTextColor">
+          <Knob label="hoverTextColor (options + people)">
             <input type="color" value={hoverText} onChange={(e) => setHoverText(e.target.value)} />
           </Knob>
           <Knob label="selected person (state)">
@@ -401,8 +401,6 @@ function ContextMenuSection() {
     >
       <ContextMenu
         variant={variant}
-        hoverBgColor={hoverBg}
-        hoverTextColor={hoverText}
         trigger={<div className="demo-context-area">Right click here</div>}
       >
         {renderContextEntries(contextMenuEntries)}
@@ -413,6 +411,8 @@ function ContextMenuSection() {
             shortcut={option.shortcut}
             checked={options[i]}
             keepOpen
+            hoverBgColor={hoverBg}
+            hoverTextColor={hoverText}
             onSelect={() =>
               setOptions((cur) => cur.map((checked, j) => (j === i ? !checked : checked)))
             }
@@ -424,7 +424,12 @@ function ContextMenuSection() {
         <ContextMenuLabel>People</ContextMenuLabel>
         <ContextMenuRadioGroup value={person} onValueChange={setPerson}>
           {contextMenuPeople.map((name) => (
-            <ContextMenuRadioItem key={name} value={name}>
+            <ContextMenuRadioItem
+              key={name}
+              value={name}
+              hoverBgColor={hoverBg}
+              hoverTextColor={hoverText}
+            >
               {name}
             </ContextMenuRadioItem>
           ))}

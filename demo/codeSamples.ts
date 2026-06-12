@@ -92,11 +92,13 @@ const [person, setPerson] = useState('Adam Wathan');
 
 <ContextMenu
   trigger={<div>Right click here</div>}
-  variant="normal"            // 'compact' tightens the row spacing
-  hoverBgColor="#f5f5f5"      // hover colors for all rows (also per-item)
-  hoverTextColor="#404040"
+  variant="normal"  // 'compact' tightens row spacing and the gutter inset
 >
   <ContextMenuItem shortcut="⌘[">Back</ContextMenuItem>
+  {/* hover colors are per item */}
+  <ContextMenuItem hoverBgColor="#fee2e2" hoverTextColor="#dc2626">
+    Move To Trash
+  </ContextMenuItem>
   <ContextMenuItem shortcut="⌘]" disabled>Forward</ContextMenuItem>
   <ContextMenuSubmenu label="More Tools">
     <ContextMenuItem shortcut="⇧⌘S">Save Page As...</ContextMenuItem>
