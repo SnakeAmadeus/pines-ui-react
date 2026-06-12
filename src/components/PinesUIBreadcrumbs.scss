@@ -3,9 +3,12 @@
 .pines-breadcrumbs {
   display: flex;
   justify-content: space-between;
-  padding: 0.25rem 0.875rem;
-  border: 1px solid rgba($neutral-200, 0.6);
-  border-radius: $rounded-md;
+
+  &--bordered {
+    padding: 0.25rem 0.875rem;
+    border: 1px solid rgba($neutral-200, 0.6);
+    border-radius: $rounded-md;
+  }
 
   &__list {
     display: inline-flex;
@@ -32,9 +35,18 @@
     flex-shrink: 0;
   }
 
+  &__separator-char {
+    padding: 0 0.25rem;
+    color: rgba($gray-400, 0.9);
+    font-size: $text-xs;
+    user-select: none;
+    flex-shrink: 0;
+  }
+
   &__link {
     display: inline-flex;
     align-items: center;
+    gap: 0.375rem;
     padding: 0.25rem 0;
     font-weight: 400;
     color: inherit;
@@ -53,6 +65,17 @@
       outline: none;
     }
 
+    // icon + text items use the padded pill style from the official demo
+    &--with-icon {
+      padding: 0.375rem 0.5rem;
+      border-radius: $rounded-md;
+
+      &:hover {
+        color: $neutral-900;
+        background-color: $neutral-100;
+      }
+    }
+
     &--active {
       color: $neutral-600;
       font-weight: 500;
@@ -61,7 +84,19 @@
 
       &:hover {
         color: $neutral-600;
+        background-color: transparent;
       }
+    }
+  }
+
+  &__icon {
+    display: inline-flex;
+    flex-shrink: 0;
+
+    svg,
+    img {
+      width: 0.875rem;
+      height: 0.875rem;
     }
   }
 }

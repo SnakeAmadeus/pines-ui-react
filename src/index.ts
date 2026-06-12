@@ -10,7 +10,9 @@ export { Banner, type BannerProps } from './components/PinesUIBanner';
 export {
   Breadcrumbs,
   BreadcrumbsItem,
+  type BreadcrumbsProps,
   type BreadcrumbsItemProps,
+  type BreadcrumbsSeparator,
 } from './components/PinesUIBreadcrumbs';
 export { Button, type ButtonProps } from './components/PinesUIButton';
 export {

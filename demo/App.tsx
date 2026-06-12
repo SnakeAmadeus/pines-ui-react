@@ -93,6 +93,8 @@ import {
   Video,
   useToast,
   type BadgeSize,
+  type BreadcrumbsSeparator,
+  type ButtonProps,
   type ToastPosition,
   type ToastType,
   type TooltipPosition,
@@ -108,6 +110,9 @@ import {
   bannerData,
   breadcrumbActive,
   breadcrumbItems,
+  breadcrumbsIconActive,
+  breadcrumbsIconItems,
+  PlusIcon,
   buttonText as defaultButtonText,
   cardData,
   checkboxLabel,
@@ -189,6 +194,18 @@ function Section({
       </div>
       {knobs && <div className="section__knobs">{knobs}</div>}
     </section>
+  );
+}
+
+/** The white bordered trigger button used across demo sections. */
+function SecondaryButton({ className, ...rest }: ButtonProps) {
+  return (
+    <Button
+      className={['demo-btn-light', className].filter(Boolean).join(' ')}
+      bgColor="#ffffff"
+      textColor="#171717"
+      {...rest}
+    />
   );
 }
 
@@ -432,8 +449,7 @@ function ToastSection() {
         </Knob>
       }
     >
-      <Button
-        variant="secondary"
+      <SecondaryButton
         onClick={() =>
           toast({
             title: toastData.titles[type],
@@ -443,7 +459,7 @@ function ToastSection() {
         }
       >
         Show Toast
-      </Button>
+      </SecondaryButton>
     </Section>
   );
 }
@@ -490,8 +506,13 @@ function ProgressSection() {
 
 export function App() {
   // knob state
-  const [buttonVariant, setButtonVariant] = useState<'primary' | 'secondary'>('primary');
   const [buttonText, setButtonText] = useState(defaultButtonText);
+  const [buttonBgColor, setButtonBgColor] = useState('#0a0a0a');
+  const [buttonTextColor, setButtonTextColor] = useState('#ffffff');
+  const [buttonIcon, setButtonIcon] = useState<'none' | 'before' | 'after'>('none');
+  const [bannerVisible, setBannerVisible] = useState(true);
+  const [breadcrumbsBorder, setBreadcrumbsBorder] = useState(true);
+  const [breadcrumbsSeparator, setBreadcrumbsSeparator] = useState<BreadcrumbsSeparator>('>');
   const [badgeText, setBadgeText] = useState(defaultBadgeText);
   const [badgeBgColor, setBadgeBgColor] = useState('#000000');
   const [badgeTextColor, setBadgeTextColor] = useState('#ffffff');
@@ -507,7 +528,6 @@ export function App() {
   const totalPages = Math.ceil(paginationData.totalResults / paginationData.perPage);
   const [ratingStars, setRatingStars] = useState(5);
   const [marqueeDuration, setMarqueeDuration] = useState(20);
-  const [bannerKey, setBannerKey] = useState(0);
   const [toastPosition, setToastPosition] = useState<ToastPosition>('top-right');
   const [sliderValue, setSliderValue] = useState(50);
 
@@ -653,15 +673,19 @@ export function App() {
           <Section
             id="banner"
             title="Banner"
-            description="An announcement bar that slides in. Positioning (fixed top, etc.) is left to your own wrapper classes."
+            description="An announcement bar that slides in within its container. Visibility is controlled via the bannerVisible prop."
             plain
             knobs={
-              <Knob label="replay">
-                <button onClick={() => setBannerKey((k) => k + 1)}>Show again</button>
+              <Knob label="bannerVisible">
+                <input
+                  type="checkbox"
+                  checked={bannerVisible}
+                  onChange={(e) => setBannerVisible(e.target.checked)}
+                />
               </Knob>
             }
           >
-            <Banner key={bannerKey} lead={bannerData.lead} icon={MagicWandIcon}>
+            <Banner bannerVisible={bannerVisible} lead={bannerData.lead} icon={MagicWandIcon}>
               {bannerData.message}
             </Banner>
           </Section>
@@ -669,36 +693,58 @@ export function App() {
           <Section
             id="breadcrumbs"
             title="Breadcrumbs"
-            description="A navigation trail; separators are inserted automatically between items."
+            description="A navigation trail; separators are inserted automatically between items, which may combine an icon with text."
+            knobs={
+              <>
+                <Knob label="showBorder">
+                  <input
+                    type="checkbox"
+                    checked={breadcrumbsBorder}
+                    onChange={(e) => setBreadcrumbsBorder(e.target.checked)}
+                  />
+                </Knob>
+                <Knob label="separator">
+                  <select
+                    value={breadcrumbsSeparator}
+                    onChange={(e) => setBreadcrumbsSeparator(e.target.value as BreadcrumbsSeparator)}
+                  >
+                    {['>', '/', '|', '\\'].map((s) => (
+                      <option key={s}>{s}</option>
+                    ))}
+                  </select>
+                </Knob>
+              </>
+            }
           >
-            <Breadcrumbs>
-              <BreadcrumbsItem href="#breadcrumbs" aria-label="Home">
-                {HomeCartIcon}
-              </BreadcrumbsItem>
-              {breadcrumbItems.map((item) => (
-                <BreadcrumbsItem key={item} href="#breadcrumbs">
-                  {item}
+            <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '1.5rem' }}>
+              <Breadcrumbs showBorder={breadcrumbsBorder} separator={breadcrumbsSeparator}>
+                <BreadcrumbsItem href="#breadcrumbs" aria-label="Home">
+                  {HomeCartIcon}
                 </BreadcrumbsItem>
-              ))}
-              <BreadcrumbsItem active>{breadcrumbActive}</BreadcrumbsItem>
-            </Breadcrumbs>
+                {breadcrumbItems.map((item) => (
+                  <BreadcrumbsItem key={item} href="#breadcrumbs">
+                    {item}
+                  </BreadcrumbsItem>
+                ))}
+                <BreadcrumbsItem active>{breadcrumbActive}</BreadcrumbsItem>
+              </Breadcrumbs>
+              <Breadcrumbs showBorder={breadcrumbsBorder} separator={breadcrumbsSeparator}>
+                {breadcrumbsIconItems.map((item) => (
+                  <BreadcrumbsItem key={item.label} href="#breadcrumbs" icon={item.icon}>
+                    {item.label}
+                  </BreadcrumbsItem>
+                ))}
+                <BreadcrumbsItem active>{breadcrumbsIconActive}</BreadcrumbsItem>
+              </Breadcrumbs>
+            </div>
           </Section>
 
           <Section
             id="button"
             title="Button"
-            description="The standard Pines button in primary (solid) and secondary (bordered) variants."
+            description="The standard Pines button with adjustable colors; add a single icon before or after the text."
             knobs={
               <>
-                <Knob label="variant">
-                  <select
-                    value={buttonVariant}
-                    onChange={(e) => setButtonVariant(e.target.value as 'primary' | 'secondary')}
-                  >
-                    <option>primary</option>
-                    <option>secondary</option>
-                  </select>
-                </Knob>
                 <Knob label="text">
                   <input
                     type="text"
@@ -706,10 +752,38 @@ export function App() {
                     onChange={(e) => setButtonText(e.target.value)}
                   />
                 </Knob>
+                <Knob label="bgColor">
+                  <input
+                    type="color"
+                    value={buttonBgColor}
+                    onChange={(e) => setButtonBgColor(e.target.value)}
+                  />
+                </Knob>
+                <Knob label="textColor">
+                  <input
+                    type="color"
+                    value={buttonTextColor}
+                    onChange={(e) => setButtonTextColor(e.target.value)}
+                  />
+                </Knob>
+                <Knob label="icon">
+                  <select
+                    value={buttonIcon}
+                    onChange={(e) => setButtonIcon(e.target.value as 'none' | 'before' | 'after')}
+                  >
+                    <option>none</option>
+                    <option>before</option>
+                    <option>after</option>
+                  </select>
+                </Knob>
               </>
             }
           >
-            <Button variant={buttonVariant}>{buttonText}</Button>
+            <Button bgColor={buttonBgColor} textColor={buttonTextColor}>
+              {buttonIcon === 'before' && PlusIcon}
+              {buttonText}
+              {buttonIcon === 'after' && PlusIcon}
+            </Button>
           </Section>
 
           <Section id="card" title="Card" description="A content card with image, title, description, and action." tall>
@@ -832,7 +906,7 @@ export function App() {
           >
             <FullScreenModal>
               <FullScreenModalTrigger>
-                <Button variant="secondary">Preview</Button>
+                <SecondaryButton>Preview</SecondaryButton>
               </FullScreenModalTrigger>
               <FullScreenModalContent>
                 <div className="demo-signup">
@@ -846,9 +920,9 @@ export function App() {
                     <div className="demo-signup__divider">
                       <span>{fullScreenModalData.divider}</span>
                     </div>
-                    <Button variant="secondary" style={{ width: '100%' }}>
+                    <SecondaryButton style={{ width: '100%' }}>
                       {fullScreenModalData.githubButton}
-                    </Button>
+                    </SecondaryButton>
                   </div>
                   <p className="demo-signup__footer">
                     {fullScreenModalData.loginPrompt}{' '}
@@ -932,7 +1006,7 @@ export function App() {
           >
             <Modal>
               <ModalTrigger>
-                <Button variant="secondary">Open</Button>
+                <SecondaryButton>Open</SecondaryButton>
               </ModalTrigger>
               <ModalContent>
                 <ModalTitle>{modalData.title}</ModalTitle>
@@ -1033,7 +1107,7 @@ export function App() {
           >
             <Popover>
               <PopoverTrigger>
-                <Button variant="secondary">Open Popover</Button>
+                <SecondaryButton>Open Popover</SecondaryButton>
               </PopoverTrigger>
               <PopoverContent>
                 <div style={{ display: 'grid', gap: '0.75rem' }}>
@@ -1154,7 +1228,7 @@ export function App() {
           >
             <SlideOver>
               <SlideOverTrigger>
-                <Button variant="secondary">Open</Button>
+                <SecondaryButton>Open</SecondaryButton>
               </SlideOverTrigger>
               <SlideOverContent title={slideOverTitle}>
                 <div

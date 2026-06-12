@@ -5,49 +5,42 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  gap: 0.5rem;
   padding: 0.5rem 1rem;
   font-size: $text-sm;
   line-height: $leading-sm;
   font-weight: 500;
   letter-spacing: 0.025em;
+  color: #fff;
+  background-color: $neutral-950;
   border-radius: $rounded-md;
-  transition: background-color 0.2s, color 0.2s, border-color 0.2s;
+  transition: background-color 0.2s, color 0.2s, filter 0.2s;
+
+  // a single icon may come before or after the text; its position in the
+  // children decides which side it renders on
+  > svg,
+  > img {
+    width: 1rem;
+    height: 1rem;
+    flex-shrink: 0;
+  }
+
+  &:hover {
+    background-color: $neutral-900;
+  }
+
+  // with a custom bgColor the inline style wins over the hover rule above,
+  // so darken via filter instead
+  &--custom-bg:hover {
+    filter: brightness(0.92);
+  }
+
+  &:focus-visible {
+    @include focus-ring($neutral-900);
+  }
 
   &:disabled {
     opacity: 0.5;
     pointer-events: none;
-  }
-
-  &--primary {
-    color: #fff;
-    background-color: $neutral-950;
-
-    &:hover {
-      background-color: $neutral-900;
-    }
-
-    &:focus-visible {
-      @include focus-ring($neutral-900);
-    }
-  }
-
-  &--secondary {
-    height: 2.5rem;
-    color: $neutral-900;
-    background-color: #fff;
-    border: 1px solid $gray-200;
-
-    &:hover {
-      background-color: $neutral-100;
-    }
-
-    &:active {
-      background-color: #fff;
-    }
-
-    &:focus-visible {
-      background-color: #fff;
-      @include focus-ring(rgba($neutral-200, 0.6));
-    }
   }
 }

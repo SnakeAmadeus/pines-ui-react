@@ -57,33 +57,49 @@ Props: `bgColor?` (any CSS color, default black), `textColor?` (any CSS color, d
 ## Banner
 
 ```tsx
-<Banner lead="New Feature" icon={<MagicIcon />} href="/changelog" showAfter={300} onClose={() => {}}>
+const [visible, setVisible] = useState(true);
+
+<Banner
+  lead="New Feature"
+  icon={<MagicIcon />}
+  href="/changelog"
+  bannerVisible={visible}
+  bannerVisibleAfter={300}
+  onClose={() => setVisible(false)}
+>
   Click here to learn about our latest feature
 </Banner>
 ```
 
-Props: `lead?`, `icon?`, `href?`, `showAfter?: number` (ms, default 300), `onClose?`. The banner is statically positioned — add `position: fixed; top: 0` via your own class if you want the original fixed behavior.
+Props: `lead?`, `icon?`, `href?`, `bannerVisible?: boolean` (default `false` — flip it to show/dismiss the banner programmatically), `bannerVisibleAfter?: number` (ms before the slide-in once visible, default 300), `onClose?` (fired by the built-in ✕; pair it with your `bannerVisible` state). The slide-in is clipped to the banner's own box and its height collapses while hidden, so it never paints outside its container. The banner is statically positioned — add `position: fixed; top: 0` via your own class if you want the original fixed behavior.
 
 ## Breadcrumbs
 
 ```tsx
-<Breadcrumbs>
-  <BreadcrumbsItem href="/"><HomeIcon /></BreadcrumbsItem>
-  <BreadcrumbsItem href="/checkout">Checkout</BreadcrumbsItem>
-  <BreadcrumbsItem active>Delivery Address</BreadcrumbsItem>
+<Breadcrumbs showBorder separator=">">
+  <BreadcrumbsItem href="/" icon={<HomeIcon />}>Dashboard</BreadcrumbsItem>
+  <BreadcrumbsItem href="/settings" icon={<CogIcon />}>Settings</BreadcrumbsItem>
+  <BreadcrumbsItem active>Adam Wathan</BreadcrumbsItem>
 </Breadcrumbs>
 ```
 
-Chevron separators are inserted automatically. `BreadcrumbsItem` props: `active?: boolean` plus anchor attributes.
+Separators are inserted automatically. `Breadcrumbs` props: `showBorder?: boolean` (default `true` — the rounded outline around the trail) and `separator?: '>' | '/' | '|' | '\\'` (default `'>'`, which renders the chevron icon; the others render as characters).
+
+`BreadcrumbsItem` props: `active?: boolean`, `icon?: ReactNode` plus anchor attributes. Items with an `icon` use the padded pill style from the official icons example (rounded hover background); icon-less items keep the plain text style.
 
 ## Button
 
 ```tsx
 <Button>Button</Button>
-<Button variant="secondary" onClick={…}>Open</Button>
+<Button bgColor="#2563eb" textColor="#fff" onClick={…}>
+  <PlusIcon /> New item
+</Button>
+<Button>Next <ArrowIcon /></Button>
 ```
 
-Props: `variant?: 'primary' | 'secondary'` (default `'primary'`) plus button attributes.
+Props: `bgColor?` (any CSS color, default the Pines dark look) and `textColor?` (any CSS color, default white), plus all button attributes. With a custom `bgColor` the hover state darkens via a brightness filter; the default keeps the original neutral hover.
+
+**Icon + text:** pass a single icon (`svg`/`img`) alongside the text in `children` — its position before or after the text decides which side it renders on; spacing and 1rem sizing are handled automatically.
 
 ## Card
 

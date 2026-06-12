@@ -162,6 +162,11 @@ body {
 
 // Demo-only helpers (per-section sample layouts, not part of the library)
 
+.demo-btn-light {
+  height: 2.5rem;
+  border: 1px solid #e5e7eb;
+}
+
 .demo-context-area {
   display: flex;
   align-items: center;

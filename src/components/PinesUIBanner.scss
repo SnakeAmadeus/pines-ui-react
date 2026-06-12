@@ -2,24 +2,41 @@
 
 // Positioning (e.g. position: fixed; top: 0) is intentionally left to the
 // caller — add it via className so the banner can live anywhere.
+// The root clips the slide animation, so the banner only ever paints inside
+// its own container, and collapses its height while hidden.
 .pines-banner {
+  display: grid;
+  grid-template-rows: 0fr;
   width: 100%;
-  height: auto;
-  padding: 0.5rem 0;
-  background-color: #fff;
-  box-shadow: $shadow-sm;
-  transform: translateY(-2.5rem);
-  opacity: 0;
-  transition: transform 0.5s ease-out, opacity 0.5s ease-out;
-
-  @media (min-width: 640px) {
-    padding: 0;
-    height: 2.5rem;
-  }
+  overflow: hidden;
+  transition: grid-template-rows 0.5s ease-out;
 
   &--visible {
-    transform: translateY(0);
-    opacity: 1;
+    grid-template-rows: 1fr;
+  }
+
+  &__slide {
+    min-height: 0;
+    overflow: hidden;
+    width: 100%;
+    height: auto;
+    padding: 0.5rem 0;
+    box-sizing: border-box;
+    background-color: #fff;
+    box-shadow: $shadow-sm;
+    transform: translateY(-100%);
+    opacity: 0;
+    transition: transform 0.5s ease-out, opacity 0.5s ease-out;
+
+    @media (min-width: 640px) {
+      padding: 0;
+      height: 2.5rem;
+    }
+
+    .pines-banner--visible & {
+      transform: translateY(0);
+      opacity: 1;
+    }
   }
 
   &__inner {

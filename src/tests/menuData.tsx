@@ -7,6 +7,9 @@ import {
   CalendarIcon,
   CalculatorIcon,
   CloudIcon,
+  CogSolidIcon,
+  HomeSolidIcon,
+  UsersSolidIcon,
   CreditCardIcon,
   GithubIcon,
   KeyboardIcon,
@@ -217,6 +220,17 @@ export const commandGroups: CommandGroupData[] = [
     ],
   },
 ];
+
+// ---------------------------------------------------------------------------
+// Breadcrumbs (icons example)
+
+export const breadcrumbsIconItems: Array<{ label: string; icon: ReactNode }> = [
+  { label: 'Dashboard', icon: HomeSolidIcon },
+  { label: 'Settings', icon: CogSolidIcon },
+  { label: 'Users', icon: UsersSolidIcon },
+];
+
+export const breadcrumbsIconActive = 'Adam Wathan';
 
 // ---------------------------------------------------------------------------
 // Navigation Menu

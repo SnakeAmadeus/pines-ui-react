@@ -3,15 +3,22 @@ import { cx } from '../internal/cx';
 import './PinesUIButton.scss';
 
 export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
-  /** 'primary' = solid dark button, 'secondary' = white bordered button. */
-  variant?: 'primary' | 'secondary';
+  /** Button background; any CSS color value. Defaults to the Pines dark look. */
+  bgColor?: string;
+  /** Button text/icon color; any CSS color value. Defaults to white. */
+  textColor?: string;
 }
 
-export function Button({ variant = 'primary', className, type = 'button', ...rest }: ButtonProps) {
+export function Button({ bgColor, textColor, className, style, type = 'button', ...rest }: ButtonProps) {
   return (
     <button
       type={type}
-      className={cx('pines-button', `pines-button--${variant}`, className)}
+      className={cx('pines-button', bgColor && 'pines-button--custom-bg', className)}
+      style={{
+        ...(bgColor ? { backgroundColor: bgColor } : null),
+        ...(textColor ? { color: textColor } : null),
+        ...style,
+      }}
       {...rest}
     />
   );
