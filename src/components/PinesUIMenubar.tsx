@@ -83,8 +83,10 @@ export function MenubarMenu({ label, className, children, ...rest }: MenubarMenu
 export interface MenubarItemProps extends HTMLAttributes<HTMLButtonElement> {
   shortcut?: ReactNode;
   disabled?: boolean;
-  /** Shows a check mark in the inset gutter. */
+  /** Shows a check mark (or dot) in the inset gutter. */
   checked?: boolean;
+  /** Gutter indicator style when checked. */
+  indicator?: 'check' | 'dot';
   /** Indents the label to align with checkable items. */
   inset?: boolean;
   onSelect?: () => void;
@@ -94,6 +96,7 @@ export function MenubarItem({
   shortcut,
   disabled,
   checked,
+  indicator = 'check',
   inset,
   onSelect,
   className,
@@ -121,9 +124,15 @@ export function MenubarItem({
     >
       {checked && (
         <span className="pines-menubar__check">
-          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
-            <polyline points="20 6 9 17 4 12" />
-          </svg>
+          {indicator === 'dot' ? (
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" className="pines-menubar__dot">
+              <circle cx="12" cy="12" r="10" />
+            </svg>
+          ) : (
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
+              <polyline points="20 6 9 17 4 12" />
+            </svg>
+          )}
         </span>
       )}
       <span>{children}</span>

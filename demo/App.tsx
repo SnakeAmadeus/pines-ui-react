@@ -23,7 +23,9 @@ import {
   CommandItem,
   ContextMenu,
   ContextMenuItem,
+  ContextMenuLabel,
   ContextMenuSeparator,
+  ContextMenuSub,
   CopyToClipboard,
   DatePicker,
   DropdownMenu,
@@ -47,14 +49,14 @@ import {
   MenubarSeparator,
   MenubarSub,
   Modal,
+  ModalContent,
+  ModalTitle,
+  ModalTrigger,
   MonacoEditor,
   NavigationMenu,
   NavigationMenuContentLink,
   NavigationMenuItem,
   NavigationMenuLink,
-  ModalContent,
-  ModalTitle,
-  ModalTrigger,
   Pagination,
   Popover,
   PopoverContent,
@@ -94,6 +96,62 @@ import {
   type ToastType,
   type TooltipPosition,
 } from '../src';
+import {
+  CalendarDaysIcon,
+  HomeCartIcon,
+  MagicWandIcon,
+  TerminalIcon,
+  accordionItems,
+  alertData,
+  badgeText as defaultBadgeText,
+  bannerData,
+  breadcrumbActive,
+  breadcrumbItems,
+  buttonText as defaultButtonText,
+  cardData,
+  checkboxLabel,
+  commandGroups,
+  contextMenuEntries,
+  contextMenuOptions,
+  contextMenuPeople,
+  contextMenuPersonDefault,
+  datePickerLabel,
+  datePickerPlaceholder,
+  dropdownMenuEntries,
+  dropdownMenuUser,
+  fullScreenModalData,
+  galleryImages,
+  hoverCardData,
+  marqueeItems,
+  menubarMenus,
+  menubarProfileActions,
+  menubarProfileDefault,
+  menubarProfiles,
+  menubarViewEntries,
+  menubarViewOptions,
+  modalData,
+  navigationMenuData,
+  paginationData,
+  popoverData,
+  quoteData,
+  radioGroupOptions,
+  retroGridTitle,
+  selectItems,
+  selectPlaceholder,
+  slideOverTitle,
+  switchLabel as defaultSwitchLabel,
+  tableAction,
+  tableHeaders,
+  tablePeople,
+  tabsData,
+  textInputPlaceholder,
+  textareaPlaceholder,
+  toastData,
+  tooltipData,
+  typingTexts,
+  videoSources,
+  type MenuEntry,
+} from '../src/tests';
 
 function Section({
   id,
@@ -186,26 +244,173 @@ const NAV: Array<[string, string]> = [
   ['video', 'Video'],
 ];
 
-const UserIcon = (
-  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
-    <path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2" />
-    <circle cx="12" cy="7" r="4" />
-  </svg>
-);
+function renderDropdownEntries(entries: MenuEntry[]): ReactNode {
+  return entries.map((entry, i) => {
+    switch (entry.type) {
+      case 'label':
+        return <DropdownMenuLabel key={i}>{entry.label}</DropdownMenuLabel>;
+      case 'separator':
+        return <DropdownMenuSeparator key={i} />;
+      case 'sub':
+        return (
+          <DropdownMenuSub key={i} label={entry.label} icon={entry.icon}>
+            {renderDropdownEntries(entry.entries)}
+          </DropdownMenuSub>
+        );
+      case 'item':
+        return (
+          <DropdownMenuItem key={i} icon={entry.icon} shortcut={entry.shortcut} disabled={entry.disabled}>
+            {entry.label}
+          </DropdownMenuItem>
+        );
+    }
+  });
+}
 
-const CardIcon = (
-  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
-    <rect width="20" height="14" x="2" y="5" rx="2" />
-    <line x1="2" x2="22" y1="10" y2="10" />
-  </svg>
-);
+function renderMenubarEntries(entries: MenuEntry[]): ReactNode {
+  return entries.map((entry, i) => {
+    switch (entry.type) {
+      case 'separator':
+        return <MenubarSeparator key={i} />;
+      case 'sub':
+        return (
+          <MenubarSub key={i} label={entry.label}>
+            {renderMenubarEntries(entry.entries)}
+          </MenubarSub>
+        );
+      case 'item':
+        return (
+          <MenubarItem key={i} shortcut={entry.shortcut} disabled={entry.disabled} inset={entry.inset}>
+            {entry.label}
+          </MenubarItem>
+        );
+      default:
+        return null;
+    }
+  });
+}
 
-const TerminalIcon = (
-  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
-    <polyline points="4 17 10 11 4 5" />
-    <line x1="12" x2="20" y1="19" y2="19" />
-  </svg>
-);
+function renderContextEntries(entries: MenuEntry[]): ReactNode {
+  return entries.map((entry, i) => {
+    switch (entry.type) {
+      case 'separator':
+        return <ContextMenuSeparator key={i} />;
+      case 'sub':
+        return (
+          <ContextMenuSub key={i} label={entry.label}>
+            {renderContextEntries(entry.entries)}
+          </ContextMenuSub>
+        );
+      case 'item':
+        return (
+          <ContextMenuItem key={i} shortcut={entry.shortcut} disabled={entry.disabled} inset={entry.inset}>
+            {entry.label}
+          </ContextMenuItem>
+        );
+      default:
+        return null;
+    }
+  });
+}
+
+function ContextMenuSection() {
+  const [options, setOptions] = useState(contextMenuOptions.map((o) => o.checked));
+  const [person, setPerson] = useState(contextMenuPersonDefault);
+
+  return (
+    <Section
+      id="context-menu"
+      title="Context Menu"
+      description="Right-click the dashed area to open the menu at the cursor."
+      tall
+    >
+      <ContextMenu
+        trigger={<div className="demo-context-area">Right click here</div>}
+      >
+        {renderContextEntries(contextMenuEntries)}
+        <ContextMenuSeparator />
+        {contextMenuOptions.map((option, i) => (
+          <ContextMenuItem
+            key={option.label}
+            shortcut={option.shortcut}
+            checked={options[i]}
+            keepOpen
+            onSelect={() =>
+              setOptions((cur) => cur.map((checked, j) => (j === i ? !checked : checked)))
+            }
+          >
+            {option.label}
+          </ContextMenuItem>
+        ))}
+        <ContextMenuSeparator />
+        <ContextMenuLabel>People</ContextMenuLabel>
+        {contextMenuPeople.map((name) => (
+          <ContextMenuItem
+            key={name}
+            checked={person === name}
+            indicator="dot"
+            onSelect={() => setPerson(name)}
+          >
+            {name}
+          </ContextMenuItem>
+        ))}
+      </ContextMenu>
+    </Section>
+  );
+}
+
+function MenubarSection() {
+  const [viewOptions, setViewOptions] = useState(menubarViewOptions.map((o) => o.checked));
+  const [profile, setProfile] = useState(menubarProfileDefault);
+
+  return (
+    <Section
+      id="menubar"
+      title="Menubar"
+      description="A desktop-app style menu bar: click to open, hover to switch menus, with checks, shortcuts, and submenus."
+      tall
+    >
+      <Menubar>
+        {menubarMenus.map((menu) => (
+          <MenubarMenu key={menu.label} label={menu.label}>
+            {renderMenubarEntries(menu.entries)}
+          </MenubarMenu>
+        ))}
+        <MenubarMenu label="View">
+          {menubarViewOptions.map((option, i) => (
+            <MenubarItem
+              key={option.label}
+              checked={viewOptions[i]}
+              onSelect={() =>
+                setViewOptions((cur) => cur.map((checked, j) => (j === i ? !checked : checked)))
+              }
+            >
+              {option.label}
+            </MenubarItem>
+          ))}
+          <MenubarSeparator />
+          {renderMenubarEntries(menubarViewEntries)}
+        </MenubarMenu>
+        <MenubarMenu label="Profiles">
+          {menubarProfiles.map((name) => (
+            <MenubarItem
+              key={name}
+              checked={profile === name}
+              indicator="dot"
+              onSelect={() => setProfile(name)}
+            >
+              {name}
+            </MenubarItem>
+          ))}
+          <MenubarSeparator />
+          <MenubarItem inset>{menubarProfileActions[0]}</MenubarItem>
+          <MenubarSeparator />
+          <MenubarItem inset>{menubarProfileActions[1]}</MenubarItem>
+        </MenubarMenu>
+      </Menubar>
+    </Section>
+  );
+}
 
 function ToastSection() {
   const { toast } = useToast();
@@ -230,8 +435,8 @@ function ToastSection() {
         variant="secondary"
         onClick={() =>
           toast({
-            title: type === 'default' ? 'Event scheduled' : `${type[0].toUpperCase()}${type.slice(1)}!`,
-            description: 'Friday, June 12 at 4:30pm',
+            title: toastData.titles[type],
+            description: toastData.description,
             type,
           })
         }
@@ -245,12 +450,12 @@ function ToastSection() {
 function ProgressSection() {
   const [value, setValue] = useState(0);
   const [running, setRunning] = useState(true);
-  const raf = useRef<ReturnType<typeof setInterval>>(undefined);
+  const timer = useRef<ReturnType<typeof setInterval>>(undefined);
 
   useEffect(() => {
     if (!running) return;
-    raf.current = setInterval(() => setValue((v) => (v >= 100 ? 0 : v + 1)), 100);
-    return () => clearInterval(raf.current);
+    timer.current = setInterval(() => setValue((v) => (v >= 100 ? 0 : v + 1)), 100);
+    return () => clearInterval(timer.current);
   }, [running]);
 
   return (
@@ -285,20 +490,23 @@ function ProgressSection() {
 export function App() {
   // knob state
   const [buttonVariant, setButtonVariant] = useState<'primary' | 'secondary'>('primary');
-  const [buttonText, setButtonText] = useState('Button');
-  const [badgeText, setBadgeText] = useState('Badge');
+  const [buttonText, setButtonText] = useState(defaultButtonText);
+  const [badgeText, setBadgeText] = useState(defaultBadgeText);
   const [alertIcon, setAlertIcon] = useState(true);
   const [tooltipPos, setTooltipPos] = useState<TooltipPosition>('top');
   const [tooltipArrow, setTooltipArrow] = useState(true);
-  const [tooltipText, setTooltipText] = useState('Tooltip text');
-  const [switchLabel, setSwitchLabel] = useState('Enable Feature');
+  const [tooltipText, setTooltipText] = useState(tooltipData.text);
+  const [switchLabel, setSwitchLabel] = useState(defaultSwitchLabel);
   const [page, setPage] = useState(1);
-  const [totalPages, setTotalPages] = useState(8);
+  const totalPages = Math.ceil(paginationData.totalResults / paginationData.perPage);
   const [ratingStars, setRatingStars] = useState(5);
   const [marqueeDuration, setMarqueeDuration] = useState(20);
   const [bannerKey, setBannerKey] = useState(0);
   const [toastPosition, setToastPosition] = useState<ToastPosition>('top-right');
   const [sliderValue, setSliderValue] = useState(50);
+
+  const showingFrom = (page - 1) * paginationData.perPage + 1;
+  const showingTo = Math.min(page * paginationData.perPage, paginationData.totalResults);
 
   return (
     <ToastProvider position={toastPosition}>
@@ -322,8 +530,8 @@ export function App() {
               A React 19 port of <a href="https://devdojo.com/pines">Pines UI</a> (originally Alpine
               JS + Tailwind CSS) rebuilt as pure <code>.tsx</code> + <code>.scss</code> components.
               Import from <code>pines-ui-react</code> and add{' '}
-              <code>import 'pines-ui-react/styles.css'</code>. Each preview below has knobs to
-              adjust the component.
+              <code>import 'pines-ui-react/styles.css'</code>. The previews use the same sample data
+              as the official Pines demos, bound from <code>src/tests/</code>.
             </p>
           </div>
 
@@ -334,17 +542,11 @@ export function App() {
           >
             <div style={{ width: '100%', maxWidth: '32rem' }}>
               <Accordion>
-                <AccordionItem title="What is Pines?">
-                  Pines is a UI library built for AlpineJS and TailwindCSS — this is its React port.
-                </AccordionItem>
-                <AccordionItem title="How do I install this port?">
-                  Run npm install pines-ui-react, import the components and the stylesheet, and
-                  you're done.
-                </AccordionItem>
-                <AccordionItem title="Can I use it with other libraries?">
-                  Absolutely! The components are self-contained .tsx + .scss with no other
-                  dependencies.
-                </AccordionItem>
+                {accordionItems.map((item) => (
+                  <AccordionItem key={item.title} title={item.title}>
+                    {item.content}
+                  </AccordionItem>
+                ))}
               </Accordion>
             </div>
           </Section>
@@ -365,11 +567,8 @@ export function App() {
           >
             <div style={{ width: '100%', maxWidth: '32rem' }}>
               <Alert icon={alertIcon ? TerminalIcon : undefined}>
-                <AlertTitle>Alert Message Headline</AlertTitle>
-                <AlertDescription>
-                  This is the subtext for your alert message, providing important information or
-                  instructions.
-                </AlertDescription>
+                <AlertTitle>{alertData.title}</AlertTitle>
+                <AlertDescription>{alertData.description}</AlertDescription>
               </Alert>
             </div>
           </Section>
@@ -398,16 +597,8 @@ export function App() {
               </Knob>
             }
           >
-            <Banner
-              key={bannerKey}
-              lead="New Feature"
-              icon={
-                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.5} strokeLinecap="round" strokeLinejoin="round">
-                  <path d="M15 4V2m0 16v-2M8 9h2m10 0h2M17.8 11.8 19 13M15 9h0M17.8 6.2 19 5m-7 7 7 7M6.2 6.2 5 5" />
-                </svg>
-              }
-            >
-              Click here to learn about our latest feature
+            <Banner key={bannerKey} lead={bannerData.lead} icon={MagicWandIcon}>
+              {bannerData.message}
             </Banner>
           </Section>
 
@@ -418,14 +609,14 @@ export function App() {
           >
             <Breadcrumbs>
               <BreadcrumbsItem href="#breadcrumbs" aria-label="Home">
-                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor">
-                  <path d="M11.47 3.84a.75.75 0 011.06 0l8.69 8.69a.75.75 0 101.06-1.06l-8.689-8.69a2.25 2.25 0 00-3.182 0l-8.69 8.69a.75.75 0 001.061 1.06l8.69-8.69z" />
-                  <path d="M12 5.432l8.159 8.159c.03.03.06.058.091.086v6.198c0 1.035-.84 1.875-1.875 1.875H15a.75.75 0 01-.75-.75v-4.5a.75.75 0 00-.75-.75h-3a.75.75 0 00-.75.75V21a.75.75 0 01-.75.75H5.625a1.875 1.875 0 01-1.875-1.875v-6.198a2.29 2.29 0 00.091-.086L12 5.43z" />
-                </svg>
+                {HomeCartIcon}
               </BreadcrumbsItem>
-              <BreadcrumbsItem href="#breadcrumbs">Checkout</BreadcrumbsItem>
-              <BreadcrumbsItem href="#breadcrumbs">Payment</BreadcrumbsItem>
-              <BreadcrumbsItem active>Delivery Address</BreadcrumbsItem>
+              {breadcrumbItems.map((item) => (
+                <BreadcrumbsItem key={item} href="#breadcrumbs">
+                  {item}
+                </BreadcrumbsItem>
+              ))}
+              <BreadcrumbsItem active>{breadcrumbActive}</BreadcrumbsItem>
             </Breadcrumbs>
           </Section>
 
@@ -459,23 +650,17 @@ export function App() {
 
           <Section id="card" title="Card" description="A content card with image, title, description, and action." tall>
             <Card>
-              <CardImage
-                src="https://images.unsplash.com/photo-1542291026-7eec264c27ff?auto=format&fit=crop&w=800&q=60"
-                alt="Product"
-              />
+              <CardImage src={cardData.image} alt={cardData.title} />
               <CardContent>
-                <CardTitle>Product Name</CardTitle>
-                <CardDescription>
-                  This card element can be used to display a product, post, or any other type of
-                  data.
-                </CardDescription>
-                <Button style={{ width: '100%', height: '2.5rem' }}>View Product</Button>
+                <CardTitle>{cardData.title}</CardTitle>
+                <CardDescription>{cardData.description}</CardDescription>
+                <Button style={{ width: '100%', height: '2.5rem' }}>{cardData.button}</Button>
               </CardContent>
             </Card>
           </Section>
 
           <Section id="checkbox" title="Checkbox" description="A styled checkbox with a label.">
-            <Checkbox defaultChecked>Checkbox</Checkbox>
+            <Checkbox defaultChecked>{checkboxLabel}</Checkbox>
           </Section>
 
           <Section
@@ -484,10 +669,10 @@ export function App() {
             description="The simpler select variant: a toggle button with a hoverable option list."
             tall
           >
-            <Combobox placeholder="Select Item">
-              {['Milk', 'Eggs', 'Cheese', 'Bread', 'Apples'].map((item) => (
-                <ComboboxItem key={item} value={item.toLowerCase()}>
-                  {item}
+            <Combobox placeholder={selectPlaceholder}>
+              {selectItems.map((item) => (
+                <ComboboxItem key={item.value} value={item.value} disabled={item.disabled}>
+                  {item.title}
                 </ComboboxItem>
               ))}
             </Combobox>
@@ -501,68 +686,26 @@ export function App() {
           >
             <div style={{ width: '100%', maxWidth: '36rem' }}>
               <Command onSelect={(value) => console.log('command:', value)}>
-                <CommandGroup heading="Suggestions">
-                  <CommandItem value="calendar" icon={CardIcon}>
-                    Calendar
-                  </CommandItem>
-                  <CommandItem value="emoji" icon={TerminalIcon}>
-                    Search Emoji
-                  </CommandItem>
-                  <CommandItem value="calculator" icon={CardIcon}>
-                    Calculator
-                  </CommandItem>
-                </CommandGroup>
-                <CommandGroup heading="Settings">
-                  <CommandItem value="profile" icon={UserIcon} shortcut="⌘P">
-                    Profile
-                  </CommandItem>
-                  <CommandItem value="billing" icon={CardIcon} shortcut="⌘B">
-                    Billing
-                  </CommandItem>
-                  <CommandItem value="keyboard-settings" icon={TerminalIcon} shortcut="⌘K" searchOnly>
-                    Keyboard Settings
-                  </CommandItem>
-                </CommandGroup>
+                {commandGroups.map((group) => (
+                  <CommandGroup key={group.heading} heading={group.heading}>
+                    {group.items.map((item) => (
+                      <CommandItem
+                        key={item.value}
+                        value={item.value}
+                        icon={item.icon}
+                        shortcut={item.shortcut}
+                        searchOnly={item.searchOnly}
+                      >
+                        {item.title}
+                      </CommandItem>
+                    ))}
+                  </CommandGroup>
+                ))}
               </Command>
             </div>
           </Section>
 
-          <Section
-            id="context-menu"
-            title="Context Menu"
-            description="Right-click the dashed area to open the menu at the cursor."
-            tall
-          >
-            <ContextMenu
-              trigger={
-                <div
-                  style={{
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    width: '20rem',
-                    height: '10rem',
-                    border: '2px dashed #d4d4d4',
-                    borderRadius: '0.5rem',
-                    fontSize: '0.875rem',
-                    color: '#737373',
-                    userSelect: 'none',
-                  }}
-                >
-                  Right click here
-                </div>
-              }
-            >
-              <ContextMenuItem shortcut="⌘[">Back</ContextMenuItem>
-              <ContextMenuItem shortcut="⌘]" disabled>
-                Forward
-              </ContextMenuItem>
-              <ContextMenuItem shortcut="⌘R">Reload</ContextMenuItem>
-              <ContextMenuSeparator />
-              <ContextMenuItem shortcut="⌘⇧B">Show Bookmarks Bar</ContextMenuItem>
-              <ContextMenuItem>Show Full URLs</ContextMenuItem>
-            </ContextMenu>
-          </Section>
+          <ContextMenuSection />
 
           <Section
             id="copy-to-clipboard"
@@ -578,10 +721,14 @@ export function App() {
             description="A calendar dropdown with month navigation, today highlighting, and multiple output formats."
             tall
           >
-            <DatePicker
-              format="M d, Y"
-              onValueChange={(date, formatted) => console.log('picked:', date, formatted)}
-            />
+            <div>
+              <label className="demo-field-label">{datePickerLabel}</label>
+              <DatePicker
+                format="M d, Y"
+                placeholder={datePickerPlaceholder}
+                onValueChange={(date, formatted) => console.log('picked:', date, formatted)}
+              />
+            </div>
           </Section>
 
           <Section
@@ -592,29 +739,25 @@ export function App() {
           >
             <DropdownMenu>
               <DropdownMenuTrigger>
-                <Button variant="secondary">Open Menu</Button>
+                <button type="button" className="demo-user-trigger">
+                  <img src={dropdownMenuUser.avatar} alt={dropdownMenuUser.name} />
+                  <span className="demo-user-trigger__meta">
+                    <span>{dropdownMenuUser.name}</span>
+                    <span className="demo-user-trigger__handle">{dropdownMenuUser.handle}</span>
+                  </span>
+                  <svg
+                    className="demo-user-trigger__chevrons"
+                    xmlns="http://www.w3.org/2000/svg"
+                    fill="none"
+                    viewBox="0 0 24 24"
+                    strokeWidth={1.5}
+                    stroke="currentColor"
+                  >
+                    <path strokeLinecap="round" strokeLinejoin="round" d="M8.25 15L12 18.75 15.75 15m-7.5-6L12 5.25 15.75 9" />
+                  </svg>
+                </button>
               </DropdownMenuTrigger>
-              <DropdownMenuContent>
-                <DropdownMenuLabel>My Account</DropdownMenuLabel>
-                <DropdownMenuSeparator />
-                <DropdownMenuItem icon={UserIcon} shortcut="⇧⌘P">
-                  Profile
-                </DropdownMenuItem>
-                <DropdownMenuItem icon={CardIcon} shortcut="⌘B">
-                  Billing
-                </DropdownMenuItem>
-                <DropdownMenuSeparator />
-                <DropdownMenuSub label="Invite users" icon={UserIcon}>
-                  <DropdownMenuItem>Email</DropdownMenuItem>
-                  <DropdownMenuItem>Message</DropdownMenuItem>
-                  <DropdownMenuSeparator />
-                  <DropdownMenuItem>More...</DropdownMenuItem>
-                </DropdownMenuSub>
-                <DropdownMenuItem shortcut="⌘+T">New Team</DropdownMenuItem>
-                <DropdownMenuSeparator />
-                <DropdownMenuItem disabled>API</DropdownMenuItem>
-                <DropdownMenuItem shortcut="⇧⌘Q">Log out</DropdownMenuItem>
-              </DropdownMenuContent>
+              <DropdownMenuContent>{renderDropdownEntries(dropdownMenuEntries)}</DropdownMenuContent>
             </DropdownMenu>
           </Section>
 
@@ -628,27 +771,26 @@ export function App() {
                 <Button variant="secondary">Preview</Button>
               </FullScreenModalTrigger>
               <FullScreenModalContent>
-                <div
-                  style={{
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    width: '100%',
-                    height: '100%',
-                    flexDirection: 'column',
-                    gap: '0.5rem',
-                  }}
-                >
-                  <h1 style={{ fontSize: '1.5rem', fontWeight: 600, letterSpacing: '-0.025em' }}>
-                    Create an account
-                  </h1>
-                  <p style={{ fontSize: '0.875rem', color: '#737373' }}>
-                    Enter your email below to create your account
-                  </p>
-                  <div style={{ width: '100%', maxWidth: '20rem', display: 'grid', gap: '0.5rem' }}>
-                    <TextInput placeholder="name@example.com" />
-                    <Button style={{ width: '100%', height: '2.5rem' }}>Sign up with Email</Button>
+                <div className="demo-signup">
+                  <h1>{fullScreenModalData.heading}</h1>
+                  <p className="demo-signup__sub">{fullScreenModalData.subheading}</p>
+                  <div className="demo-signup__form">
+                    <TextInput placeholder={fullScreenModalData.emailPlaceholder} />
+                    <Button style={{ width: '100%', height: '2.5rem' }}>
+                      {fullScreenModalData.primaryButton}
+                    </Button>
+                    <div className="demo-signup__divider">
+                      <span>{fullScreenModalData.divider}</span>
+                    </div>
+                    <Button variant="secondary" style={{ width: '100%' }}>
+                      {fullScreenModalData.githubButton}
+                    </Button>
                   </div>
+                  <p className="demo-signup__footer">
+                    {fullScreenModalData.loginPrompt}{' '}
+                    <a href="#full-screen-modal">{fullScreenModalData.loginLink}</a>
+                  </p>
+                  <p className="demo-signup__footer">{fullScreenModalData.terms}</p>
                 </div>
               </FullScreenModalContent>
             </FullScreenModal>
@@ -662,20 +804,23 @@ export function App() {
           >
             <HoverCard>
               <HoverCardTrigger>
-                <a href="#hover-card">@thedevdojo</a>
+                <a href="#hover-card">{hoverCardData.handle}</a>
               </HoverCardTrigger>
               <HoverCardContent>
                 <img
-                  src="https://cdn.devdojo.com/users/June2022/devdojo.jpg"
-                  alt="devdojo"
+                  src={hoverCardData.avatar}
+                  alt={`${hoverCardData.handle} image`}
                   style={{ width: '3.5rem', height: '3.5rem', borderRadius: '9999px' }}
                 />
                 <div>
-                  <p style={{ fontWeight: 700, marginBottom: '0.25rem' }}>@thedevdojo</p>
+                  <p style={{ fontWeight: 700, marginBottom: '0.25rem' }}>{hoverCardData.handle}</p>
                   <p style={{ fontSize: '0.875rem', color: '#4b5563', marginBottom: '0.25rem' }}>
-                    The creative platform for developers. Community, tools, products, and more.
+                    {hoverCardData.description}
                   </p>
-                  <p style={{ fontSize: '0.75rem', color: '#9ca3af' }}>Joined June 2020</p>
+                  <p className="demo-joined">
+                    <span className="demo-joined__icon">{CalendarDaysIcon}</span>
+                    <span>{hoverCardData.joined}</span>
+                  </p>
                 </div>
               </HoverCardContent>
             </HoverCard>
@@ -687,19 +832,13 @@ export function App() {
             description="A thumbnail grid that opens a lightbox with previous/next controls and arrow-key navigation."
             tall
           >
-            <ImageGallery
-              columns={5}
-              images={Array.from({ length: 5 }, (_, i) => ({
-                src: `https://cdn.devdojo.com/images/june2023/mountains-0${i + 1}.jpeg`,
-                alt: `Photo of Mountains ${i + 1}`,
-              }))}
-            />
+            <ImageGallery columns={5} images={galleryImages} />
           </Section>
 
           <Section
             id="marquee"
             title="Marquee"
-            description="An infinitely scrolling strip; children are duplicated automatically for a seamless loop."
+            description="An infinitely scrolling strip; children are duplicated automatically for a seamless loop. (The official demo scrolls brand logos; their names stand in here.)"
             plain
             knobs={
               <Knob label="duration (s)">
@@ -714,55 +853,13 @@ export function App() {
             }
           >
             <Marquee duration={marqueeDuration}>
-              <span>Alpine JS</span>
-              <span>Tailwind CSS</span>
-              <span>React 19</span>
-              <span>Pines UI</span>
-              <span>SCSS</span>
+              {marqueeItems.map((item) => (
+                <span key={item}>{item}</span>
+              ))}
             </Marquee>
           </Section>
 
-          <Section
-            id="menubar"
-            title="Menubar"
-            description="A desktop-app style menu bar: click to open, hover to switch menus, with checks, shortcuts, and submenus."
-            tall
-          >
-            <Menubar>
-              <MenubarMenu label="File">
-                <MenubarItem shortcut="⌘T">New Tab</MenubarItem>
-                <MenubarItem shortcut="⌘N">New Window</MenubarItem>
-                <MenubarItem disabled>New Incognito Window</MenubarItem>
-                <MenubarSeparator />
-                <MenubarSub label="Share">
-                  <MenubarItem>Email link</MenubarItem>
-                  <MenubarItem>Messages</MenubarItem>
-                  <MenubarItem>Notes</MenubarItem>
-                </MenubarSub>
-                <MenubarSeparator />
-                <MenubarItem shortcut="⌘P">Print</MenubarItem>
-              </MenubarMenu>
-              <MenubarMenu label="Edit">
-                <MenubarItem shortcut="⌘Z">Undo</MenubarItem>
-                <MenubarItem shortcut="⇧⌘Z">Redo</MenubarItem>
-                <MenubarSeparator />
-                <MenubarItem>Cut</MenubarItem>
-                <MenubarItem>Copy</MenubarItem>
-                <MenubarItem>Paste</MenubarItem>
-              </MenubarMenu>
-              <MenubarMenu label="View">
-                <MenubarItem checked>Always Show Bookmarks Bar</MenubarItem>
-                <MenubarItem checked={false}>Always Show Full URLs</MenubarItem>
-                <MenubarSeparator />
-                <MenubarItem inset shortcut="⌘R">
-                  Reload
-                </MenubarItem>
-                <MenubarItem inset disabled shortcut="⇧⌘R">
-                  Force Reload
-                </MenubarItem>
-              </MenubarMenu>
-            </Menubar>
-          </Section>
+          <MenubarSection />
 
           <Section
             id="modal"
@@ -774,8 +871,8 @@ export function App() {
                 <Button variant="secondary">Open</Button>
               </ModalTrigger>
               <ModalContent>
-                <ModalTitle>Modal Title</ModalTitle>
-                <p>This is placeholder text. Replace it with your own content.</p>
+                <ModalTitle>{modalData.title}</ModalTitle>
+                <p>{modalData.body}</p>
               </ModalContent>
             </Modal>
           </Section>
@@ -788,7 +885,7 @@ export function App() {
           >
             <MonacoEditor
               language="html"
-              defaultValue={'<div>\n    Hello from Monaco\n</div>'}
+              placeholder="Start typing here"
               onChange={(value) => console.log('monaco:', value.length, 'chars')}
             />
           </Section>
@@ -800,71 +897,47 @@ export function App() {
             tall
           >
             <NavigationMenu>
-              <NavigationMenuItem label="Getting started">
-                <div style={{ display: 'flex', gap: '0.75rem', padding: '1.5rem', width: 'max-content' }}>
-                  <div
-                    style={{
-                      width: '12rem',
-                      borderRadius: '0.25rem',
-                      padding: '7rem 1.75rem 1.75rem',
-                      boxSizing: 'border-box',
-                      color: '#fff',
-                      background: 'linear-gradient(to bottom right, #262626, #000)',
-                    }}
-                  >
-                    <span style={{ display: 'block', fontWeight: 700 }}>Pines UI React</span>
-                    <span style={{ display: 'block', fontSize: '0.875rem', opacity: 0.6 }}>
-                      A React port of the Alpine and Tailwind UI library
+              <NavigationMenuItem label={navigationMenuData.gettingStarted.label}>
+                <div className="demo-nav-panel">
+                  <div className="demo-nav-panel__promo">
+                    <span className="demo-nav-panel__promo-title">
+                      {navigationMenuData.gettingStarted.promo.title}
+                    </span>
+                    <span className="demo-nav-panel__promo-description">
+                      {navigationMenuData.gettingStarted.promo.description}
                     </span>
                   </div>
-                  <div style={{ width: '18rem' }}>
-                    <NavigationMenuContentLink
-                      href="#navigation-menu"
-                      title="Introduction"
-                      description="Re-usable components rebuilt with React 19 and SCSS."
-                    />
-                    <NavigationMenuContentLink
-                      href="#navigation-menu"
-                      title="How to use"
-                      description="Install the package, import the components and stylesheet."
-                    />
-                    <NavigationMenuContentLink
-                      href="#navigation-menu"
-                      title="Contributing"
-                      description="All of these components are open-source."
-                    />
+                  <div className="demo-nav-panel__column">
+                    {navigationMenuData.gettingStarted.links.map((link) => (
+                      <NavigationMenuContentLink
+                        key={link.title}
+                        href="#navigation-menu"
+                        title={link.title}
+                        description={link.description}
+                      />
+                    ))}
                   </div>
                 </div>
               </NavigationMenuItem>
-              <NavigationMenuItem label="Learn More">
-                <div style={{ display: 'flex', padding: '1.5rem', width: 'max-content' }}>
-                  <div style={{ width: '18rem' }}>
-                    <NavigationMenuContentLink
-                      href="#navigation-menu"
-                      title="React"
-                      description="The library for web and native user interfaces."
-                    />
-                    <NavigationMenuContentLink
-                      href="#navigation-menu"
-                      title="Pines UI"
-                      description="The original Alpine JS and Tailwind CSS library."
-                    />
-                  </div>
-                  <div style={{ width: '18rem' }}>
-                    <NavigationMenuContentLink
-                      href="#navigation-menu"
-                      title="SCSS"
-                      description="CSS with superpowers, used for all component styles."
-                    />
-                    <NavigationMenuContentLink
-                      href="#navigation-menu"
-                      title="Vite"
-                      description="Next generation frontend tooling powering the build."
-                    />
-                  </div>
+              <NavigationMenuItem label={navigationMenuData.learnMore.label}>
+                <div className="demo-nav-panel">
+                  {navigationMenuData.learnMore.columns.map((column, i) => (
+                    <div key={i} className="demo-nav-panel__column">
+                      {column.map((link) => (
+                        <NavigationMenuContentLink
+                          key={link.title}
+                          href="#navigation-menu"
+                          title={link.title}
+                          description={link.description}
+                        />
+                      ))}
+                    </div>
+                  ))}
                 </div>
               </NavigationMenuItem>
-              <NavigationMenuLink href="#navigation-menu">Documentation</NavigationMenuLink>
+              <NavigationMenuLink href="#navigation-menu">
+                {navigationMenuData.documentationLabel}
+              </NavigationMenuLink>
             </NavigationMenu>
           </Section>
 
@@ -872,17 +945,6 @@ export function App() {
             id="pagination"
             title="Pagination"
             description="Page navigation with an animated underline on hover and ellipsis collapsing."
-            knobs={
-              <Knob label="total pages">
-                <input
-                  type="number"
-                  min={1}
-                  max={50}
-                  value={totalPages}
-                  onChange={(e) => setTotalPages(Math.max(1, Number(e.target.value)))}
-                />
-              </Knob>
-            }
           >
             <div style={{ width: '100%' }}>
               <Pagination
@@ -891,8 +953,8 @@ export function App() {
                 onPageChange={setPage}
                 summary={
                   <>
-                    Showing <strong>{(page - 1) * 10 + 1}</strong> to{' '}
-                    <strong>{page * 10}</strong> of <strong>{totalPages * 10}</strong> results
+                    Showing <strong>{showingFrom}</strong> to <strong>{showingTo}</strong> of{' '}
+                    <strong>{paginationData.totalResults}</strong> results
                   </>
                 }
               />
@@ -912,16 +974,18 @@ export function App() {
               <PopoverContent>
                 <div style={{ display: 'grid', gap: '0.75rem' }}>
                   <div>
-                    <h4 style={{ fontWeight: 500, lineHeight: 1, marginBottom: '0.4rem' }}>Dimensions</h4>
-                    <p style={{ fontSize: '0.875rem', color: '#737373' }}>
-                      Set the dimensions for the layer.
-                    </p>
+                    <h4 style={{ fontWeight: 500, lineHeight: 1, marginBottom: '0.4rem' }}>
+                      {popoverData.heading}
+                    </h4>
+                    <p style={{ fontSize: '0.875rem', color: '#737373' }}>{popoverData.description}</p>
                   </div>
-                  <div style={{ display: 'grid', gridTemplateColumns: '1fr 2fr', gap: '0.5rem', alignItems: 'center', fontSize: '0.875rem' }}>
-                    <label>Width</label>
-                    <TextInput defaultValue="100%" style={{ height: '2rem' }} />
-                    <label>Height</label>
-                    <TextInput defaultValue="25px" style={{ height: '2rem' }} />
+                  <div className="demo-popover-grid">
+                    {popoverData.fields.map((field) => (
+                      <div key={field.label} className="demo-popover-grid__row">
+                        <label>{field.label}</label>
+                        <TextInput defaultValue={field.value} style={{ height: '2rem' }} />
+                      </div>
+                    ))}
                   </div>
                 </div>
               </PopoverContent>
@@ -932,13 +996,8 @@ export function App() {
 
           <Section id="quote" title="Quote" description="A pull quote with attribution.">
             <Quote>
-              These are some of the sleekest looking designs I have seen. I will definitely be using
-              these in my next project.
-              <QuoteAuthor
-                name="John Doe"
-                title="Web Designer"
-                avatar="https://cdn.devdojo.com/images/june2023/johndoe.png"
-              />
+              {quoteData.text}
+              <QuoteAuthor name={quoteData.author} title={quoteData.title} avatar={quoteData.avatar} />
             </Quote>
           </Section>
 
@@ -948,22 +1007,15 @@ export function App() {
             description="Card-style radio options with title and description."
           >
             <div style={{ width: '100%', maxWidth: '28rem' }}>
-              <RadioGroup defaultValue="react">
-                <RadioGroupItem
-                  value="tailwind"
-                  title="Tailwind CSS"
-                  description="A utility-first CSS framework for rapid UI development."
-                />
-                <RadioGroupItem
-                  value="alpine"
-                  title="Alpine JS"
-                  description="A rugged and lightweight JavaScript framework."
-                />
-                <RadioGroupItem
-                  value="react"
-                  title="React"
-                  description="The library for web and native user interfaces."
-                />
+              <RadioGroup defaultValue={radioGroupOptions[0].value}>
+                {radioGroupOptions.map((option) => (
+                  <RadioGroupItem
+                    key={option.value}
+                    value={option.value}
+                    title={option.title}
+                    description={option.description}
+                  />
+                ))}
               </RadioGroup>
             </div>
           </Section>
@@ -1012,7 +1064,7 @@ export function App() {
             plain
           >
             <RetroGrid angle={60}>
-              <h1 style={{ fontSize: '3rem', fontWeight: 700, margin: 0 }}>Retro-Grid</h1>
+              <h1 style={{ fontSize: '3rem', fontWeight: 700, margin: 0 }}>{retroGridTitle}</h1>
             </RetroGrid>
           </Section>
 
@@ -1022,14 +1074,12 @@ export function App() {
             description="A custom select with keyboard navigation (arrows, Enter, Escape, and type-ahead)."
             tall
           >
-            <Select placeholder="Select Item">
-              {['Milk', 'Eggs', 'Cheese', 'Bread', 'Apples', 'Bananas', 'Yogurt', 'Coffee', 'Tea'].map(
-                (item) => (
-                  <SelectItem key={item} value={item.toLowerCase()}>
-                    {item}
-                  </SelectItem>
-                ),
-              )}
+            <Select placeholder={selectPlaceholder}>
+              {selectItems.map((item) => (
+                <SelectItem key={item.value} value={item.value} disabled={item.disabled}>
+                  {item.title}
+                </SelectItem>
+              ))}
             </Select>
           </Section>
 
@@ -1042,7 +1092,7 @@ export function App() {
               <SlideOverTrigger>
                 <Button variant="secondary">Open</Button>
               </SlideOverTrigger>
-              <SlideOverContent title="Slide Over Title">
+              <SlideOverContent title={slideOverTitle}>
                 <div
                   style={{
                     height: '100%',
@@ -1076,24 +1126,21 @@ export function App() {
             <Table>
               <TableHeader>
                 <TableRow>
-                  <TableHead>Name</TableHead>
-                  <TableHead>Age</TableHead>
-                  <TableHead>Address</TableHead>
-                  <TableHead align="right">Action</TableHead>
+                  {tableHeaders.map((header, i) => (
+                    <TableHead key={header} align={i === tableHeaders.length - 1 ? 'right' : 'left'}>
+                      {header}
+                    </TableHead>
+                  ))}
                 </TableRow>
               </TableHeader>
               <TableBody>
-                {[
-                  ['Richard Hendricks', 30, 'Pied Piper HQ, Palo Alto'],
-                  ['Erlich Bachman', 40, '5230 Penfield Ave, Woodland Hills'],
-                  ['Monica Hall', 35, '2030 Stewart Drive, Sunnyvale'],
-                ].map(([name, age, address]) => (
-                  <TableRow key={String(name)}>
-                    <TableCell emphasized>{name}</TableCell>
-                    <TableCell>{age}</TableCell>
-                    <TableCell>{address}</TableCell>
+                {tablePeople.map((person) => (
+                  <TableRow key={person.name}>
+                    <TableCell emphasized>{person.name}</TableCell>
+                    <TableCell>{person.age}</TableCell>
+                    <TableCell>{person.address}</TableCell>
                     <TableCell align="right" emphasized>
-                      <a href="#table">Edit</a>
+                      <a href="#table">{tableAction}</a>
                     </TableCell>
                   </TableRow>
                 ))}
@@ -1109,25 +1156,53 @@ export function App() {
             <div style={{ width: '100%', maxWidth: '24rem' }}>
               <Tabs defaultValue="account">
                 <TabsList>
-                  <TabsTrigger value="account">Account</TabsTrigger>
-                  <TabsTrigger value="password">Password</TabsTrigger>
+                  <TabsTrigger value="account">{tabsData.account.title}</TabsTrigger>
+                  <TabsTrigger value="password">{tabsData.password.title}</TabsTrigger>
                 </TabsList>
                 <TabsContent value="account">
-                  <div style={{ border: '1px solid #e5e5e5', borderRadius: '0.5rem', padding: '1.5rem' }}>
-                    <h3 style={{ fontSize: '1.125rem', fontWeight: 600, marginBottom: '0.4rem' }}>Account</h3>
-                    <p style={{ fontSize: '0.875rem', color: '#737373', marginBottom: '1rem' }}>
-                      Make changes to your account here.
-                    </p>
-                    <TextInput placeholder="Name" defaultValue="Adam Wathan" />
+                  <div className="demo-tab-card">
+                    <h3>{tabsData.account.title}</h3>
+                    <p>{tabsData.account.description}</p>
+                    <div className="demo-tab-card__field">
+                      <label htmlFor="tabs-name">{tabsData.account.nameLabel}</label>
+                      <TextInput
+                        id="tabs-name"
+                        placeholder={tabsData.account.nameLabel}
+                        defaultValue={tabsData.account.nameValue}
+                      />
+                    </div>
+                    <div className="demo-tab-card__field">
+                      <label htmlFor="tabs-username">{tabsData.account.usernameLabel}</label>
+                      <TextInput
+                        id="tabs-username"
+                        placeholder={tabsData.account.usernameLabel}
+                        defaultValue={tabsData.account.usernameValue}
+                      />
+                    </div>
+                    <Button>{tabsData.account.button}</Button>
                   </div>
                 </TabsContent>
                 <TabsContent value="password">
-                  <div style={{ border: '1px solid #e5e5e5', borderRadius: '0.5rem', padding: '1.5rem' }}>
-                    <h3 style={{ fontSize: '1.125rem', fontWeight: 600, marginBottom: '0.4rem' }}>Password</h3>
-                    <p style={{ fontSize: '0.875rem', color: '#737373', marginBottom: '1rem' }}>
-                      Change your password here.
-                    </p>
-                    <TextInput type="password" placeholder="Current Password" />
+                  <div className="demo-tab-card">
+                    <h3>{tabsData.password.title}</h3>
+                    <p>{tabsData.password.description}</p>
+                    <div className="demo-tab-card__field">
+                      <label htmlFor="tabs-password">{tabsData.password.currentLabel}</label>
+                      <TextInput
+                        id="tabs-password"
+                        type="password"
+                        placeholder={tabsData.password.currentLabel}
+                      />
+                    </div>
+                    <div className="demo-tab-card__field">
+                      <label htmlFor="tabs-password-new">{tabsData.password.newLabel}</label>
+                      <TextInput
+                        id="tabs-password-new"
+                        type="password"
+                        placeholder={tabsData.password.newLabel}
+                      />
+                    </div>
+                    <Button>{tabsData.password.button}</Button>
                   </div>
                 </TabsContent>
               </Tabs>
@@ -1136,7 +1211,7 @@ export function App() {
 
           <Section id="text-input" title="Text Input" description="A standard styled text input.">
             <div style={{ width: '100%', maxWidth: '20rem' }}>
-              <TextInput placeholder="Name" />
+              <TextInput placeholder={textInputPlaceholder} />
             </div>
           </Section>
 
@@ -1146,7 +1221,7 @@ export function App() {
             description="A styled textarea; enable autoResize to grow with content."
           >
             <div style={{ width: '100%', maxWidth: '20rem' }}>
-              <Textarea autoResize placeholder="Type your message here." />
+              <Textarea autoResize placeholder={textareaPlaceholder} />
             </div>
           </Section>
 
@@ -1200,18 +1275,7 @@ export function App() {
             }
           >
             <Tooltip text={tooltipText} position={tooltipPos} arrow={tooltipArrow}>
-              <span
-                style={{
-                  padding: '0.25rem 0.75rem',
-                  fontSize: '0.75rem',
-                  borderRadius: '9999px',
-                  cursor: 'pointer',
-                  color: '#737373',
-                  background: '#f5f5f5',
-                }}
-              >
-                hover me
-              </span>
+              <span className="demo-tooltip-trigger">{tooltipData.trigger}</span>
             </Tooltip>
           </Section>
 
@@ -1220,9 +1284,7 @@ export function App() {
             title="Typing Effect"
             description="Types out a list of strings with a blinking cursor."
           >
-            <TypingEffect
-              texts={['React 19 is Amazing', 'It is Truly Awesome!', 'You Have to Try It!']}
-            />
+            <TypingEffect texts={typingTexts} />
           </Section>
 
           <Section
@@ -1231,13 +1293,7 @@ export function App() {
             description="A custom video player with auto-hiding controls, volume, seek bar, and fullscreen."
             tall
           >
-            <Video
-              sources={{
-                mp4: 'https://cdn.devdojo.com/pines/videos/coast.mp4',
-                webm: 'https://cdn.devdojo.com/pines/videos/coast.webm',
-                ogg: 'https://cdn.devdojo.com/pines/videos/coast.ogg',
-              }}
-            />
+            <Video sources={videoSources} />
           </Section>
         </main>
       </div>

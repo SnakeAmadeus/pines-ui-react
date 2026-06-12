@@ -33,9 +33,12 @@ export {
 export {
   ContextMenu,
   ContextMenuItem,
+  ContextMenuLabel,
   ContextMenuSeparator,
+  ContextMenuSub,
   type ContextMenuProps,
   type ContextMenuItemProps,
+  type ContextMenuSubProps,
 } from './components/PinesUIContextMenu';
 export { CopyToClipboard, type CopyToClipboardProps } from './components/PinesUICopyToClipboard';
 export {
