@@ -13,19 +13,23 @@
 
   &__item {
     cursor: pointer;
-    transition: background-color 0.15s ease-out;
 
     & + & {
       border-top: 1px solid $gray-200;
     }
   }
 
-  &--hover-underline &__item:hover .pines-accordion__trigger span {
+  // hover effects apply to the title (trigger) area only, not the open body
+  &--hover-underline &__trigger:hover span {
     text-decoration: underline;
   }
 
-  &--hover-shade &__item:hover {
-    background-color: $neutral-100;
+  &--hover-shade &__trigger {
+    transition: background-color 0.15s ease-out;
+
+    &:hover {
+      background-color: $neutral-100;
+    }
   }
 
   &__trigger {
