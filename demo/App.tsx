@@ -95,6 +95,7 @@ import {
   type BadgeSize,
   type BreadcrumbsSeparator,
   type ButtonProps,
+  type ContextMenuVariant,
   type ToastPosition,
   type ToastType,
   type TooltipPosition,
@@ -368,6 +369,7 @@ function renderContextEntries(entries: MenuEntry[]): ReactNode {
 function ContextMenuSection() {
   const [options, setOptions] = useState(contextMenuOptions.map((o) => o.checked));
   const [person, setPerson] = useState(contextMenuPersonDefault);
+  const [variant, setVariant] = useState<ContextMenuVariant>('normal');
 
   return (
     <Section
@@ -375,13 +377,22 @@ function ContextMenuSection() {
       title="Context Menu"
       description="Right-click the dashed area. Items auto-align when any sibling has a gutter mark; the People radio group binds to a React state."
       knobs={
-        <Knob label="selected person (state)">
-          <code>{person}</code>
-        </Knob>
+        <>
+          <Knob label="variant">
+            <select value={variant} onChange={(e) => setVariant(e.target.value as ContextMenuVariant)}>
+              <option>normal</option>
+              <option>compact</option>
+            </select>
+          </Knob>
+          <Knob label="selected person (state)">
+            <code>{person}</code>
+          </Knob>
+        </>
       }
       tall
     >
       <ContextMenu
+        variant={variant}
         trigger={<div className="demo-context-area">Right click here</div>}
       >
         {renderContextEntries(contextMenuEntries)}

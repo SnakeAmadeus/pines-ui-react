@@ -91,6 +91,8 @@ function useLevelInset() {
 
 // ---------------------------------------------------------------------------
 
+export type ContextMenuVariant = 'normal' | 'compact';
+
 export interface ContextMenuProps extends HTMLAttributes<HTMLDivElement> {
   /** The right-clickable area. */
   trigger: ReactNode;
@@ -98,6 +100,8 @@ export interface ContextMenuProps extends HTMLAttributes<HTMLDivElement> {
   open?: boolean;
   defaultOpen?: boolean;
   onOpenChange?: (open: boolean) => void;
+  /** 'compact' uses the official Finder-style look: blue hover with white text. */
+  variant?: ContextMenuVariant;
 }
 
 export function ContextMenu({
@@ -105,6 +109,7 @@ export function ContextMenu({
   open,
   defaultOpen = false,
   onOpenChange,
+  variant = 'normal',
   className,
   children,
   ...rest
@@ -180,7 +185,10 @@ export function ContextMenu({
           <div
             ref={menuRef}
             role="menu"
-            className="pines-context-menu__content"
+            className={cx(
+              'pines-context-menu__content',
+              variant === 'compact' && 'pines-context-menu__content--compact',
+            )}
             style={{
               left: pos?.left ?? 0,
               top: pos?.top ?? 0,

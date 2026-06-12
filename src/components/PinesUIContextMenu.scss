@@ -20,6 +20,19 @@
     color: $neutral-700;
   }
 
+  // 'compact' is the official Finder-style example: blue hover with white
+  // text (icons/shortcuts inherit it), gutter icons nudged up 1px
+  &__content--compact {
+    .pines-context-menu__item:hover {
+      background-color: $blue-600;
+      color: #fff;
+    }
+
+    .pines-context-menu__gutter svg {
+      margin-top: -1px;
+    }
+  }
+
   &__item {
     position: relative;
     display: flex;

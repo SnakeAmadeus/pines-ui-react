@@ -40,6 +40,7 @@ export {
   ContextMenuSeparator,
   ContextMenuSubmenu,
   type ContextMenuProps,
+  type ContextMenuVariant,
   type ContextMenuItemProps,
   type ContextMenuRadioGroupProps,
   type ContextMenuRadioItemProps,
