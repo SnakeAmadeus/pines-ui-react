@@ -75,20 +75,6 @@ const [checked, setChecked] = useState(true);
   Checkbox
 </Checkbox>`,
 
-  combobox: `<Combobox
-  placeholder="Select framework..."
-  searchPlaceholder="Search framework..."
-  onValueChange={(v) => console.log(v)}
->
-  <ComboboxItem value="nextjs">Next.js</ComboboxItem>
-  <ComboboxItem value="sveltekit">SvelteKit</ComboboxItem>
-  <ComboboxItem value="nuxtjs">Nuxt.js</ComboboxItem>
-  <ComboboxItem value="remix">Remix</ComboboxItem>
-  <ComboboxItem value="astro">Astro</ComboboxItem>
-  {/* typing in the panel's search input filters the items;
-      ↑ ↓ Enter Esc supported; item children must be plain strings */}
-</Combobox>`,
-
   command: `<Command placeholder="Type a command or search..." onSelect={(v) => run(v)}>
   <CommandGroup heading="Suggestions">
     <CommandItem value="calendar" icon={<CalendarIcon />}>Calendar</CommandItem>
@@ -288,6 +274,12 @@ const [checked, setChecked] = useState(true);
   <SelectItem value="milk">Milk</SelectItem>
   <SelectItem value="eggs">Eggs</SelectItem>
   {/* ↑ ↓ Enter Esc + type-ahead all supported */}
+</Select>
+
+{/* searchable adds a filter input inside the open list */}
+<Select searchable searchPlaceholder="Search items..." placeholder="Select Item">
+  <SelectItem value="milk">Milk</SelectItem>
+  <SelectItem value="eggs">Eggs</SelectItem>
 </Select>`,
 
   'slide-over': `<SlideOver>

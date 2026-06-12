@@ -16,8 +16,6 @@ import {
   CardImage,
   CardTitle,
   Checkbox,
-  Combobox,
-  ComboboxItem,
   Command,
   CommandGroup,
   CommandItem,
@@ -116,9 +114,6 @@ import {
   buttonText as defaultButtonText,
   cardData,
   checkboxLabel,
-  comboboxItems,
-  comboboxPlaceholder,
-  comboboxSearchPlaceholder,
   commandGroups,
   contextMenuEntries,
   contextMenuOptions,
@@ -147,6 +142,7 @@ import {
   retroGridTitle,
   selectItems,
   selectPlaceholder,
+  selectSearchPlaceholder,
   slideOverTitle,
   switchLabel as defaultSwitchLabel,
   tableAction,
@@ -262,7 +258,6 @@ const NAV: Array<[string, string]> = [
   ['button', 'Button'],
   ['card', 'Card'],
   ['checkbox', 'Checkbox'],
-  ['combobox', 'Combobox'],
   ['command', 'Command'],
   ['context-menu', 'Context Menu'],
   ['copy-to-clipboard', 'Copy to Clipboard'],
@@ -547,6 +542,7 @@ export function App() {
   const [buttonIcon, setButtonIcon] = useState<'none' | 'before' | 'after'>('none');
   const [bannerVisible, setBannerVisible] = useState(true);
   const [checkboxChecked, setCheckboxChecked] = useState(true);
+  const [selectSearchable, setSelectSearchable] = useState(false);
   const [breadcrumbsBorder, setBreadcrumbsBorder] = useState(true);
   const [breadcrumbsSeparator, setBreadcrumbsSeparator] = useState<BreadcrumbsSeparator>('>');
   const [badgeText, setBadgeText] = useState(defaultBadgeText);
@@ -858,24 +854,6 @@ export function App() {
             >
               {checkboxLabel}
             </Checkbox>
-          </Section>
-
-          <Section
-            id="combobox"
-            title="Combobox"
-            description="A searchable combobox: the trigger opens a panel whose search input filters the items."
-            tall
-          >
-            <Combobox
-              placeholder={comboboxPlaceholder}
-              searchPlaceholder={comboboxSearchPlaceholder}
-            >
-              {comboboxItems.map((item) => (
-                <ComboboxItem key={item.value} value={item.value}>
-                  {item.title}
-                </ComboboxItem>
-              ))}
-            </Combobox>
           </Section>
 
           <Section
@@ -1271,10 +1249,23 @@ export function App() {
           <Section
             id="select"
             title="Select"
-            description="A custom select with keyboard navigation (arrows, Enter, Escape, and type-ahead)."
+            description="A custom select with keyboard navigation (arrows, Enter, Escape, and type-ahead); enable searchable for an in-list filter input."
             tall
+            knobs={
+              <Knob label="searchable">
+                <input
+                  type="checkbox"
+                  checked={selectSearchable}
+                  onChange={(e) => setSelectSearchable(e.target.checked)}
+                />
+              </Knob>
+            }
           >
-            <Select placeholder={selectPlaceholder}>
+            <Select
+              placeholder={selectPlaceholder}
+              searchable={selectSearchable}
+              searchPlaceholder={selectSearchPlaceholder}
+            >
               {selectItems.map((item) => (
                 <SelectItem key={item.value} value={item.value} disabled={item.disabled}>
                   {item.title}

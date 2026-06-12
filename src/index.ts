@@ -24,12 +24,6 @@ export {
 } from './components/PinesUICard';
 export { Checkbox, type CheckboxProps } from './components/PinesUICheckbox';
 export {
-  Combobox,
-  ComboboxItem,
-  type ComboboxProps,
-  type ComboboxItemProps,
-} from './components/PinesUICombobox';
-export {
   Command,
   CommandGroup,
   CommandItem,

@@ -23,6 +23,7 @@ interface SelectContextValue {
   setActive: (value: string) => void;
   pick: (value: string) => void;
   register: (item: SelectItemData) => () => void;
+  isVisible: (value: string) => boolean;
 }
 
 const SelectContext = createContext<SelectContextValue | null>(null);
@@ -33,6 +34,12 @@ export interface SelectProps extends Omit<HTMLAttributes<HTMLDivElement>, 'onCha
   defaultValue?: string;
   onValueChange?: (value: string) => void;
   placeholder?: string;
+  /** Adds a search input to the open list that filters the items. */
+  searchable?: boolean;
+  /** Placeholder of the search input (searchable only). */
+  searchPlaceholder?: string;
+  /** Message shown when the search matches nothing (searchable only). */
+  emptyMessage?: string;
 }
 
 export function Select({
@@ -40,23 +47,43 @@ export function Select({
   defaultValue,
   onValueChange,
   placeholder = 'Select Item',
+  searchable = false,
+  searchPlaceholder = 'Search items...',
+  emptyMessage = 'No items found.',
   className,
   children,
   ...rest
 }: SelectProps) {
   const [open, setOpen] = useState(false);
+  const [search, setSearch] = useState('');
   const [internal, setInternal] = useState<string | null>(defaultValue ?? null);
   const [active, setActive] = useState<string | null>(null);
   const [items, setItems] = useState<SelectItemData[]>([]);
+  const order = useRef(new Map<string, number>());
+  const counter = useRef(0);
+  // labels persist while the list (and thus the items) is unmounted, so the
+  // button keeps showing the selected label after the dropdown closes
+  const labels = useRef(new Map<string, string>());
+  const [, setLabelsVersion] = useState(0);
   const rootRef = useRef<HTMLDivElement>(null);
   const buttonRef = useRef<HTMLButtonElement>(null);
+  const searchRef = useRef<HTMLInputElement>(null);
   const listRef = useRef<HTMLUListElement>(null);
   const typeahead = useRef({ value: '', timer: 0 as unknown as ReturnType<typeof setTimeout> });
 
   const selected = value !== undefined ? value : internal;
-  const selectedItem = items.find((i) => i.value === selected) ?? null;
+  const selectedLabel = selected != null ? labels.current.get(selected) ?? selected : null;
 
   useClickAway(rootRef, open, () => setOpen(false));
+
+  const visible = useMemo(() => {
+    const term = search.trim().toLowerCase();
+    return items
+      .filter((i) => !searchable || !term || i.label.toLowerCase().includes(term))
+      .sort((a, b) => (order.current.get(a.value) ?? 0) - (order.current.get(b.value) ?? 0));
+  }, [items, search, searchable]);
+
+  const enabled = visible.filter((i) => !i.disabled);
 
   const pick = (next: string) => {
     if (value === undefined) setInternal(next);
@@ -67,36 +94,55 @@ export function Select({
 
   const register = useMemo(
     () => (item: SelectItemData) => {
+      if (!order.current.has(item.value)) order.current.set(item.value, counter.current++);
+      if (labels.current.get(item.value) !== item.label) {
+        labels.current.set(item.value, item.label);
+        setLabelsVersion((v) => v + 1);
+      }
       setItems((cur) => [...cur.filter((i) => i.value !== item.value), item]);
       return () => setItems((cur) => cur.filter((i) => i.value !== item.value));
     },
     [],
   );
 
-  // when the list opens, highlight the selected (or first) item and scroll to it
+  const scrollToItem = (val: string | null) => {
+    if (!val) return;
+    listRef.current
+      ?.querySelector<HTMLElement>(`[data-value="${CSS.escape(val)}"]`)
+      ?.scrollIntoView({ block: 'nearest' });
+  };
+
+  // when the list opens, highlight the selected (or first) item, scroll to it,
+  // and focus the search input when searchable; reset the search on close
   useEffect(() => {
-    if (!open) return;
-    const start = selected ?? items[0]?.value ?? null;
-    setActive(start);
-    const t = setTimeout(() => {
-      if (!start || !listRef.current) return;
-      const el = listRef.current.querySelector<HTMLElement>(`[data-value="${CSS.escape(start)}"]`);
-      el?.scrollIntoView({ block: 'nearest' });
-    }, 10);
-    return () => clearTimeout(t);
+    if (open) {
+      const start = enabled.some((i) => i.value === selected)
+        ? selected
+        : enabled[0]?.value ?? null;
+      setActive(start);
+      const t = setTimeout(() => {
+        scrollToItem(start);
+        if (searchable) searchRef.current?.focus();
+      }, 10);
+      return () => clearTimeout(t);
+    }
+    setSearch('');
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open]);
 
-  const enabled = items.filter((i) => !i.disabled);
+  // keep the highlight on a visible item while filtering
+  useEffect(() => {
+    if (!open || !searchable) return;
+    if (!enabled.some((i) => i.value === active)) setActive(enabled[0]?.value ?? null);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [search, items.length]);
 
   const move = (dir: 1 | -1) => {
     const index = enabled.findIndex((i) => i.value === active);
     const next = enabled[index + dir];
     if (next) {
       setActive(next.value);
-      listRef.current
-        ?.querySelector<HTMLElement>(`[data-value="${CSS.escape(next.value)}"]`)
-        ?.scrollIntoView({ block: 'nearest' });
+      scrollToItem(next.value);
     }
   };
 
@@ -117,8 +163,8 @@ export function Select({
       else setOpen(true);
       return;
     }
-    if (/^[a-zA-Z]$/.test(event.key)) {
-      // typeahead: best (earliest) substring match across item labels
+    // typeahead applies only without a search box (typing goes there instead)
+    if (!searchable && /^[a-zA-Z]$/.test(event.key)) {
       clearTimeout(typeahead.current.timer);
       typeahead.current.value += event.key.toLowerCase();
       typeahead.current.timer = setTimeout(() => (typeahead.current.value = ''), 1000);
@@ -134,9 +180,7 @@ export function Select({
       if (best) {
         if (open) {
           setActive(best.value);
-          listRef.current
-            ?.querySelector<HTMLElement>(`[data-value="${CSS.escape(best.value)}"]`)
-            ?.scrollIntoView({ block: 'nearest' });
+          scrollToItem(best.value);
         } else {
           pick(best.value);
         }
@@ -145,7 +189,16 @@ export function Select({
   };
 
   return (
-    <SelectContext.Provider value={{ selected, active, setActive, pick, register }}>
+    <SelectContext.Provider
+      value={{
+        selected,
+        active,
+        setActive,
+        pick,
+        register,
+        isVisible: (v) => visible.some((i) => i.value === v),
+      }}
+    >
       <div
         ref={rootRef}
         className={cx('pines-select', className)}
@@ -160,7 +213,7 @@ export function Select({
           className={cx('pines-select__button', !open && 'pines-select__button--ringable')}
           onClick={() => setOpen(!open)}
         >
-          <span className="pines-select__value">{selectedItem ? selectedItem.label : placeholder}</span>
+          <span className="pines-select__value">{selectedLabel ?? placeholder}</span>
           <span className="pines-select__chevrons">
             <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
               <path
@@ -172,9 +225,33 @@ export function Select({
           </span>
         </button>
         {open && (
-          <ul ref={listRef} role="listbox" className="pines-select__list">
-            {children}
-          </ul>
+          <div className="pines-select__panel">
+            {searchable && (
+              <div className="pines-select__search">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
+                  <circle cx="11" cy="11" r="8" />
+                  <line x1="21" x2="16.65" y1="21" y2="16.65" />
+                </svg>
+                <input
+                  ref={searchRef}
+                  type="text"
+                  className="pines-select__search-input"
+                  placeholder={searchPlaceholder}
+                  autoComplete="off"
+                  autoCorrect="off"
+                  spellCheck={false}
+                  value={search}
+                  onChange={(e) => setSearch(e.target.value)}
+                />
+              </div>
+            )}
+            <ul ref={listRef} role="listbox" className="pines-select__list">
+              {children}
+              {searchable && visible.length === 0 && (
+                <li className="pines-select__empty">{emptyMessage}</li>
+              )}
+            </ul>
+          </div>
         )}
       </div>
     </SelectContext.Provider>
@@ -184,16 +261,18 @@ export function Select({
 export interface SelectItemProps extends HTMLAttributes<HTMLLIElement> {
   value: string;
   disabled?: boolean;
-  /** Item label; should be plain text for typeahead to work. */
+  /** Item label; should be plain text for typeahead and search to work. */
   children: string;
 }
 
 export function SelectItem({ value, disabled, className, children, ...rest }: SelectItemProps) {
   const ctx = useContext(SelectContext);
   if (!ctx) throw new Error('SelectItem must be used inside <Select>');
-  const { selected, active, setActive, pick, register } = ctx;
+  const { selected, active, setActive, pick, register, isVisible } = ctx;
 
   useEffect(() => register({ value, label: children, disabled }), [value, children, disabled, register]);
+
+  if (!isVisible(value)) return null;
 
   return (
     <li

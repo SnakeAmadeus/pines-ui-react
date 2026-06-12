@@ -128,22 +128,6 @@ const [checked, setChecked] = useState(true);
 
 Standard input attributes are forwarded (it's a real native checkbox), so it works controlled — as above, bound to a React state — or uncontrolled via `defaultChecked`. `children` is the label.
 
-## Combobox
-
-```tsx
-<Combobox
-  placeholder="Select framework..."
-  searchPlaceholder="Search framework..."
-  onValueChange={…}
->
-  <ComboboxItem value="nextjs">Next.js</ComboboxItem>
-  <ComboboxItem value="sveltekit">SvelteKit</ComboboxItem>
-  <ComboboxItem value="astro" disabled>Astro</ComboboxItem>
-</Combobox>
-```
-
-A searchable combobox (matching the official demo): the trigger button opens a panel with a search input that filters the items as you type. Arrow Up/Down move the highlight, Enter selects, Escape or click-away closes; an empty search result shows `emptyMessage`. Root props: `value?`, `defaultValue?`, `onValueChange?`, `placeholder?`, `searchPlaceholder?`, `emptyMessage?`. Item children must be a plain string (the label is what the search matches against). For the keyboard-driven list without search, use `Select`.
-
 ## Command
 
 ```tsx
@@ -411,9 +395,15 @@ An animated synthwave perspective grid background; children are centered on top.
   <SelectItem value="milk">Milk</SelectItem>
   <SelectItem value="eggs" disabled>Eggs</SelectItem>
 </Select>
+
+// searchable adds a filter input inside the open list
+<Select searchable searchPlaceholder="Search items..." placeholder="Select Item">
+  <SelectItem value="milk">Milk</SelectItem>
+  <SelectItem value="eggs">Eggs</SelectItem>
+</Select>
 ```
 
-Root props: `value?`, `defaultValue?`, `onValueChange?`, `placeholder?`. Keyboard support: Arrow Up/Down, Enter, Escape, and type-ahead matching on item labels. `SelectItem` children must be a plain string (it doubles as the label). Default width is 16rem; override with `className`/`style`.
+Root props: `value?`, `defaultValue?`, `onValueChange?`, `placeholder?`, `searchable?: boolean` (default `false`), `searchPlaceholder?`, `emptyMessage?` (shown when a search matches nothing). Keyboard support: Arrow Up/Down, Enter, Escape; with `searchable` off, type-ahead matches item labels — with it on, typing filters the list instead. `SelectItem` children must be a plain string (it doubles as the label and search text). Default width is 16rem; override with `className`/`style`.
 
 ## SlideOver
 
