@@ -1609,6 +1609,8 @@ export function App() {
                     description={option.description}
                   />
                 ))}
+                {/* title-only item: renders compact, radio centered with the line */}
+                <RadioGroupItem value="none" title="None of the above" />
               </RadioGroup>
             </div>
           </Section>

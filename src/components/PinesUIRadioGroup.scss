@@ -19,6 +19,12 @@
     &:hover {
       background-color: $gray-50;
     }
+
+    // title-only: center the radio with the single line, tighter padding
+    &--compact {
+      align-items: center;
+      padding: 0.875rem 1.25rem;
+    }
   }
 
   // hoverCursor={false}: don't change the cursor over an option

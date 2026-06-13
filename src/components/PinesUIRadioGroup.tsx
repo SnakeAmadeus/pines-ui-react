@@ -84,8 +84,19 @@ export function RadioGroupItem({
   const ctx = useContext(RadioGroupContext);
   if (!ctx) throw new Error('RadioGroupItem must be used inside <RadioGroup>');
 
+  // a title-only item (no description, no custom content) centers the radio
+  // with its single line and tightens the card
+  const compact = description == null && children == null;
+
   return (
-    <label className={cx('pines-radio-group__item', className)} {...rest}>
+    <label
+      className={cx(
+        'pines-radio-group__item',
+        compact && 'pines-radio-group__item--compact',
+        className,
+      )}
+      {...rest}
+    >
       <input
         type="radio"
         className="pines-radio-group__input"
