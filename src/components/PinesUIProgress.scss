@@ -3,16 +3,35 @@
 .pines-progress {
   position: relative;
   width: 100%;
-  height: 0.75rem;
   overflow: hidden;
   border-radius: $rounded-full;
-  background-color: $neutral-100;
+
+  // 'normal' is the original h-3 neutral bar
+  &--normal {
+    height: 0.75rem;
+    background-color: $neutral-100;
+
+    .pines-progress__bar {
+      background-color: $neutral-900;
+      transition-timing-function: linear;
+    }
+  }
+
+  // 'small' is the thinner h-2 blue variant
+  &--small {
+    height: 0.5rem;
+    background-color: $gray-100;
+
+    .pines-progress__bar {
+      background-color: $blue-600;
+      transition-timing-function: ease;
+    }
+  }
 
   &__bar {
     position: absolute;
     inset: 0 auto 0 0;
     height: 100%;
-    background-color: $neutral-900;
     transition: width 0.3s linear;
   }
 }

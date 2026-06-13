@@ -21,22 +21,34 @@
     }
   }
 
+  // hoverCursor={false}: don't change the cursor over an option
+  &--no-hover-cursor &__item,
+  &--no-hover-cursor &__input {
+    cursor: default;
+  }
+
+  // matches the @tailwindcss/forms radio used by the original: gray-500
+  // unchecked ring, gray-900 fill with a white center dot when checked
   &__input {
     appearance: none;
     width: 1rem;
     height: 1rem;
     margin: 0;
     transform: translateY(1px);
-    border: 1px solid $gray-300;
+    border: 1px solid $gray-500;
     border-radius: $rounded-full;
     background-color: #fff;
+    background-origin: border-box;
     cursor: pointer;
     flex-shrink: 0;
 
     &:checked {
-      border-color: $gray-900;
+      border-color: transparent;
       background-color: $gray-900;
-      box-shadow: inset 0 0 0 2.5px #fff;
+      background-size: 100% 100%;
+      background-position: center;
+      background-repeat: no-repeat;
+      background-image: url("data:image/svg+xml,%3csvg viewBox='0 0 16 16' fill='white' xmlns='http://www.w3.org/2000/svg'%3e%3ccircle cx='8' cy='8' r='3'/%3e%3c/svg%3e");
     }
 
     &:focus-visible {

@@ -107,6 +107,7 @@ import {
   type FullScreenModalVariant,
   type ModalVariant,
   type MonacoEditorHandle,
+  type ProgressSize,
   type ToastPosition,
   type ToastType,
   type TooltipPosition,
@@ -573,6 +574,8 @@ function ToastSection() {
 function ProgressSection() {
   const [value, setValue] = useState(0);
   const [running, setRunning] = useState(true);
+  const [size, setSize] = useState<ProgressSize>('normal');
+  const [color, setColor] = useState('');
   const timer = useRef<ReturnType<typeof setInterval>>(undefined);
 
   useEffect(() => {
@@ -585,7 +588,7 @@ function ProgressSection() {
     <Section
       id="progress"
       title="Progress"
-      description="A progress bar with an animated fill."
+      description="A progress bar with an animated fill, adjustable size and color."
       knobs={
         <>
           <Knob label="animate">
@@ -600,11 +603,21 @@ function ProgressSection() {
               onChange={(e) => setValue(Number(e.target.value))}
             />
           </Knob>
+          <Knob label="size">
+            <select value={size} onChange={(e) => setSize(e.target.value as ProgressSize)}>
+              <option>normal</option>
+              <option>small</option>
+            </select>
+          </Knob>
+          <Knob label="color (empty = default)">
+            <input type="color" value={color || '#000000'} onChange={(e) => setColor(e.target.value)} />
+            <button onClick={() => setColor('')}>reset</button>
+          </Knob>
         </>
       }
     >
       <div style={{ width: '100%', maxWidth: '24rem' }}>
-        <Progress value={value} />
+        <Progress value={value} size={size} color={color || undefined} />
       </div>
     </Section>
   );
@@ -642,6 +655,7 @@ export function App() {
   const [popoverOpenState, setPopoverOpenState] = useState(false);
   const [popoverButtonText, setPopoverButtonText] = useState('');
   const [popoverIconPos, setPopoverIconPos] = useState<'before' | 'after'>('before');
+  const [radioHoverCursor, setRadioHoverCursor] = useState(true);
   const [galleryOpened, setGalleryOpened] = useState(false);
   const [galleryIndex, setGalleryIndex] = useState(1);
   const galleryRef = useRef<ImageGalleryHandle>(null);
@@ -1575,9 +1589,18 @@ export function App() {
             id="radio-group"
             title="Radio Group"
             description="Card-style radio options with title and description."
+            knobs={
+              <Knob label="hoverCursor">
+                <input
+                  type="checkbox"
+                  checked={radioHoverCursor}
+                  onChange={(e) => setRadioHoverCursor(e.target.checked)}
+                />
+              </Knob>
+            }
           >
             <div style={{ width: '100%', maxWidth: '28rem' }}>
-              <RadioGroup defaultValue={radioGroupOptions[0].value}>
+              <RadioGroup defaultValue={radioGroupOptions[0].value} hoverCursor={radioHoverCursor}>
                 {radioGroupOptions.map((option) => (
                   <RadioGroupItem
                     key={option.value}

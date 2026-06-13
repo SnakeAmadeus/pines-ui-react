@@ -143,7 +143,7 @@ export {
   type PopoverProps,
   type PopoverContentProps,
 } from './components/PinesUIPopover';
-export { Progress, type ProgressProps } from './components/PinesUIProgress';
+export { Progress, type ProgressProps, type ProgressSize } from './components/PinesUIProgress';
 export { Quote, QuoteAuthor, type QuoteAuthorProps } from './components/PinesUIQuote';
 export {
   RadioGroup,

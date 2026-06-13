@@ -448,9 +448,10 @@ The official calculations run automatically: the panel height is measured (`popo
 
 ```tsx
 <Progress value={42} />
+<Progress value={42} size="small" color="#16a34a" />
 ```
 
-Props: `value: number` (0–100, clamped).
+Props: `value: number` (0–100, clamped), `size?: 'small' | 'normal'` (default `'normal'` — the original 0.75rem near-black bar; `'small'` is the thinner 0.5rem blue variant), and `color?` (any CSS color, overriding the size's default bar color).
 
 ## Quote
 
@@ -470,7 +471,7 @@ Props: `value: number` (0–100, clamped).
 </RadioGroup>
 ```
 
-Root props: `value?`, `defaultValue?`, `onValueChange?`, `name?`. Item props: `value`, `title?`, `description?`, `disabled?` (or pass custom `children`).
+Root props: `value?`, `defaultValue?`, `onValueChange?`, `name?`, and `hoverCursor?` (default `true`; `false` keeps the default cursor instead of a pointer when hovering an option). Item props: `value`, `title?`, `description?`, `disabled?` (or pass custom `children`). The radio circle matches the original `@tailwindcss/forms` look — a gray ring when unchecked, filled near-black with a white center dot when checked.
 
 ## RangeSlider
 

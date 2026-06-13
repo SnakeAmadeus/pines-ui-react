@@ -48,14 +48,18 @@
     margin-left: 1rem;
   }
 
+  // line-heights mirror the original (text-base 24px, text-xs 16px), which
+  // is what gives the name/title their vertical spacing
   &__author-name {
     font-size: $text-base;
+    line-height: $leading-base;
     font-weight: 600;
     color: $gray-800;
   }
 
   &__author-title {
     font-size: $text-xs;
+    line-height: $leading-xs;
     color: $gray-500;
   }
 }

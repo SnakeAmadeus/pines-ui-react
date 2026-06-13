@@ -23,6 +23,8 @@ export interface RadioGroupProps extends Omit<HTMLAttributes<HTMLDivElement>, 'o
   defaultValue?: string;
   onValueChange?: (value: string) => void;
   name?: string;
+  /** Show a pointer cursor when hovering an option (default true). */
+  hoverCursor?: boolean;
 }
 
 export function RadioGroup({
@@ -30,6 +32,7 @@ export function RadioGroup({
   defaultValue,
   onValueChange,
   name,
+  hoverCursor = true,
   className,
   children,
   ...rest
@@ -45,7 +48,15 @@ export function RadioGroup({
 
   return (
     <RadioGroupContext.Provider value={{ name: name ?? autoName, value: current, setValue }}>
-      <div role="radiogroup" className={cx('pines-radio-group', className)} {...rest}>
+      <div
+        role="radiogroup"
+        className={cx(
+          'pines-radio-group',
+          !hoverCursor && 'pines-radio-group--no-hover-cursor',
+          className,
+        )}
+        {...rest}
+      >
         {children}
       </div>
     </RadioGroupContext.Provider>

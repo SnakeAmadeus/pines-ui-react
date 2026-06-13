@@ -356,7 +356,10 @@ const [menu, setMenu] = useState(null);     // navigationMenu ('getting-started'
   </PopoverContent>
 </Popover>`,
 
-  progress: `<Progress value={42} /> {/* 0–100, clamped */}`,
+  progress: `<Progress value={42} /> {/* 0–100, clamped */}
+
+{/* size 'small' is the thinner blue variant; color overrides the bar */}
+<Progress value={42} size="small" color="#16a34a" />`,
 
   quote: `<Quote>
   These are some of the sleekest looking designs built for Alpine and
@@ -364,7 +367,11 @@ const [menu, setMenu] = useState(null);     // navigationMenu ('getting-started'
   <QuoteAuthor name="John Doe" title="Web Designer" avatar="/johndoe.png" />
 </Quote>`,
 
-  'radio-group': `<RadioGroup defaultValue="tailwind" onValueChange={(v) => console.log(v)}>
+  'radio-group': `<RadioGroup
+  defaultValue="tailwind"
+  onValueChange={(v) => console.log(v)}
+  hoverCursor          // false keeps the default cursor over options
+>
   <RadioGroupItem
     value="tailwind"
     title="Tailwind CSS"
