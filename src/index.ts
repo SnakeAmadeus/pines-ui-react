@@ -151,8 +151,13 @@ export {
   type RadioGroupProps,
   type RadioGroupItemProps,
 } from './components/PinesUIRadioGroup';
-export { RangeSlider, type RangeSliderProps } from './components/PinesUIRangeSlider';
-export { Rating, type RatingProps } from './components/PinesUIRating';
+export {
+  RangeSlider,
+  type RangeSliderProps,
+  type RangeSliderSize,
+  type RangeSliderValuePosition,
+} from './components/PinesUIRangeSlider';
+export { Rating, type RatingProps, type RatingLabelPosition } from './components/PinesUIRating';
 export { RetroGrid, type RetroGridProps } from './components/PinesUIRetroGrid';
 export { Select, SelectItem, type SelectProps, type SelectItemProps } from './components/PinesUISelect';
 export {

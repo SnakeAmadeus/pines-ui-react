@@ -2,49 +2,101 @@
 
 .pines-range-slider {
   appearance: none;
-  display: flex;
-  align-items: center;
+  display: block;
   width: 100%;
-  height: 1.25rem;
   background: transparent;
   cursor: pointer;
-  z-index: 30;
+  // track thickness == thumb diameter, like the original; medium matches the
+  // Progress bar height for a consistent look across the library
+  --pines-slider-h: 0.75rem;
+  height: var(--pines-slider-h);
+
+  &--small {
+    --pines-slider-h: 0.5rem;
+  }
+
+  &--medium {
+    --pines-slider-h: 0.75rem;
+  }
+
+  &--large {
+    --pines-slider-h: 1.25rem;
+  }
 
   &::-webkit-slider-runnable-track {
-    background-color: $neutral-200;
+    height: var(--pines-slider-h);
+    background-color: var(--pines-slider-track, #{$neutral-200});
     border-radius: $rounded-full;
     overflow: hidden;
-    height: 1.25rem;
   }
 
   &::-webkit-slider-thumb {
     appearance: none;
-    width: 1.25rem;
-    height: 1.25rem;
+    width: var(--pines-slider-h);
+    height: var(--pines-slider-h);
     border: 0;
     border-radius: $rounded-full;
-    background-color: $blue-600;
+    background-color: var(--pines-slider-thumb, #{$blue-600});
     // fills the track to the left of the thumb (same trick as the original)
-    box-shadow: -999px 0 0 990px #4e97ff;
+    box-shadow: -999px 0 0 990px var(--pines-slider-thumb, #4e97ff);
   }
 
   &::-moz-range-track {
-    background-color: $neutral-200;
+    height: var(--pines-slider-h);
+    background-color: var(--pines-slider-track, #{$neutral-200});
     border-radius: $rounded-full;
-    height: 1.25rem;
   }
 
   &::-moz-range-thumb {
-    width: 0.625rem;
-    height: 0.625rem;
+    width: var(--pines-slider-h);
+    height: var(--pines-slider-h);
     border: 0;
     border-radius: $rounded-full;
-    background-color: $blue-600;
+    background-color: var(--pines-slider-thumb, #{$blue-600});
   }
 
   &::-moz-range-progress {
-    background-color: $blue-400;
+    height: var(--pines-slider-h);
+    background-color: var(--pines-slider-thumb, #{$blue-600});
     border-radius: $rounded-full;
-    height: 1.25rem;
+  }
+}
+
+.pines-range-slider-wrap {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  width: 100%;
+
+  // DOM order is [value, input]; flex direction places the value
+  &--top {
+    flex-direction: column;
+  }
+
+  &--bottom {
+    flex-direction: column-reverse;
+  }
+
+  &--left {
+    flex-direction: row;
+  }
+
+  &--right {
+    flex-direction: row-reverse;
+  }
+
+  &--left .pines-range-slider,
+  &--right .pines-range-slider {
+    flex: 1;
+  }
+
+  &__value {
+    flex-shrink: 0;
+    min-width: 2.5rem;
+    font-size: $text-sm;
+    line-height: $leading-sm;
+    color: $neutral-500;
+    text-align: center;
+    font-variant-numeric: tabular-nums;
   }
 }

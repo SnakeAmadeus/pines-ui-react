@@ -476,18 +476,35 @@ Root props: `value?`, `defaultValue?`, `onValueChange?`, `name?`, and `hoverCurs
 ## RangeSlider
 
 ```tsx
-<RangeSlider min={0} max={100} value={v} onChange={(e) => setV(Number(e.target.value))} />
+<RangeSlider
+  min={0}
+  max={100}
+  value={v}
+  onChange={(e) => setV(Number(e.target.value))}
+  size="medium"
+  trackColor="#e5e5e5"
+  thumbColor="#2563eb"
+  valuePosition="right"
+/>
 ```
 
-A styled native `<input type="range">`; all input attributes are forwarded.
+A styled native `<input type="range">`; all input attributes are forwarded. Props: `size?: 'small' | 'medium' | 'large'` (default `'medium'`, whose track matches the Progress bar height for a consistent look), `trackColor?` (unfilled track) and `thumbColor?` (the thumb and filled track), and `valuePosition?: 'left' | 'right' | 'top' | 'bottom'` — when set, the current value is shown on that side; omit it to hide.
 
 ## Rating
 
 ```tsx
-<Rating maxStars={5} defaultValue={3} onValueChange={…} showReset />
+const [stars, setStars] = useState(0);
+
+<Rating
+  maxStars={5}
+  value={stars}
+  onValueChange={setStars}
+  labelPosition="top"
+  showReset
+/>
 ```
 
-Props: `maxStars?` (default 5), `value?`/`defaultValue?`/`onValueChange?`, `disabled?`, `showReset?` (default true).
+Props: `maxStars?` (default 5), `value?`/`defaultValue?`/`onValueChange?` (bind `value` to your own state), `disabled?`, `showReset?` (default `false` — set `true` for the reset button), and `labelPosition?: 'top' | 'bottom' | 'left' | 'right' | 'none'` (default `'top'`; where the "Rated N Stars" confirmation sits, or `'none'` to hide it). The label stays in normal flow so it never overlaps the stars, and hovering a star always shows the pointer cursor.
 
 ## RetroGrid
 

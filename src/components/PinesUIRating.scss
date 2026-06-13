@@ -1,26 +1,51 @@
 @use '../styles/core' as *;
 
 .pines-rating {
-  position: relative;
-  display: flex;
-  flex-direction: column;
+  display: inline-flex;
   align-items: center;
   justify-content: center;
+  gap: 0.25rem;
+  user-select: none; // hovering stars never shows a text cursor
+
+  // DOM order is [label, main]; flex direction places the label
+  &--label-top {
+    flex-direction: column;
+  }
+
+  &--label-bottom {
+    flex-direction: column-reverse;
+  }
+
+  &--label-left {
+    flex-direction: row;
+    gap: 0.625rem;
+  }
+
+  &--label-right {
+    flex-direction: row-reverse;
+    gap: 0.625rem;
+  }
 
   &__rated {
-    position: absolute;
-    margin-top: -0.5rem;
-    transform: translateY(-100%);
+    // kept in normal flow (reserves its space) so it never clips the stars
     font-size: $text-xs;
     line-height: $leading-xs;
     font-weight: 500;
+    white-space: nowrap;
     color: $gray-900;
+    pointer-events: none;
     opacity: 0;
     transition: opacity 0.3s ease-out;
 
     &--visible {
       opacity: 1;
     }
+  }
+
+  &__main {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
   }
 
   &__stars {
@@ -33,6 +58,7 @@
   &__star {
     padding: 0 0.25rem;
     cursor: pointer;
+    line-height: 0; // no extra box so the click area hugs the star
 
     &--disabled {
       color: $gray-400;
@@ -44,6 +70,7 @@
     width: 1.5rem;
     height: 1.5rem;
     color: $gray-900;
+    pointer-events: none; // clicks/hover register on the <li>, not the svg
 
     &--filled {
       fill: currentColor;

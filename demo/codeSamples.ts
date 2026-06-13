@@ -385,13 +385,20 @@ const [menu, setMenu] = useState(null);     // navigationMenu ('getting-started'
   max={100}
   value={value}
   onChange={(e) => setValue(Number(e.target.value))}
+  size="medium"               // 'small' | 'medium' | 'large' (medium = Progress height)
+  trackColor="#e5e5e5"        // unfilled track
+  thumbColor="#2563eb"        // thumb + filled track
+  valuePosition="right"       // 'left' | 'right' | 'top' | 'bottom'; omit to hide
 />`,
 
-  rating: `<Rating
+  rating: `const [stars, setStars] = useState(0);
+
+<Rating
   maxStars={5}
-  defaultValue={0}
-  onValueChange={(stars) => console.log(stars)}
-  showReset
+  value={stars}               // bind to your own state
+  onValueChange={setStars}
+  labelPosition="top"         // 'top' | 'bottom' | 'left' | 'right' | 'none'
+  showReset                   // default false
 />`,
 
   'retro-grid': `<RetroGrid angle={60} duration={15}>

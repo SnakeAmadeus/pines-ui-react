@@ -108,6 +108,9 @@ import {
   type ModalVariant,
   type MonacoEditorHandle,
   type ProgressSize,
+  type RangeSliderSize,
+  type RangeSliderValuePosition,
+  type RatingLabelPosition,
   type ToastPosition,
   type ToastType,
   type TooltipPosition,
@@ -677,6 +680,13 @@ export function App() {
   const [page, setPage] = useState(1);
   const totalPages = Math.ceil(paginationData.totalResults / paginationData.perPage);
   const [ratingStars, setRatingStars] = useState(5);
+  const [ratingValue, setRatingValue] = useState(0);
+  const [ratingLabelPos, setRatingLabelPos] = useState<RatingLabelPosition>('top');
+  const [ratingReset, setRatingReset] = useState(false);
+  const [sliderSize, setSliderSize] = useState<RangeSliderSize>('medium');
+  const [sliderTrack, setSliderTrack] = useState('#e5e5e5');
+  const [sliderThumb, setSliderThumb] = useState('#2563eb');
+  const [sliderValuePos, setSliderValuePos] = useState<RangeSliderValuePosition | 'none'>('right');
   const [marqueeDuration, setMarqueeDuration] = useState(20);
   const [toastPosition, setToastPosition] = useState<ToastPosition>('top-right');
   const [sliderValue, setSliderValue] = useState(50);
@@ -1618,38 +1628,98 @@ export function App() {
           <Section
             id="range-slider"
             title="Range Slider"
-            description="A styled native range input with a filled track."
+            description="A styled native range input with a filled track; medium matches the Progress bar height. Adjustable size, colors, and value-display position."
+            knobs={
+              <>
+                <Knob label="size">
+                  <select value={sliderSize} onChange={(e) => setSliderSize(e.target.value as RangeSliderSize)}>
+                    <option>small</option>
+                    <option>medium</option>
+                    <option>large</option>
+                  </select>
+                </Knob>
+                <Knob label="trackColor">
+                  <input type="color" value={sliderTrack} onChange={(e) => setSliderTrack(e.target.value)} />
+                </Knob>
+                <Knob label="thumbColor">
+                  <input type="color" value={sliderThumb} onChange={(e) => setSliderThumb(e.target.value)} />
+                </Knob>
+                <Knob label="valuePosition">
+                  <select
+                    value={sliderValuePos}
+                    onChange={(e) => setSliderValuePos(e.target.value as RangeSliderValuePosition | 'none')}
+                  >
+                    <option>none</option>
+                    <option>left</option>
+                    <option>right</option>
+                    <option>top</option>
+                    <option>bottom</option>
+                  </select>
+                </Knob>
+              </>
+            }
           >
-            <div style={{ width: '100%', maxWidth: '20rem', display: 'flex', alignItems: 'center', gap: '1rem' }}>
+            <div style={{ width: '100%', maxWidth: '20rem' }}>
               <RangeSlider
                 min={0}
                 max={100}
                 value={sliderValue}
                 onChange={(e) => setSliderValue(Number(e.target.value))}
+                size={sliderSize}
+                trackColor={sliderTrack}
+                thumbColor={sliderThumb}
+                valuePosition={sliderValuePos === 'none' ? undefined : sliderValuePos}
               />
-              <span style={{ fontSize: '0.875rem', color: '#737373', width: '2.5rem' }}>
-                {sliderValue}
-              </span>
             </div>
           </Section>
 
           <Section
             id="rating"
             title="Rating"
-            description="Star rating with hover preview, a confirmation message, and reset."
+            description="Star rating with hover preview, a confirmation label, and an optional reset button; the value binds to a React state."
             knobs={
-              <Knob label="max stars">
-                <input
-                  type="number"
-                  min={1}
-                  max={10}
-                  value={ratingStars}
-                  onChange={(e) => setRatingStars(Math.max(1, Number(e.target.value)))}
-                />
-              </Knob>
+              <>
+                <Knob label="max stars">
+                  <input
+                    type="number"
+                    min={1}
+                    max={10}
+                    value={ratingStars}
+                    onChange={(e) => setRatingStars(Math.max(1, Number(e.target.value)))}
+                  />
+                </Knob>
+                <Knob label="labelPosition">
+                  <select
+                    value={ratingLabelPos}
+                    onChange={(e) => setRatingLabelPos(e.target.value as RatingLabelPosition)}
+                  >
+                    <option>top</option>
+                    <option>bottom</option>
+                    <option>left</option>
+                    <option>right</option>
+                    <option>none</option>
+                  </select>
+                </Knob>
+                <Knob label="showReset">
+                  <input
+                    type="checkbox"
+                    checked={ratingReset}
+                    onChange={(e) => setRatingReset(e.target.checked)}
+                  />
+                </Knob>
+                <Knob label="value (state)">
+                  <code>{ratingValue}</code>
+                </Knob>
+              </>
             }
           >
-            <Rating maxStars={ratingStars} />
+            <Rating
+              maxStars={ratingStars}
+              value={ratingValue}
+              onValueChange={setRatingValue}
+              labelPosition={ratingLabelPos}
+              showReset={ratingReset}
+            />
           </Section>
 
           <Section
