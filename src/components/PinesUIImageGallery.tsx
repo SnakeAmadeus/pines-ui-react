@@ -41,6 +41,27 @@ export interface ImageGalleryProps extends HTMLAttributes<HTMLDivElement> {
   ref?: Ref<ImageGalleryHandle>;
 }
 
+/**
+ * A grid of thumbnails with a full-screen lightbox and keyboard navigation.
+ *
+ * @example
+ * ```tsx
+ * const galleryRef = useRef<ImageGalleryHandle>(null);
+ * const [opened, setOpened] = useState(false);
+ *
+ * <ImageGallery
+ *   ref={galleryRef}
+ *   columns={5}
+ *   images={[
+ *     { src: '/photos/01.jpg', alt: 'Photo 1' },
+ *     { src: '/photos/02.jpg', alt: 'Photo 2' },
+ *   ]}
+ *   imageGalleryOpened={opened}
+ *   onOpenedChange={setOpened}
+ *   onActiveImageChange={(imageIndex, activeUrl) => …}
+ * />
+ * ```
+ */
 export function ImageGallery({
   images,
   columns = 5,

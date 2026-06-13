@@ -9,6 +9,18 @@ export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   textColor?: string;
 }
 
+/**
+ * A styled button supporting an icon and custom background/text colors.
+ *
+ * @example
+ * ```tsx
+ * <Button>Button</Button>
+ * <Button bgColor="#2563eb" textColor="#fff" onClick={…}>
+ *   <PlusIcon /> New item
+ * </Button>
+ * <Button>Next <ArrowIcon /></Button>
+ * ```
+ */
 export function Button({ bgColor, textColor, className, style, type = 'button', ...rest }: ButtonProps) {
   return (
     <button

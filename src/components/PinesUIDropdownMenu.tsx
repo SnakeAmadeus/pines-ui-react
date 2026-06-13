@@ -38,6 +38,28 @@ export interface DropdownMenuProps extends HTMLAttributes<HTMLDivElement> {
   onOpenChange?: (open: boolean) => void;
 }
 
+/**
+ * A menu that opens from a trigger button, with items, submenus, and radio groups.
+ *
+ * @example
+ * ```tsx
+ * <DropdownMenu>
+ *   <DropdownMenuTrigger>
+ *     <Button>Open Menu</Button>
+ *   </DropdownMenuTrigger>
+ *   <DropdownMenuContent>
+ *     <DropdownMenuLabel>My Account</DropdownMenuLabel>
+ *     <DropdownMenuSeparator />
+ *     <DropdownMenuItem icon={<UserIcon />} shortcut="⇧⌘P" onSelect={…}>Profile</DropdownMenuItem>
+ *     <DropdownMenuSubmenu label="Invite users" icon={<PlusIcon />}>
+ *       <DropdownMenuItem>Email</DropdownMenuItem>
+ *       <DropdownMenuItem>Message</DropdownMenuItem>
+ *     </DropdownMenuSubmenu>
+ *     <DropdownMenuItem disabled>API</DropdownMenuItem>
+ *   </DropdownMenuContent>
+ * </DropdownMenu>
+ * ```
+ */
 export function DropdownMenu({
   open,
   defaultOpen = false,
@@ -66,6 +88,9 @@ export function DropdownMenu({
   );
 }
 
+/**
+ * The button that toggles its `DropdownMenu`.
+ */
 export function DropdownMenuTrigger({ children }: { children: ReactNode }) {
   const { open, setOpen } = useDropdownMenuContext('DropdownMenuTrigger');
   return (
@@ -75,6 +100,9 @@ export function DropdownMenuTrigger({ children }: { children: ReactNode }) {
   );
 }
 
+/**
+ * The floating panel containing a `DropdownMenu`'s items.
+ */
 export function DropdownMenuContent({ className, children, ...rest }: HTMLAttributes<HTMLDivElement>) {
   const { open } = useDropdownMenuContext('DropdownMenuContent');
   const { mounted, stage } = useMountTransition(open, 200);
@@ -89,10 +117,16 @@ export function DropdownMenuContent({ className, children, ...rest }: HTMLAttrib
   );
 }
 
+/**
+ * A non-interactive section heading within a `DropdownMenu`.
+ */
 export function DropdownMenuLabel({ className, ...rest }: HTMLAttributes<HTMLDivElement>) {
   return <div className={cx('pines-dropdown__label', className)} {...rest} />;
 }
 
+/**
+ * A thin divider between `DropdownMenu` sections.
+ */
 export function DropdownMenuSeparator({ className, ...rest }: HTMLAttributes<HTMLDivElement>) {
   return <div role="separator" className={cx('pines-dropdown__separator', className)} {...rest} />;
 }
@@ -116,6 +150,9 @@ export interface DropdownMenuItemProps extends HTMLAttributes<HTMLDivElement> {
   hoverTextColor?: string;
 }
 
+/**
+ * A clickable row in a `DropdownMenu`, optionally with an icon or shortcut.
+ */
 export function DropdownMenuItem({
   icon,
   shortcut,
@@ -195,6 +232,9 @@ export interface DropdownMenuRadioGroupProps {
   children: ReactNode;
 }
 
+/**
+ * A group of mutually-exclusive radio items in a `DropdownMenu`.
+ */
 export function DropdownMenuRadioGroup({
   value,
   defaultValue,
@@ -227,6 +267,9 @@ export interface DropdownMenuRadioItemProps extends HTMLAttributes<HTMLDivElemen
   hoverTextColor?: string;
 }
 
+/**
+ * A single selectable option within a `DropdownMenuRadioGroup`.
+ */
 export function DropdownMenuRadioItem({
   value,
   disabled,
@@ -288,6 +331,9 @@ export interface DropdownMenuSubmenuProps extends HTMLAttributes<HTMLDivElement>
   hoverTextColor?: string;
 }
 
+/**
+ * A nested flyout menu within a `DropdownMenu`.
+ */
 export function DropdownMenuSubmenu({
   label,
   icon,

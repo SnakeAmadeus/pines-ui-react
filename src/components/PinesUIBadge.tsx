@@ -13,6 +13,15 @@ export interface BadgeProps extends HTMLAttributes<HTMLSpanElement> {
   size?: BadgeSize;
 }
 
+/**
+ * A small inline label for counts, statuses, or tags.
+ *
+ * @example
+ * ```tsx
+ * <Badge>Badge</Badge>
+ * <Badge bgColor="#2563eb" textColor="#fff" size="medium">New</Badge>
+ * ```
+ */
 export function Badge({ bgColor, textColor, size = 'small', className, style, ...rest }: BadgeProps) {
   return (
     <span

@@ -33,6 +33,22 @@ export interface ModalProps {
   children: ReactNode;
 }
 
+/**
+ * A centered dialog overlay opened from a trigger, with a backdrop.
+ *
+ * @example
+ * ```tsx
+ * const [open, setOpen] = useState(false);
+ *
+ * <Modal modalOpen={open} onOpenChange={setOpen} variant="white-blur">
+ *   <ModalTrigger><Button>Open</Button></ModalTrigger>
+ *   <ModalContent>
+ *     <ModalTitle>Modal Title</ModalTitle>
+ *     <p>This is placeholder text.</p>
+ *   </ModalContent>
+ * </Modal>
+ * ```
+ */
 export function Modal({
   modalOpen,
   open,
@@ -88,6 +104,9 @@ export interface ModalContentProps extends HTMLAttributes<HTMLDivElement> {
   hideCloseButton?: boolean;
 }
 
+/**
+ * The dialog surface shown inside a `Modal`.
+ */
 export function ModalContent({ hideCloseButton, className, children, ...rest }: ModalContentProps) {
   const { open, setOpen, variant } = useModalContext('ModalContent');
   const { mounted, stage } = useMountTransition(open, 300);
@@ -133,6 +152,9 @@ export function ModalContent({ hideCloseButton, className, children, ...rest }: 
   );
 }
 
+/**
+ * The heading of a `Modal`.
+ */
 export function ModalTitle({ className, ...rest }: HTMLAttributes<HTMLHeadingElement>) {
   return <h3 className={cx('pines-modal__title', className)} {...rest} />;
 }

@@ -27,6 +27,17 @@ export interface RadioGroupProps extends Omit<HTMLAttributes<HTMLDivElement>, 'o
   hoverCursor?: boolean;
 }
 
+/**
+ * A set of mutually-exclusive radio options.
+ *
+ * @example
+ * ```tsx
+ * <RadioGroup defaultValue="alpine" onValueChange={…}>
+ *   <RadioGroupItem value="tailwind" title="Tailwind CSS" description="A utility-first CSS framework." />
+ *   <RadioGroupItem value="alpine" title="Alpine JS" description="A rugged, lightweight JS framework." />
+ * </RadioGroup>
+ * ```
+ */
 export function RadioGroup({
   value,
   defaultValue,
@@ -72,6 +83,9 @@ export interface RadioGroupItemProps extends Omit<HTMLAttributes<HTMLLabelElemen
   disabled?: boolean;
 }
 
+/**
+ * A single option within a `RadioGroup`.
+ */
 export function RadioGroupItem({
   value,
   title,

@@ -63,6 +63,23 @@ function pageItems(page: number, count: number, siblings: number): Array<number 
   return items;
 }
 
+/**
+ * A page navigation control with previous/next and numbered pages.
+ *
+ * @example
+ * ```tsx
+ * <Pagination
+ *   page={page}
+ *   totalPages={20}
+ *   onPageChange={setPage}
+ *   siblings={1}
+ *   hoverBgColor="#f9fafb"
+ *   hoverTextColor="#171717"
+ *   hoverUnderline
+ *   summary={<>Showing <strong>1</strong> to <strong>10</strong> of <strong>89</strong> results</>}
+ * />
+ * ```
+ */
 export function Pagination({
   page,
   totalPages,

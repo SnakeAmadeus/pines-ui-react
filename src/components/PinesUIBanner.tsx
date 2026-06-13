@@ -17,6 +17,25 @@ export interface BannerProps extends HTMLAttributes<HTMLDivElement> {
   onClose?: () => void;
 }
 
+/**
+ * A dismissible full-width announcement bar that slides in and out.
+ *
+ * @example
+ * ```tsx
+ * const [visible, setVisible] = useState(true);
+ *
+ * <Banner
+ *   lead="New Feature"
+ *   icon={<MagicIcon />}
+ *   href="/changelog"
+ *   bannerVisible={visible}
+ *   bannerVisibleAfter={300}
+ *   onClose={() => setVisible(false)}
+ * >
+ *   Click here to learn about our latest feature
+ * </Banner>
+ * ```
+ */
 export function Banner({
   icon,
   lead,

@@ -54,6 +54,17 @@ export interface DatePickerProps extends Omit<HTMLAttributes<HTMLDivElement>, 'o
   placeholder?: string;
 }
 
+/**
+ * A text field with a pop-up calendar for choosing a date.
+ *
+ * @example
+ * ```tsx
+ * <DatePicker
+ *   format="M d, Y"
+ *   onValueChange={(date, formatted) => …}
+ * />
+ * ```
+ */
 export function DatePicker({
   value,
   defaultValue = new Date(),

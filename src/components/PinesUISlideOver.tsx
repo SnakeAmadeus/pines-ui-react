@@ -36,6 +36,17 @@ export interface SlideOverProps {
   children: ReactNode;
 }
 
+/**
+ * A panel that slides in from the left or right edge of the screen.
+ *
+ * @example
+ * ```tsx
+ * <SlideOver position="right" duration={500}>
+ *   <SlideOverTrigger><Button>Open</Button></SlideOverTrigger>
+ *   <SlideOverContent title="Slide Over Title">…panel body…</SlideOverContent>
+ * </SlideOver>
+ * ```
+ */
 export function SlideOver({
   open,
   defaultOpen = false,
@@ -75,6 +86,9 @@ function useSlideOverContext(component: string) {
   return ctx;
 }
 
+/**
+ * The element that opens its `SlideOver`.
+ */
 export function SlideOverTrigger({ children }: { children: ReactNode }) {
   const { setOpen } = useSlideOverContext('SlideOverTrigger');
   return (
@@ -88,6 +102,9 @@ export interface SlideOverContentProps extends Omit<HTMLAttributes<HTMLDivElemen
   title?: ReactNode;
 }
 
+/**
+ * The sliding panel surface shown inside a `SlideOver`.
+ */
 export function SlideOverContent({ title, className, children, ...rest }: SlideOverContentProps) {
   const { open, setOpen, position, duration } = useSlideOverContext('SlideOverContent');
   const { mounted, stage } = useMountTransition(open, duration);

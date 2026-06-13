@@ -17,6 +17,23 @@ export interface RangeSliderProps
   valuePosition?: RangeSliderValuePosition;
 }
 
+/**
+ * A draggable slider for picking a numeric value within a range.
+ *
+ * @example
+ * ```tsx
+ * <RangeSlider
+ *   min={0}
+ *   max={100}
+ *   value={v}
+ *   onChange={(e) => setV(Number(e.target.value))}
+ *   size="medium"
+ *   trackColor="#e5e5e5"
+ *   thumbColor="#2563eb"
+ *   valuePosition="right"
+ * />
+ * ```
+ */
 export function RangeSlider({
   size = 'medium',
   trackColor,

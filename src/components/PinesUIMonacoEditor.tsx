@@ -122,6 +122,27 @@ export interface MonacoEditorProps extends Omit<HTMLAttributes<HTMLDivElement>, 
   ref?: Ref<MonacoEditorHandle>;
 }
 
+/**
+ * An embedded Monaco (VS Code) code editor; loads its runtime from a CDN.
+ *
+ * @example
+ * ```tsx
+ * const monacoRef = useRef<MonacoEditorHandle>(null);
+ *
+ * <MonacoEditor
+ *   ref={monacoRef}
+ *   monacoContent="<div>Hello</div>"
+ *   monacoLanguage="html"
+ *   monacoPlaceholder
+ *   monacoPlaceholderText="Start typing here"
+ *   monacoLoader
+ *   monacoFontSize={15}
+ *   monacoId="my-editor"
+ *   onChange={(value) => …}
+ *   roundBorder
+ * />
+ * ```
+ */
 export function MonacoEditor({
   monacoContent = '',
   monacoLanguage = 'html',

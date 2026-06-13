@@ -64,6 +64,22 @@ export interface RatingProps {
   className?: string;
 }
 
+/**
+ * A star (or heart) rating input with an optional label and reset.
+ *
+ * @example
+ * ```tsx
+ * const [stars, setStars] = useState(0);
+ *
+ * <Rating
+ *   maxStars={5}
+ *   value={stars}
+ *   onValueChange={setStars}
+ *   labelPosition="top"
+ *   showReset
+ * />
+ * ```
+ */
 export function Rating({
   maxStars = 5,
   value,

@@ -24,6 +24,23 @@ export interface AccordionProps extends HTMLAttributes<HTMLDivElement> {
   hoverShade?: boolean;
 }
 
+/**
+ * A vertically stacked set of collapsible sections; opening one reveals its content.
+ *
+ * @example
+ * ```tsx
+ * <Accordion hoverUnderline hoverShade={false}>
+ *   <AccordionItem title="What is Pines?">
+ *     Pines is a UI library built for AlpineJS and TailwindCSS.
+ *   </AccordionItem>
+ *   <AccordionItem title="Rich content">
+ *     <p>Items handle basic rich text: <b>bold</b>, <a href="…">links</a>, <span>spans</span>,<br />
+ *     line breaks, and paragraphs.</p>
+ *     <img src="/photo.jpg" alt="" />
+ *   </AccordionItem>
+ * </Accordion>
+ * ```
+ */
 export function Accordion({
   hoverUnderline = true,
   hoverShade = false,
@@ -58,6 +75,9 @@ export interface AccordionItemProps extends Omit<HTMLAttributes<HTMLDivElement>,
   title: ReactNode;
 }
 
+/**
+ * A single collapsible section of an `Accordion`, opened by its `title` header.
+ */
 export function AccordionItem({ title, className, children, ...rest }: AccordionItemProps) {
   const ctx = useContext(AccordionContext);
   const id = useId();

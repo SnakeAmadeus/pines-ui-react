@@ -13,6 +13,15 @@ export interface ProgressProps extends HTMLAttributes<HTMLDivElement> {
   size?: ProgressSize;
 }
 
+/**
+ * A horizontal progress bar with an animated fill.
+ *
+ * @example
+ * ```tsx
+ * <Progress value={42} />
+ * <Progress value={42} size="small" color="#16a34a" />
+ * ```
+ */
 export function Progress({ value, color, size = 'normal', className, ...rest }: ProgressProps) {
   const clamped = Math.min(100, Math.max(0, value));
   return (

@@ -9,6 +9,27 @@ export interface TableProps extends HTMLAttributes<HTMLTableElement> {
   variant?: TableVariant;
 }
 
+/**
+ * A styled data table; choose a normal, zebra-striped, or header variant.
+ *
+ * @example
+ * ```tsx
+ * <Table>
+ *   <TableHeader>
+ *     <TableRow>
+ *       <TableHead>Name</TableHead>
+ *       <TableHead align="right">Action</TableHead>
+ *     </TableRow>
+ *   </TableHeader>
+ *   <TableBody>
+ *     <TableRow>
+ *       <TableCell emphasized>Richard Hendricks</TableCell>
+ *       <TableCell align="right"><a href="#">Edit</a></TableCell>
+ *     </TableRow>
+ *   </TableBody>
+ * </Table>
+ * ```
+ */
 export function Table({ variant = 'normal', className, children, ...rest }: TableProps) {
   return (
     <div className="pines-table__scroll">
@@ -21,14 +42,23 @@ export function Table({ variant = 'normal', className, children, ...rest }: Tabl
   );
 }
 
+/**
+ * The `<thead>` region of a `Table`.
+ */
 export function TableHeader({ className, ...rest }: HTMLAttributes<HTMLTableSectionElement>) {
   return <thead className={cx('pines-table__header', className)} {...rest} />;
 }
 
+/**
+ * The `<tbody>` region of a `Table`.
+ */
 export function TableBody({ className, ...rest }: HTMLAttributes<HTMLTableSectionElement>) {
   return <tbody className={cx('pines-table__body', className)} {...rest} />;
 }
 
+/**
+ * A row within a `Table`.
+ */
 export function TableRow({ className, ...rest }: HTMLAttributes<HTMLTableRowElement>) {
   return <tr className={cx('pines-table__row', className)} {...rest} />;
 }
@@ -37,6 +67,9 @@ export interface TableHeadProps extends ThHTMLAttributes<HTMLTableCellElement> {
   align?: 'left' | 'right' | 'center';
 }
 
+/**
+ * A header cell (`<th>`) within a `Table`.
+ */
 export function TableHead({ align = 'left', className, ...rest }: TableHeadProps) {
   return (
     <th
@@ -52,6 +85,9 @@ export interface TableCellProps extends TdHTMLAttributes<HTMLTableCellElement> {
   emphasized?: boolean;
 }
 
+/**
+ * A data cell (`<td>`) within a `Table`.
+ */
 export function TableCell({ align = 'left', emphasized, className, ...rest }: TableCellProps) {
   return (
     <td

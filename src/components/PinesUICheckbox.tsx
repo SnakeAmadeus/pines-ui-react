@@ -7,6 +7,18 @@ export interface CheckboxProps extends InputHTMLAttributes<HTMLInputElement> {
   children?: ReactNode;
 }
 
+/**
+ * A labeled checkbox input with an animated checkmark.
+ *
+ * @example
+ * ```tsx
+ * const [checked, setChecked] = useState(true);
+ *
+ * <Checkbox checked={checked} onChange={(e) => setChecked(e.target.checked)}>
+ *   Checkbox label
+ * </Checkbox>
+ * ```
+ */
 export function Checkbox({ children, className, id, ...rest }: CheckboxProps) {
   const autoId = useId();
   const inputId = id ?? autoId;

@@ -41,6 +41,9 @@ interface ToastContextValue {
 
 const ToastContext = createContext<ToastContextValue | null>(null);
 
+/**
+ * React hook returning `{ toast }` to fire notifications. Must be used inside a `ToastProvider`.
+ */
 export function useToast() {
   const ctx = useContext(ToastContext);
   if (!ctx) throw new Error('useToast must be used inside <ToastProvider>');
@@ -83,6 +86,27 @@ export interface ToastProviderProps {
   children: ReactNode;
 }
 
+/**
+ * Provides the toast context; wrap your app once, then fire toasts via `useToast()`.
+ *
+ * @example
+ * ```tsx
+ * // 1. Wrap your app once (this position is the default for toasts):
+ * <ToastProvider position="top-center">
+ *   <App />
+ * </ToastProvider>
+ *
+ * // 2. Fire toasts from any descendant:
+ * const { toast } = useToast();
+ * toast({
+ *   title: 'Event scheduled',
+ *   description: 'Friday, June 12 at 4:30pm',
+ *   type: 'success',          // 'default' | 'success' | 'info' | 'warning' | 'danger'
+ *   position: 'bottom-right', // override per toast; each position gets its own stack
+ *   duration: 4000,            // ms; 0 disables auto-dismiss
+ * });
+ * ```
+ */
 export function ToastProvider({ position = 'top-right', children }: ToastProviderProps) {
   const [toasts, setToasts] = useState<ToastItem[]>([]);
   const counter = useRef(0);

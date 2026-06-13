@@ -20,6 +20,18 @@ function formatTime(timeInSeconds: number) {
   return `${result.substring(3, 5)}:${result.substring(6, 8)}`;
 }
 
+/**
+ * A custom video player with auto-hiding controls, volume, seek, and fullscreen.
+ *
+ * @example
+ * ```tsx
+ * <Video
+ *   sources={{ mp4: '/video.mp4', webm: '/video.webm' }}
+ *   poster="/poster.jpg"
+ *   autoHideControlsDelay={3000}
+ * />
+ * ```
+ */
 export function Video({
   sources,
   poster,

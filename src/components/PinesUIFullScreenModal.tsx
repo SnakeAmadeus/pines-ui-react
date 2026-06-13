@@ -33,6 +33,17 @@ export interface FullScreenModalProps {
   children: ReactNode;
 }
 
+/**
+ * A dialog that expands to fill the entire viewport.
+ *
+ * @example
+ * ```tsx
+ * <FullScreenModal>
+ *   <FullScreenModalTrigger><Button>Preview</Button></FullScreenModalTrigger>
+ *   <FullScreenModalContent>…full screen content…</FullScreenModalContent>
+ * </FullScreenModal>
+ * ```
+ */
 export function FullScreenModal({
   fullscreenModal,
   open,
@@ -77,6 +88,9 @@ function useFullScreenModalContext(component: string) {
   return ctx;
 }
 
+/**
+ * The element that opens its `FullScreenModal`.
+ */
 export function FullScreenModalTrigger({ children }: { children: ReactNode }) {
   const { setOpen } = useFullScreenModalContext('FullScreenModalTrigger');
   return (
@@ -93,6 +107,9 @@ export interface FullScreenModalContentProps extends HTMLAttributes<HTMLDivEleme
   sideImagePosition?: 'left' | 'right';
 }
 
+/**
+ * The full-viewport surface shown inside a `FullScreenModal`.
+ */
 export function FullScreenModalContent({
   sideImage,
   sideImagePosition = 'left',

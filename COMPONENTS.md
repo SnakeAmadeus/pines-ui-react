@@ -206,7 +206,7 @@ Props: `value?: Date | null`, `defaultValue?` (defaults to today; pass `null` to
 ```tsx
 <DropdownMenu>
   <DropdownMenuTrigger>
-    <Button variant="secondary">Open Menu</Button>
+    <Button>Open Menu</Button>
   </DropdownMenuTrigger>
   <DropdownMenuContent>
     <DropdownMenuLabel>My Account</DropdownMenuLabel>
@@ -232,7 +232,7 @@ Props: `value?: Date | null`, `defaultValue?` (defaults to today; pass `null` to
 
 ```tsx
 <FullScreenModal>
-  <FullScreenModalTrigger><Button variant="secondary">Preview</Button></FullScreenModalTrigger>
+  <FullScreenModalTrigger><Button>Preview</Button></FullScreenModalTrigger>
   <FullScreenModalContent>…full screen content…</FullScreenModalContent>
 </FullScreenModal>
 ```

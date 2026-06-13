@@ -51,6 +51,29 @@ export interface ContextMenuProps extends HTMLAttributes<HTMLDivElement> {
   variant?: ContextMenuVariant;
 }
 
+/**
+ * A right-click menu anchored to its trigger, with items, submenus, and radio groups.
+ *
+ * @example
+ * ```tsx
+ * const [person, setPerson] = useState('Adam Wathan');
+ *
+ * <ContextMenu trigger={<div>Right click here</div>}>
+ *   <ContextMenuItem shortcut="⌘[" onSelect={…}>Back</ContextMenuItem>
+ *   <ContextMenuItem disabled>Forward</ContextMenuItem>
+ *   <ContextMenuSubmenu label="More Tools">
+ *     <ContextMenuItem shortcut="⇧⌘S">Save Page As...</ContextMenuItem>
+ *   </ContextMenuSubmenu>
+ *   <ContextMenuSeparator />
+ *   <ContextMenuItem checked={bookmarks} keepOpen onSelect={…}>Show Bookmarks Bar</ContextMenuItem>
+ *   <ContextMenuLabel>People</ContextMenuLabel>
+ *   <ContextMenuRadioGroup value={person} onValueChange={setPerson}>
+ *     <ContextMenuRadioItem value="Adam Wathan">Adam Wathan</ContextMenuRadioItem>
+ *     <ContextMenuRadioItem value="Caleb Porzio">Caleb Porzio</ContextMenuRadioItem>
+ *   </ContextMenuRadioGroup>
+ * </ContextMenu>
+ * ```
+ */
 export function ContextMenu({
   trigger,
   open,
@@ -169,6 +192,9 @@ export interface ContextMenuItemProps extends HTMLAttributes<HTMLDivElement> {
   hoverTextColor?: string;
 }
 
+/**
+ * A clickable row in a `ContextMenu`, optionally with an icon or keyboard shortcut.
+ */
 export function ContextMenuItem({
   shortcut,
   disabled,
@@ -247,6 +273,9 @@ export interface ContextMenuRadioGroupProps {
   children: ReactNode;
 }
 
+/**
+ * A group of mutually-exclusive radio items in a `ContextMenu`.
+ */
 export function ContextMenuRadioGroup({
   value,
   defaultValue,
@@ -279,6 +308,9 @@ export interface ContextMenuRadioItemProps extends HTMLAttributes<HTMLDivElement
   hoverTextColor?: string;
 }
 
+/**
+ * A single selectable option within a `ContextMenuRadioGroup`.
+ */
 export function ContextMenuRadioItem({
   value,
   disabled,
@@ -331,6 +363,9 @@ export function ContextMenuRadioItem({
 
 // ---------------------------------------------------------------------------
 
+/**
+ * A non-interactive section heading in a `ContextMenu`.
+ */
 export function ContextMenuLabel({ className, ...rest }: HTMLAttributes<HTMLDivElement>) {
   const inset = useLevelInset();
   return (
@@ -341,6 +376,9 @@ export function ContextMenuLabel({ className, ...rest }: HTMLAttributes<HTMLDivE
   );
 }
 
+/**
+ * A thin divider between `ContextMenu` sections.
+ */
 export function ContextMenuSeparator({ className, ...rest }: HTMLAttributes<HTMLDivElement>) {
   return <div role="separator" className={cx('pines-context-menu__separator', className)} {...rest} />;
 }
@@ -352,6 +390,9 @@ export interface ContextMenuSubmenuProps extends HTMLAttributes<HTMLDivElement> 
   hoverTextColor?: string;
 }
 
+/**
+ * A nested flyout menu within a `ContextMenu`.
+ */
 export function ContextMenuSubmenu({
   label,
   hoverBgColor,

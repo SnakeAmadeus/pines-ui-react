@@ -19,6 +19,18 @@ export interface CopyToClipboardProps extends ButtonHTMLAttributes<HTMLButtonEle
   showText?: boolean;
 }
 
+/**
+ * A button that copies text to the clipboard and shows a confirmation state.
+ *
+ * @example
+ * ```tsx
+ * <CopyToClipboard
+ *   text="npm install pines-ui-react"
+ *   successBgColor="#22c55e"
+ *   successTextColor="#ffffff"
+ * />
+ * ```
+ */
 export function CopyToClipboard({
   text,
   label = 'Copy to Clipboard',

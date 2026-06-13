@@ -42,6 +42,23 @@ export interface SelectProps extends Omit<HTMLAttributes<HTMLDivElement>, 'onCha
   emptyMessage?: string;
 }
 
+/**
+ * A custom dropdown select, optionally searchable, with flip-up positioning.
+ *
+ * @example
+ * ```tsx
+ * <Select placeholder="Select Item" onValueChange={…}>
+ *   <SelectItem value="milk">Milk</SelectItem>
+ *   <SelectItem value="eggs" disabled>Eggs</SelectItem>
+ * </Select>
+ *
+ * // searchable adds a filter input inside the open list
+ * <Select searchable searchPlaceholder="Search items..." placeholder="Select Item">
+ *   <SelectItem value="milk">Milk</SelectItem>
+ *   <SelectItem value="eggs">Eggs</SelectItem>
+ * </Select>
+ * ```
+ */
 export function Select({
   value,
   defaultValue,
@@ -284,6 +301,9 @@ export interface SelectItemProps extends HTMLAttributes<HTMLLIElement> {
   children: string;
 }
 
+/**
+ * A single option within a `Select`.
+ */
 export function SelectItem({ value, disabled, className, children, ...rest }: SelectItemProps) {
   const ctx = useContext(SelectContext);
   if (!ctx) throw new Error('SelectItem must be used inside <Select>');

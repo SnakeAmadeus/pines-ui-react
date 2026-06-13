@@ -15,6 +15,18 @@ export interface TypingEffectProps extends HTMLAttributes<HTMLDivElement> {
   pauseStart?: number;
 }
 
+/**
+ * Types out a rotating list of strings with a blinking cursor.
+ *
+ * @example
+ * ```tsx
+ * <TypingEffect
+ *   texts={['Alpine JS is Amazing', 'It is Truly Awesome!']}
+ *   typeSpeed={110}
+ *   pauseEnd={1500}
+ * />
+ * ```
+ */
 export function TypingEffect({
   texts,
   typeSpeed = 110,

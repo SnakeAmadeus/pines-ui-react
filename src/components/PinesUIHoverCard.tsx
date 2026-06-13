@@ -26,6 +26,28 @@ export interface HoverCardProps extends HTMLAttributes<HTMLDivElement> {
   hoverCardLeaveDelay?: number;
 }
 
+/**
+ * A card that appears when the user hovers the trigger, after a short delay.
+ *
+ * @example
+ * ```tsx
+ * const [hovered, setHovered] = useState(false);
+ *
+ * <HoverCard
+ *   hoverCardHovered={hovered}
+ *   onHoveredChange={setHovered}
+ *   hoverCardDelay={600}
+ *   hoverCardLeaveDelay={500}
+ * >
+ *   <HoverCardTrigger><a href="…">@thedevdojo</a></HoverCardTrigger>
+ *   <HoverCardContent>
+ *     <h1>@thedevdojo</h1>
+ *     <p>The creative platform for developers.</p>
+ *     <footer>Joined June 2020</footer>
+ *   </HoverCardContent>
+ * </HoverCard>
+ * ```
+ */
 export function HoverCard({
   hoverCardHovered,
   onHoveredChange,
@@ -85,10 +107,16 @@ export function HoverCard({
   );
 }
 
+/**
+ * The element that opens its `HoverCard` on hover.
+ */
 export function HoverCardTrigger({ children }: { children: ReactNode }) {
   return <span className="pines-hover-card__trigger">{children}</span>;
 }
 
+/**
+ * The floating content shown by a `HoverCard`.
+ */
 export function HoverCardContent({ className, children, ...rest }: HTMLAttributes<HTMLDivElement>) {
   const ctx = useContext(HoverCardContext);
   if (!ctx) throw new Error('HoverCardContent must be used inside <HoverCard>');

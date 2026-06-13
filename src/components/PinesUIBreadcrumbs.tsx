@@ -51,6 +51,18 @@ function Separator({ separator }: { separator: BreadcrumbsSeparator }) {
   );
 }
 
+/**
+ * A breadcrumb trail showing the path to the current page.
+ *
+ * @example
+ * ```tsx
+ * <Breadcrumbs showBorder separator=">">
+ *   <BreadcrumbsItem href="/" icon={<HomeIcon />}>Dashboard</BreadcrumbsItem>
+ *   <BreadcrumbsItem href="/settings" icon={<CogIcon />}>Settings</BreadcrumbsItem>
+ *   <BreadcrumbsItem active>Adam Wathan</BreadcrumbsItem>
+ * </Breadcrumbs>
+ * ```
+ */
 export function Breadcrumbs({
   showBorder = true,
   separator = '>',
@@ -76,6 +88,9 @@ export function Breadcrumbs({
   );
 }
 
+/**
+ * A single link or segment within `Breadcrumbs`.
+ */
 export function BreadcrumbsItem({ active, icon, className, children, ...rest }: BreadcrumbsItemProps) {
   return (
     <li className="pines-breadcrumbs__item">

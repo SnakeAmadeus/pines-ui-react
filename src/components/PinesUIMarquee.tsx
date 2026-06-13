@@ -56,6 +56,24 @@ export function MarqueeTrack({
   );
 }
 
+/**
+ * A horizontally auto-scrolling, looping strip of content.
+ *
+ * @example
+ * ```tsx
+ * // single track (children scroll left)
+ * <Marquee duration={20} fade>
+ *   <span>Item one</span>
+ *   <span>Item two</span>
+ * </Marquee>
+ *
+ * // multiple tracks with their own directions
+ * <Marquee duration={20}>
+ *   <MarqueeTrack slideDirection="left">…</MarqueeTrack>
+ *   <MarqueeTrack slideDirection="right" duration={30}>…</MarqueeTrack>
+ * </Marquee>
+ * ```
+ */
 export function Marquee({ duration = 20, fade = true, className, children, ...rest }: MarqueeProps) {
   // plain children (no explicit tracks) keep working as a single left track
   const hasTracks = Children.toArray(children).some(

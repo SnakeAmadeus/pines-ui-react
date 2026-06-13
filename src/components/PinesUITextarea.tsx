@@ -16,6 +16,18 @@ export interface TextareaProps extends TextareaHTMLAttributes<HTMLTextAreaElemen
 const toLength = (value: number | string): string =>
   typeof value === 'number' ? `${value}px` : value;
 
+/**
+ * A styled multi-line text input with optional auto-resize and min/max height.
+ *
+ * @example
+ * ```tsx
+ * // drag-resizable, bounded by min/max height
+ * <Textarea placeholder="Type your message here." resizable minHeight={80} maxHeight={200} />
+ *
+ * // or grow automatically with the content (scrolls once it hits maxHeight)
+ * <Textarea placeholder="Type your message here." autoResize maxHeight={200} />
+ * ```
+ */
 export function Textarea({
   autoResize = false,
   resizable = false,

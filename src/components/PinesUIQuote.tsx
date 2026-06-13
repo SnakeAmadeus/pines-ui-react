@@ -8,12 +8,29 @@ export interface QuoteAuthorProps extends HTMLAttributes<HTMLElement> {
   avatar?: string;
 }
 
+// Identify QuoteAuthor by a stable marker rather than a reference equality check,
+// which can momentarily miss under React Fast Refresh (and would drop the author
+// into the quote's <p>, an invalid <footer>-in-<p> nesting).
+const isQuoteAuthor = (c: unknown): boolean =>
+  isValidElement(c) && (c.type as { isPinesQuoteAuthor?: boolean })?.isPinesQuoteAuthor === true;
+
+/**
+ * A styled pull-quote block.
+ *
+ * @example
+ * ```tsx
+ * <Quote>
+ *   These are some of the sleekest looking designs I've seen.
+ *   <QuoteAuthor name="John Doe" title="Web Designer" avatar="/john.png" />
+ * </Quote>
+ * ```
+ */
 export function Quote({ className, children, ...rest }: HTMLAttributes<HTMLQuoteElement>) {
   // QuoteAuthor renders a <footer>, which is not valid inside the quote's <p>,
   // so split it out and render it after the text.
   const parts = Children.toArray(children);
-  const authors = parts.filter((c) => isValidElement(c) && c.type === QuoteAuthor);
-  const text = parts.filter((c) => !(isValidElement(c) && c.type === QuoteAuthor));
+  const authors = parts.filter((c) => isQuoteAuthor(c));
+  const text = parts.filter((c) => !isQuoteAuthor(c));
   return (
     <blockquote className={cx('pines-quote', className)} {...rest}>
       <svg
@@ -38,6 +55,9 @@ export function Quote({ className, children, ...rest }: HTMLAttributes<HTMLQuote
   );
 }
 
+/**
+ * The attribution line (name + title) beneath a `Quote`.
+ */
 export function QuoteAuthor({ name, title, avatar, className, ...rest }: QuoteAuthorProps) {
   return (
     <footer className={cx('pines-quote__footer', className)} {...rest}>
@@ -51,3 +71,5 @@ export function QuoteAuthor({ name, title, avatar, className, ...rest }: QuoteAu
     </footer>
   );
 }
+// stable marker read by Quote to separate the author from the quote text
+(QuoteAuthor as { isPinesQuoteAuthor?: boolean }).isPinesQuoteAuthor = true;

@@ -18,6 +18,16 @@ export interface TooltipProps extends HTMLAttributes<HTMLDivElement> {
   children: ReactNode;
 }
 
+/**
+ * A small label that appears on hover or focus, in any of four positions.
+ *
+ * @example
+ * ```tsx
+ * <Tooltip text="Tooltip text" position="top" arrow bgColor="#171717" textColor="#fff">
+ *   <span>hover me</span>
+ * </Tooltip>
+ * ```
+ */
 export function Tooltip({
   text,
   position = 'top',

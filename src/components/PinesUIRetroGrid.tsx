@@ -9,6 +9,16 @@ export interface RetroGridProps extends HTMLAttributes<HTMLDivElement> {
   duration?: number;
 }
 
+/**
+ * An animated retro perspective-grid background.
+ *
+ * @example
+ * ```tsx
+ * <RetroGrid angle={60} duration={15}>
+ *   <h1>Retro-Grid</h1>
+ * </RetroGrid>
+ * ```
+ */
 export function RetroGrid({ angle = 60, duration = 15, className, children, ...rest }: RetroGridProps) {
   return (
     <div

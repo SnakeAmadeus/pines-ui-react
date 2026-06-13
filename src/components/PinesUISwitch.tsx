@@ -17,6 +17,16 @@ export interface SwitchProps {
   name?: string;
 }
 
+/**
+ * An on/off toggle switch with a customizable active color.
+ *
+ * @example
+ * ```tsx
+ * <Switch defaultChecked onCheckedChange={…} onColor="#16a34a">
+ *   <span style={{ color: '#16a34a' }}>Enable Feature</span>
+ * </Switch>
+ * ```
+ */
 export function Switch({
   checked,
   defaultChecked = false,

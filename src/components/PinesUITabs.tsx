@@ -30,6 +30,21 @@ export interface TabsProps extends HTMLAttributes<HTMLDivElement> {
   variant?: TabsVariant;
 }
 
+/**
+ * A tabbed interface that switches between panels; normal or snake variant.
+ *
+ * @example
+ * ```tsx
+ * <Tabs defaultValue="account" onValueChange={…}>
+ *   <TabsList>
+ *     <TabsTrigger value="account">Account</TabsTrigger>
+ *     <TabsTrigger value="password">Password</TabsTrigger>
+ *   </TabsList>
+ *   <TabsContent value="account">…</TabsContent>
+ *   <TabsContent value="password">…</TabsContent>
+ * </Tabs>
+ * ```
+ */
 export function Tabs({
   value,
   defaultValue,
@@ -56,6 +71,9 @@ export function Tabs({
   );
 }
 
+/**
+ * The row of tab triggers within `Tabs`.
+ */
 export function TabsList({ className, children, ...rest }: HTMLAttributes<HTMLDivElement>) {
   const ctx = useContext(TabsContext);
   const listRef = useRef<HTMLDivElement>(null);
@@ -93,6 +111,9 @@ export interface TabsTriggerProps extends ButtonHTMLAttributes<HTMLButtonElement
   value: string;
 }
 
+/**
+ * A single clickable tab button within a `TabsList`.
+ */
 export function TabsTrigger({ value, className, ...rest }: TabsTriggerProps) {
   const ctx = useContext(TabsContext);
   if (!ctx) throw new Error('TabsTrigger must be used inside <Tabs>');
@@ -114,6 +135,9 @@ export interface TabsContentProps extends HTMLAttributes<HTMLDivElement> {
   value: string;
 }
 
+/**
+ * The panel shown for the active tab within `Tabs`.
+ */
 export function TabsContent({ value, className, ...rest }: TabsContentProps) {
   const ctx = useContext(TabsContext);
   if (!ctx) throw new Error('TabsContent must be used inside <Tabs>');

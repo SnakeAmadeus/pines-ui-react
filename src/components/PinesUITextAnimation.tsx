@@ -82,6 +82,17 @@ export interface TextAnimationProps extends Omit<HTMLAttributes<HTMLHeadingEleme
   ref?: Ref<TextAnimationHandle>;
 }
 
+/**
+ * Animates a heading character-by-character (scale, rise, or fade).
+ *
+ * @example
+ * ```tsx
+ * const ref = useRef<TextAnimationHandle>(null);
+ *
+ * <TextAnimation ref={ref} variant="scale">Pines UI React</TextAnimation>
+ * ref.current?.animateText(); // replay
+ * ```
+ */
 export function TextAnimation({
   children,
   variant = 'scale',

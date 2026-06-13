@@ -47,6 +47,23 @@ export interface CommandProps extends Omit<HTMLAttributes<HTMLDivElement>, 'onSe
   onSelect?: (value: string) => void;
 }
 
+/**
+ * A searchable command palette that filters grouped items as you type.
+ *
+ * @example
+ * ```tsx
+ * <Command placeholder="Type a command or search..." onSelect={(value) => …}>
+ *   <CommandGroup heading="Suggestions">
+ *     <CommandItem value="calendar" icon={<CalendarIcon />}>Calendar</CommandItem>
+ *     <CommandItem value="emoji">Search Emoji</CommandItem>
+ *   </CommandGroup>
+ *   <CommandGroup heading="Settings">
+ *     <CommandItem value="profile" shortcut="⌘P">Profile</CommandItem>
+ *     <CommandItem value="keyboard" shortcut="⌘K" searchOnly>Keyboard Settings</CommandItem>
+ *   </CommandGroup>
+ * </Command>
+ * ```
+ */
 export function Command({
   placeholder = 'Type a command or search...',
   onSelect,
@@ -159,6 +176,9 @@ interface GroupContextValue {
 
 const GroupContext = createContext<GroupContextValue | null>(null);
 
+/**
+ * A titled group of items within a `Command` palette.
+ */
 export function CommandGroup({ heading, className, children, ...rest }: CommandGroupProps) {
   const [visibleValues, setVisibleValues] = useState<Set<string>>(new Set());
 
@@ -201,6 +221,9 @@ export interface CommandItemProps extends Omit<HTMLAttributes<HTMLDivElement>, '
   children: string;
 }
 
+/**
+ * A selectable row within a `Command` palette.
+ */
 export function CommandItem({
   value,
   icon,

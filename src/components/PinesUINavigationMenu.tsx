@@ -42,6 +42,29 @@ export interface NavigationMenuProps extends HTMLAttributes<HTMLElement> {
   navigationMenuCloseDelay?: number;
 }
 
+/**
+ * A site navigation bar whose items reveal rich dropdown panels on hover.
+ *
+ * @example
+ * ```tsx
+ * const [open, setOpen] = useState(false);
+ * const [menu, setMenu] = useState<string | null>(null);
+ *
+ * <NavigationMenu
+ *   navigationMenuOpen={open} onOpenChange={setOpen}
+ *   navigationMenu={menu} onMenuChange={setMenu}
+ *   navigationMenuCloseDelay={200}
+ * >
+ *   <NavigationMenuItem label="Getting started" value="getting-started">
+ *     <div style={{ display: 'flex', padding: '1.5rem' }}>
+ *       <NavigationMenuContentLink href="/docs" title="Introduction" description="Re-usable components." />
+ *     </div>
+ *   </NavigationMenuItem>
+ *   <NavigationMenuItem label="Learn More" value="learn-more">…</NavigationMenuItem>
+ *   <NavigationMenuLink href="/docs">Documentation</NavigationMenuLink>
+ * </NavigationMenu>
+ * ```
+ */
 export function NavigationMenu({
   navigationMenuOpen,
   onOpenChange,
@@ -152,6 +175,9 @@ export interface NavigationMenuItemProps extends HTMLAttributes<HTMLLIElement> {
   children: ReactNode;
 }
 
+/**
+ * A top-level entry in a `NavigationMenu`, optionally opening a content panel.
+ */
 export function NavigationMenuItem({
   label,
   value,
@@ -193,6 +219,9 @@ export function NavigationMenuItem({
   );
 }
 
+/**
+ * A plain navigation link in a `NavigationMenu` (no dropdown).
+ */
 export function NavigationMenuLink({
   className,
   ...rest

@@ -38,6 +38,23 @@ export interface PopoverProps extends HTMLAttributes<HTMLDivElement> {
   onOpenChange?: (open: boolean) => void;
 }
 
+/**
+ * A small floating panel anchored to a trigger, with an optional arrow and auto-focus.
+ *
+ * @example
+ * ```tsx
+ * const [open, setOpen] = useState(false);
+ *
+ * <Popover popoverOpen={open} onOpenChange={setOpen}>
+ *   <PopoverTrigger>
+ *     <PopoverButton aria-label="Open popover"><SlidersIcon /></PopoverButton>
+ *   </PopoverTrigger>
+ *   <PopoverContent popoverArrow popoverOffset={8} popoverPosition="bottom">
+ *     …panel content…
+ *   </PopoverContent>
+ * </Popover>
+ * ```
+ */
 export function Popover({
   popoverOpen,
   open,
@@ -79,6 +96,9 @@ export function Popover({
   );
 }
 
+/**
+ * The element that toggles its `Popover`.
+ */
 export function PopoverTrigger({ children }: { children: ReactNode }) {
   const { open, setOpen } = usePopoverContext('PopoverTrigger');
   return (
@@ -111,6 +131,9 @@ export interface PopoverContentProps extends HTMLAttributes<HTMLDivElement> {
   popoverPosition?: 'top' | 'bottom';
 }
 
+/**
+ * The floating panel shown by a `Popover`.
+ */
 export function PopoverContent({
   popoverArrow = true,
   popoverOffset = 8,

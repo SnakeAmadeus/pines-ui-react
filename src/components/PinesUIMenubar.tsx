@@ -45,6 +45,32 @@ export interface MenubarProps extends HTMLAttributes<HTMLDivElement> {
   onMenuChange?: (menu: string | null) => void;
 }
 
+/**
+ * An application-style horizontal menu bar (File / Edit / …) with dropdown menus.
+ *
+ * @example
+ * ```tsx
+ * const [open, setOpen] = useState(false);
+ * const [menu, setMenu] = useState<string | null>(null);
+ *
+ * <Menubar menuBarOpen={open} onOpenChange={setOpen} menuBarMenu={menu} onMenuChange={setMenu}>
+ *   <MenubarMenu label="File" value="file">
+ *     <MenubarItem shortcut="⌘T" onSelect={…}>New Tab</MenubarItem>
+ *     <MenubarItem disabled>New Incognito Window</MenubarItem>
+ *     <MenubarSeparator />
+ *     <MenubarSubmenu label="Share">
+ *       <MenubarItem>Email link</MenubarItem>
+ *     </MenubarSubmenu>
+ *   </MenubarMenu>
+ *   <MenubarMenu label="Profiles" value="profiles">
+ *     <MenubarLabel>Switch profile</MenubarLabel>
+ *     <MenubarRadioGroup value={profile} onValueChange={setProfile}>
+ *       <MenubarRadioItem value="Taylor Otwell">Taylor Otwell</MenubarRadioItem>
+ *     </MenubarRadioGroup>
+ *   </MenubarMenu>
+ * </Menubar>
+ * ```
+ */
 export function Menubar({
   menuBarOpen,
   onOpenChange,
@@ -100,6 +126,9 @@ export interface MenubarMenuProps extends HTMLAttributes<HTMLDivElement> {
   value?: string;
 }
 
+/**
+ * A single top-level menu (e.g. "File") within a `Menubar`.
+ */
 export function MenubarMenu({ label, value, className, children, ...rest }: MenubarMenuProps) {
   const ctx = useMenubarContext('MenubarMenu');
   const autoId = useId();
@@ -138,6 +167,9 @@ export interface MenubarItemProps extends HTMLAttributes<HTMLButtonElement> {
   hoverTextColor?: string;
 }
 
+/**
+ * A clickable row in a `Menubar` menu, optionally with an icon or shortcut.
+ */
 export function MenubarItem({
   shortcut,
   disabled,
@@ -213,6 +245,9 @@ export interface MenubarRadioGroupProps {
   children: ReactNode;
 }
 
+/**
+ * A group of mutually-exclusive radio items in a `Menubar` menu.
+ */
 export function MenubarRadioGroup({
   value,
   defaultValue,
@@ -243,6 +278,9 @@ export interface MenubarRadioItemProps extends HTMLAttributes<HTMLButtonElement>
   hoverTextColor?: string;
 }
 
+/**
+ * A single selectable option within a `MenubarRadioGroup`.
+ */
 export function MenubarRadioItem({
   value,
   disabled,
@@ -295,10 +333,16 @@ export function MenubarRadioItem({
 
 // ---------------------------------------------------------------------------
 
+/**
+ * A non-interactive section heading within a `Menubar` menu.
+ */
 export function MenubarLabel({ className, ...rest }: HTMLAttributes<HTMLDivElement>) {
   return <div className={cx('pines-menubar__label', className)} {...rest} />;
 }
 
+/**
+ * A thin divider between `Menubar` menu sections.
+ */
 export function MenubarSeparator({ className, ...rest }: HTMLAttributes<HTMLDivElement>) {
   return <div role="separator" className={cx('pines-menubar__separator', className)} {...rest} />;
 }
@@ -310,6 +354,9 @@ export interface MenubarSubmenuProps extends HTMLAttributes<HTMLDivElement> {
   hoverTextColor?: string;
 }
 
+/**
+ * A nested flyout menu within a `Menubar` menu.
+ */
 export function MenubarSubmenu({
   label,
   hoverBgColor,
