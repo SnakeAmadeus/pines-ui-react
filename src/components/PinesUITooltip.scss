@@ -2,7 +2,11 @@
 
 .pines-tooltip {
   position: relative;
-  display: inline-block;
+  // inline-flex (not inline-block) so the wrapper tightly bounds the trigger's
+  // full box — an inline-block leaves baseline/line-box gaps, which would anchor
+  // the top/bottom bubble inside the trigger ("on the text") instead of its edge
+  display: inline-flex;
+  vertical-align: middle;
   // customizable via the bgColor / textColor props
   --pines-tooltip-bg: #{rgba(#000, 0.9)};
   --pines-tooltip-color: #fff;
