@@ -66,6 +66,7 @@ import {
   NavigationMenuLink,
   Pagination,
   Popover,
+  PopoverButton,
   PopoverContent,
   PopoverTrigger,
   Progress,
@@ -124,6 +125,7 @@ import {
   breadcrumbsIconActive,
   breadcrumbsIconItems,
   PlusIcon,
+  SlidersIcon,
   buttonText as defaultButtonText,
   cardData,
   checkboxLabel,
@@ -638,6 +640,8 @@ export function App() {
   const [pagHoverUnderline, setPagHoverUnderline] = useState(true);
   const [popoverArrowKnob, setPopoverArrowKnob] = useState(true);
   const [popoverOpenState, setPopoverOpenState] = useState(false);
+  const [popoverButtonText, setPopoverButtonText] = useState('');
+  const [popoverIconPos, setPopoverIconPos] = useState<'before' | 'after'>('before');
   const [galleryOpened, setGalleryOpened] = useState(false);
   const [galleryIndex, setGalleryIndex] = useState(1);
   const galleryRef = useRef<ImageGalleryHandle>(null);
@@ -1509,13 +1513,33 @@ export function App() {
                     onChange={(e) => setPopoverOpenState(e.target.checked)}
                   />
                 </Knob>
+                <Knob label="button text (empty = icon only)">
+                  <input
+                    type="text"
+                    value={popoverButtonText}
+                    onChange={(e) => setPopoverButtonText(e.target.value)}
+                  />
+                </Knob>
+                <Knob label="icon position">
+                  <select
+                    value={popoverIconPos}
+                    onChange={(e) => setPopoverIconPos(e.target.value as 'before' | 'after')}
+                  >
+                    <option>before</option>
+                    <option>after</option>
+                  </select>
+                </Knob>
               </>
             }
             tall
           >
             <Popover popoverOpen={popoverOpenState} onOpenChange={setPopoverOpenState}>
               <PopoverTrigger>
-                <SecondaryButton>Open Popover</SecondaryButton>
+                <PopoverButton aria-label="Open popover">
+                  {popoverIconPos === 'before' && SlidersIcon}
+                  {popoverButtonText && <span>{popoverButtonText}</span>}
+                  {popoverIconPos === 'after' && SlidersIcon}
+                </PopoverButton>
               </PopoverTrigger>
               <PopoverContent popoverArrow={popoverArrowKnob} popoverOffset={8}>
                 <div style={{ display: 'grid', gap: '0.75rem' }}>

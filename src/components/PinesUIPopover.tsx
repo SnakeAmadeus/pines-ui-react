@@ -87,6 +87,19 @@ export function PopoverTrigger({ children }: { children: ReactNode }) {
   );
 }
 
+/**
+ * The official popover trigger button: a round white bordered button when it
+ * holds a lone icon, widening into a pill for icon + text (a single icon may
+ * sit before or after the text; its position in the children decides).
+ */
+export function PopoverButton({
+  className,
+  type = 'button',
+  ...rest
+}: React.ButtonHTMLAttributes<HTMLButtonElement>) {
+  return <button type={type} className={cx('pines-popover__button', className)} {...rest} />;
+}
+
 export interface PopoverContentProps extends HTMLAttributes<HTMLDivElement> {
   /** Show the arrow pointing at the trigger (the official popoverArrow). */
   popoverArrow?: boolean;

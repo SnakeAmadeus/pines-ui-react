@@ -342,7 +342,11 @@ const [menu, setMenu] = useState(null);     // navigationMenu ('getting-started'
 
 <Popover popoverOpen={open} onOpenChange={setOpen}>
   <PopoverTrigger>
-    <Button>Open Popover</Button>
+    {/* the official round trigger: a lone icon makes a 40px circle,
+        icon + text widens into a pill (order decides the icon side) */}
+    <PopoverButton aria-label="Open popover">
+      <SlidersIcon /> Settings
+    </PopoverButton>
   </PopoverTrigger>
   <PopoverContent popoverArrow popoverOffset={8} popoverPosition="bottom">
     <h4>Dimensions</h4>

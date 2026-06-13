@@ -429,12 +429,16 @@ Ellipses follow the industry-standard windowing (one boundary page per end, the 
 const [open, setOpen] = useState(false);
 
 <Popover popoverOpen={open} onOpenChange={setOpen}>
-  <PopoverTrigger><Button>Open</Button></PopoverTrigger>
+  <PopoverTrigger>
+    <PopoverButton aria-label="Open popover"><SlidersIcon /></PopoverButton>
+  </PopoverTrigger>
   <PopoverContent popoverArrow popoverOffset={8} popoverPosition="bottom">
     …panel content…
   </PopoverContent>
 </Popover>
 ```
+
+`PopoverButton` is the official round trigger button: a lone `svg`/`img` child renders as the 40px circle from the demo; adding text widens it into a pill with automatic spacing and 1rem icon sizing, and the icon may come before or after the text — its position in the children decides the side. Any element works as a trigger; `PopoverButton` is just the ready-made one.
 
 Root props: `popoverOpen?` (the official controlled open state; `open?` is an alias), `defaultOpen?`, `onOpenChange?`. `PopoverContent` props: `popoverArrow?` (default `true`), `popoverOffset?` (px gap to the trigger, default 8), `popoverPosition?` (preferred placement, default `'bottom'`).
 

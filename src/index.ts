@@ -137,6 +137,7 @@ export {
 export { Pagination, type PaginationProps } from './components/PinesUIPagination';
 export {
   Popover,
+  PopoverButton,
   PopoverTrigger,
   PopoverContent,
   type PopoverProps,

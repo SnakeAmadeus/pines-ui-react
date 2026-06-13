@@ -19,6 +19,52 @@
     display: inline-flex;
   }
 
+  // the official round trigger button; auto-arranges icon + text children
+  &__button {
+    @include reset-button;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    height: 2.5rem;
+    padding: 0 1rem;
+    font-size: $text-sm;
+    line-height: $leading-sm;
+    font-weight: 500;
+    background-color: #fff;
+    border: 1px solid rgba($neutral-200, 0.7);
+    border-radius: $rounded-full;
+    box-shadow: $shadow-sm;
+    cursor: pointer;
+
+    > svg,
+    > img {
+      width: 1rem;
+      height: 1rem;
+      flex-shrink: 0;
+    }
+
+    // a lone icon collapses to the official 40px circle
+    &:has(> svg:only-child),
+    &:has(> img:only-child) {
+      width: 2.5rem;
+      padding: 0;
+    }
+
+    &:hover {
+      background-color: $neutral-100;
+    }
+
+    &:active {
+      background-color: #fff;
+    }
+
+    &:focus-visible {
+      outline: none;
+      box-shadow: 0 0 0 2px $gray-400;
+    }
+  }
+
   &__positioner {
     position: absolute;
     left: 50%;
