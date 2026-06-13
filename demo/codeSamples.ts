@@ -461,6 +461,22 @@ const [menu, setMenu] = useState(null);     // navigationMenu ('getting-started'
   <TabsContent value="password">…</TabsContent>
 </Tabs>`,
 
+  'text-animation': `const ref = useRef<TextAnimationHandle>(null);
+
+<TextAnimation ref={ref} variant="scale">  {/* 'scale' | 'rise' | 'fade' */}
+  Pines UI React
+</TextAnimation>
+
+// replay, or override the per-character motion
+ref.current?.animateText();
+<TextAnimation
+  startingAnimation={{ opacity: 0, scale: 4 }}
+  endingAnimation={{ opacity: 1, scale: 1, stagger: 0.07, duration: 1, ease: 'expo.out' }}
+>
+  Custom
+</TextAnimation>
+{/* GSAP is loaded from the cdnjs CDN at runtime */}`,
+
   'text-input': `<TextInput placeholder="Name" />`,
 
   textarea: `<Textarea placeholder="Type your message here." autoResize />`,

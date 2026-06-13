@@ -93,6 +93,7 @@ import {
   TabsContent,
   TabsList,
   TabsTrigger,
+  TextAnimation,
   TextInput,
   Textarea,
   ToastProvider,
@@ -115,6 +116,8 @@ import {
   type SlideOverPosition,
   type TableVariant,
   type TabsVariant,
+  type TextAnimationHandle,
+  type TextAnimationVariant,
   type ToastPosition,
   type ToastType,
   type TooltipPosition,
@@ -307,6 +310,7 @@ const NAV: Array<[string, string]> = [
   ['switch', 'Switch'],
   ['table', 'Table'],
   ['tabs', 'Tabs'],
+  ['text-animation', 'Text Animation'],
   ['text-input', 'Text Input'],
   ['textarea', 'Textarea'],
   ['toast', 'Toast'],
@@ -668,6 +672,8 @@ export function App() {
   const [switchOnColor, setSwitchOnColor] = useState('#2563eb');
   const [tableVariant, setTableVariant] = useState<TableVariant>('normal');
   const [tabsVariant, setTabsVariant] = useState<TabsVariant>('normal');
+  const [textAnimVariant, setTextAnimVariant] = useState<TextAnimationVariant>('scale');
+  const textAnimRef = useRef<TextAnimationHandle>(null);
   const [galleryOpened, setGalleryOpened] = useState(false);
   const [galleryIndex, setGalleryIndex] = useState(1);
   const galleryRef = useRef<ImageGalleryHandle>(null);
@@ -1958,6 +1964,37 @@ export function App() {
                 </TabsContent>
               </Tabs>
             </div>
+          </Section>
+
+          <Section
+            id="text-animation"
+            title="Text Animation"
+            description="Animates text character by character with GSAP (loaded from a CDN at runtime). Choose an effect and replay it."
+            knobs={
+              <>
+                <Knob label="variant">
+                  <select
+                    value={textAnimVariant}
+                    onChange={(e) => setTextAnimVariant(e.target.value as TextAnimationVariant)}
+                  >
+                    <option>scale</option>
+                    <option>rise</option>
+                    <option>fade</option>
+                  </select>
+                </Knob>
+                <Knob label="replay">
+                  <button onClick={() => textAnimRef.current?.animateText()}>animateText()</button>
+                </Knob>
+              </>
+            }
+          >
+            <TextAnimation
+              key={textAnimVariant}
+              ref={textAnimRef}
+              variant={textAnimVariant}
+            >
+              Pines UI React
+            </TextAnimation>
           </Section>
 
           <Section id="text-input" title="Text Input" description="A standard styled text input.">

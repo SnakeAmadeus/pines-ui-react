@@ -196,6 +196,12 @@ export {
   type TabsTriggerProps,
   type TabsContentProps,
 } from './components/PinesUITabs';
+export {
+  TextAnimation,
+  type TextAnimationProps,
+  type TextAnimationVariant,
+  type TextAnimationHandle,
+} from './components/PinesUITextAnimation';
 export { TextInput, type TextInputProps } from './components/PinesUITextInput';
 export { Textarea, type TextareaProps } from './components/PinesUITextarea';
 export {

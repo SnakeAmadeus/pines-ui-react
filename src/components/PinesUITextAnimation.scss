@@ -1,0 +1,22 @@
+@use '../styles/core' as *;
+
+.pines-text-animation {
+  display: block;
+  margin: 0;
+  font-size: 1.875rem;
+  line-height: 2.25rem;
+  font-weight: 700;
+
+  // each character is its own inline-block box so transforms apply per-char
+  &__char {
+    display: inline-block;
+  }
+
+  // 'rise' and 'fade' clip overflow (chars rise/fade within bounds); 'scale'
+  // must not clip since characters scale beyond the line box
+  &--rise,
+  &--fade {
+    overflow: hidden;
+    padding-bottom: 0.125rem;
+  }
+}

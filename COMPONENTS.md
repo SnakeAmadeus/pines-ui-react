@@ -592,6 +592,19 @@ Props: `checked?` (the official `switchOn`), `defaultChecked?`, `onCheckedChange
 
 Root props: `value?`, `defaultValue` (required), `onValueChange?`, and `variant?: 'normal' | 'snake'` (default `'normal'` — the white sliding pill; `'snake'` uses a white track with a gray pill that snakes between self-highlighting tabs). The active value is the React equivalent of the official `tabSelected`; the marker repositioning (`tabRepositionMarker`, re-run on resize) and content show/hide (`tabContentActive`) are handled internally as you switch tabs.
 
+## TextAnimation
+
+```tsx
+const ref = useRef<TextAnimationHandle>(null);
+
+<TextAnimation ref={ref} variant="scale">Pines UI React</TextAnimation>
+ref.current?.animateText(); // replay
+```
+
+Animates a string character by character with GSAP, loaded from the cdnjs CDN at runtime (needs network access; the text shows un-animated if the script can't load). `children` must be a plain string — it's split into individual `<span>`s (the official `splitCharactersIntoSpans`).
+
+Props: `variant?: 'scale' | 'rise' | 'fade'` (default `'scale'` — a zoom-in from 4×; `'rise'` tumbles each character up with a rotation; `'fade'` is a slow opacity stagger), and `startingAnimation?` / `endingAnimation?` to override the per-character GSAP states (the official property names). The `animateText()` method is exposed through the component `ref` (`TextAnimationHandle`) to replay; the GSAP loader (`addScriptToHead`) runs automatically once per page. Renders an `<h1>` (size it via `className`).
+
 ## TextInput
 
 ```tsx
