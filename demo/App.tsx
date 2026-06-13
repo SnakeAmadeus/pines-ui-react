@@ -1864,6 +1864,7 @@ export function App() {
               </Knob>
             }
           >
+            <div style={{ padding: '1.25rem', width: '100%', boxSizing: 'border-box' }}>
             <Table variant={tableVariant}>
               <TableHeader>
                 <TableRow>
@@ -1887,6 +1888,7 @@ export function App() {
                 ))}
               </TableBody>
             </Table>
+            </div>
           </Section>
 
           <Section
@@ -1909,7 +1911,7 @@ export function App() {
                   <TabsTrigger value="password">{tabsData.password.title}</TabsTrigger>
                 </TabsList>
                 <TabsContent value="account">
-                  <div className="demo-tab-card">
+                  <div className={`demo-tab-card${tabsVariant === 'snake' ? ' demo-tab-card--snake' : ''}`}>
                     <h3>{tabsData.account.title}</h3>
                     <p>{tabsData.account.description}</p>
                     <div className="demo-tab-card__field">
@@ -1932,7 +1934,7 @@ export function App() {
                   </div>
                 </TabsContent>
                 <TabsContent value="password">
-                  <div className="demo-tab-card">
+                  <div className={`demo-tab-card${tabsVariant === 'snake' ? ' demo-tab-card--snake' : ''}`}>
                     <h3>{tabsData.password.title}</h3>
                     <p>{tabsData.password.description}</p>
                     <div className="demo-tab-card__field">
