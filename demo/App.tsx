@@ -1719,6 +1719,7 @@ export function App() {
               onValueChange={setRatingValue}
               labelPosition={ratingLabelPos}
               showReset={ratingReset}
+              label={(v) => `You picked ${v} of ${ratingStars}`}
             />
           </Section>
 

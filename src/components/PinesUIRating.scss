@@ -2,26 +2,35 @@
 
 .pines-rating {
   display: inline-flex;
+  flex-direction: column;
   align-items: center;
-  justify-content: center;
-  gap: 0.25rem;
   user-select: none; // hovering stars never shows a text cursor
 
-  // DOM order is [label, main]; flex direction places the label
-  &--label-top {
+  // the label + stars group; flex direction places the label around the
+  // stars (the reset button is a separate sibling below, so it never
+  // shifts where the label anchors)
+  &__group {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.25rem;
+  }
+
+  // DOM order is [label, stars]; flex direction places the label
+  &--label-top &__group {
     flex-direction: column;
   }
 
-  &--label-bottom {
+  &--label-bottom &__group {
     flex-direction: column-reverse;
   }
 
-  &--label-left {
+  &--label-left &__group {
     flex-direction: row;
     gap: 0.625rem;
   }
 
-  &--label-right {
+  &--label-right &__group {
     flex-direction: row-reverse;
     gap: 0.625rem;
   }
@@ -40,12 +49,6 @@
     &--visible {
       opacity: 1;
     }
-  }
-
-  &__main {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
   }
 
   &__stars {

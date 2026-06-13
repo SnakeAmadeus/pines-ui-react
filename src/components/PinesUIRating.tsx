@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { cx } from '../internal/cx';
 import './PinesUIRating.scss';
 
@@ -14,8 +14,13 @@ export interface RatingProps {
   disabled?: boolean;
   /** Show the reset button (default false). */
   showReset?: boolean;
-  /** Where the "Rated N Stars" label sits; 'none' hides it. */
+  /** Where the rating label sits; 'none' hides it. */
   labelPosition?: RatingLabelPosition;
+  /**
+   * The label content; a function receives the current rating. Defaults to
+   * "Rated N Stars".
+   */
+  label?: ReactNode | ((value: number) => ReactNode);
   className?: string;
 }
 
@@ -27,6 +32,7 @@ export function Rating({
   disabled = false,
   showReset = false,
   labelPosition = 'top',
+  label,
   className,
 }: RatingProps) {
   const [internal, setInternal] = useState(defaultValue);
@@ -51,14 +57,19 @@ export function Rating({
     timer.current = setTimeout(() => setShowRated(false), 2000);
   };
 
+  const labelContent =
+    typeof label === 'function' ? label(current) : label ?? `Rated ${current} Stars`;
+
   return (
     <div className={cx('pines-rating', `pines-rating--label-${labelPosition}`, className)}>
-      {labelPosition !== 'none' && (
-        <div className={cx('pines-rating__rated', showRated && 'pines-rating__rated--visible')}>
-          Rated {current} Stars
-        </div>
-      )}
-      <div className="pines-rating__main">
+      {/* label + stars stay grouped so the label anchors to the stars; the
+          reset button below is a separate sibling and never shifts it */}
+      <div className="pines-rating__group">
+        {labelPosition !== 'none' && (
+          <div className={cx('pines-rating__rated', showRated && 'pines-rating__rated--visible')}>
+            {labelContent}
+          </div>
+        )}
         <ul className="pines-rating__stars">
           {Array.from({ length: maxStars }, (_, i) => i + 1).map((star) => (
             <li
@@ -91,14 +102,15 @@ export function Rating({
             </li>
           ))}
         </ul>
-        {showReset && (
-          <button
-            type="button"
-            className="pines-rating__reset"
-            onClick={() => {
-              if (!disabled) setValue(0);
-            }}
-          >
+      </div>
+      {showReset && (
+        <button
+          type="button"
+          className="pines-rating__reset"
+          onClick={() => {
+            if (!disabled) setValue(0);
+          }}
+        >
             <svg className="pines-rating__reset-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">
               <polyline
                 points="24 56 24 104 72 104"
@@ -119,8 +131,7 @@ export function Rating({
             </svg>
             <span>Reset</span>
           </button>
-        )}
-      </div>
+      )}
     </div>
   );
 }

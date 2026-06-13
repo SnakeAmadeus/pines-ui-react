@@ -398,6 +398,7 @@ const [menu, setMenu] = useState(null);     // navigationMenu ('getting-started'
   value={stars}               // bind to your own state
   onValueChange={setStars}
   labelPosition="top"         // 'top' | 'bottom' | 'left' | 'right' | 'none'
+  label={(v) => \`You picked \${v}\`}  // ReactNode or (value) => ReactNode
   showReset                   // default false
 />`,
 
