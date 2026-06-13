@@ -3,6 +3,44 @@ import { cx } from '../internal/cx';
 import './PinesUIRating.scss';
 
 export type RatingLabelPosition = 'top' | 'bottom' | 'left' | 'right' | 'none';
+export type RatingVariant = 'default' | 'gold' | 'heart';
+
+const STAR_SOLID =
+  'M234.29,114.85l-45,38.83L203,211.75a16.4,16.4,0,0,1-24.5,17.82L128,198.49,77.47,229.57A16.4,16.4,0,0,1,53,211.75l13.76-58.07-45-38.83A16.46,16.46,0,0,1,31.08,86l59-4.76,22.76-55.08a16.36,16.36,0,0,1,30.27,0l22.75,55.08,59,4.76a16.46,16.46,0,0,1,9.37,28.86Z';
+const STAR_OUTLINE =
+  'M128,189.09l54.72,33.65a8.4,8.4,0,0,0,12.52-9.17l-14.88-62.79,48.7-42A8.46,8.46,0,0,0,224.27,94L160.36,88.8,135.74,29.2a8.36,8.36,0,0,0-15.48,0L95.64,88.8,31.73,94a8.46,8.46,0,0,0-4.79,14.83l48.7,42L60.76,213.57a8.4,8.4,0,0,0,12.52,9.17Z';
+const HEART =
+  'M128,224S24,168,24,102A54,54,0,0,1,78,48c22.59,0,41.94,12.31,50,32,8.06-19.69,27.41-32,50-32a54,54,0,0,1,54,54C232,168,128,224,128,224Z';
+
+function StarIcon({ variant, filled }: { variant: RatingVariant; filled: boolean }) {
+  const className = cx('pines-rating__icon', filled ? 'pines-rating__icon--on' : 'pines-rating__icon--off');
+  if (variant === 'heart') {
+    return (
+      <svg className={className} xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">
+        {filled && <path d={HEART} opacity="0.2" />}
+        <path d={HEART} fill="none" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth={16} />
+      </svg>
+    );
+  }
+  if (variant === 'gold') {
+    // both states are a solid star; only the color differs (set in CSS)
+    return (
+      <svg className={className} xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">
+        <path d={STAR_SOLID} fill="currentColor" />
+      </svg>
+    );
+  }
+  // default: outline when empty, solid when filled
+  return (
+    <svg className={className} xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">
+      {filled ? (
+        <path d={STAR_SOLID} fill="currentColor" />
+      ) : (
+        <path d={STAR_OUTLINE} fill="none" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth={16} />
+      )}
+    </svg>
+  );
+}
 
 export interface RatingProps {
   /** Number of stars. */
@@ -21,6 +59,8 @@ export interface RatingProps {
    * "Rated N Stars".
    */
   label?: ReactNode | ((value: number) => ReactNode);
+  /** Visual style: outline stars, solid gold stars, or pink hearts. */
+  variant?: RatingVariant;
   className?: string;
 }
 
@@ -33,6 +73,7 @@ export function Rating({
   showReset = false,
   labelPosition = 'top',
   label,
+  variant = 'default',
   className,
 }: RatingProps) {
   const [internal, setInternal] = useState(defaultValue);
@@ -60,10 +101,46 @@ export function Rating({
   const labelContent =
     typeof label === 'function' ? label(current) : label ?? `Rated ${current} Stars`;
 
+  // heart's reset is a small X anchored to the right of the stars; the others
+  // sit below — either way the absolutely-positioned label never moves it
+  const heartReset = variant === 'heart';
+  const resetVisible = showReset && (!heartReset || current > 0);
+
+  const resetButton = resetVisible && (
+    <button
+      type="button"
+      className={cx('pines-rating__reset', `pines-rating__reset--${variant}`)}
+      aria-label="Reset rating"
+      onClick={() => {
+        if (!disabled) setValue(0);
+      }}
+    >
+      {heartReset ? (
+        <svg className="pines-rating__reset-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">
+          <line x1="200" y1="56" x2="56" y2="200" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth={16} />
+          <line x1="200" y1="200" x2="56" y2="56" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth={16} />
+        </svg>
+      ) : (
+        <>
+          <svg className="pines-rating__reset-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">
+            <polyline points="24 56 24 104 72 104" fill="none" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth={24} />
+            <path d="M67.59,192A88,88,0,1,0,65.77,65.77L24,104" fill="none" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth={24} />
+          </svg>
+          <span>Reset</span>
+        </>
+      )}
+    </button>
+  );
+
   return (
-    <div className={cx('pines-rating', `pines-rating--label-${labelPosition}`, className)}>
-      {/* label + stars stay grouped so the label anchors to the stars; the
-          reset button below is a separate sibling and never shifts it */}
+    <div
+      className={cx(
+        'pines-rating',
+        `pines-rating--${variant}`,
+        `pines-rating--label-${labelPosition}`,
+        className,
+      )}
+    >
       <div className="pines-rating__group">
         {labelPosition !== 'none' && (
           <div className={cx('pines-rating__rated', showRated && 'pines-rating__rated--visible')}>
@@ -79,59 +156,13 @@ export function Rating({
               onMouseLeave={() => !disabled && setHovered(null)}
               onClick={() => rate(star)}
             >
-              {star > stars ? (
-                <svg className="pines-rating__icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">
-                  <path
-                    d="M128,189.09l54.72,33.65a8.4,8.4,0,0,0,12.52-9.17l-14.88-62.79,48.7-42A8.46,8.46,0,0,0,224.27,94L160.36,88.8,135.74,29.2a8.36,8.36,0,0,0-15.48,0L95.64,88.8,31.73,94a8.46,8.46,0,0,0-4.79,14.83l48.7,42L60.76,213.57a8.4,8.4,0,0,0,12.52,9.17Z"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    strokeWidth={16}
-                  />
-                </svg>
-              ) : (
-                <svg
-                  className="pines-rating__icon pines-rating__icon--filled"
-                  xmlns="http://www.w3.org/2000/svg"
-                  viewBox="0 0 256 256"
-                >
-                  <path d="M234.29,114.85l-45,38.83L203,211.75a16.4,16.4,0,0,1-24.5,17.82L128,198.49,77.47,229.57A16.4,16.4,0,0,1,53,211.75l13.76-58.07-45-38.83A16.46,16.46,0,0,1,31.08,86l59-4.76,22.76-55.08a16.36,16.36,0,0,1,30.27,0l22.75,55.08,59,4.76a16.46,16.46,0,0,1,9.37,28.86Z" />
-                </svg>
-              )}
+              <StarIcon variant={variant} filled={star <= stars} />
             </li>
           ))}
         </ul>
+        {heartReset && resetButton}
       </div>
-      {showReset && (
-        <button
-          type="button"
-          className="pines-rating__reset"
-          onClick={() => {
-            if (!disabled) setValue(0);
-          }}
-        >
-            <svg className="pines-rating__reset-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">
-              <polyline
-                points="24 56 24 104 72 104"
-                fill="none"
-                stroke="currentColor"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                strokeWidth={24}
-              />
-              <path
-                d="M67.59,192A88,88,0,1,0,65.77,65.77L24,104"
-                fill="none"
-                stroke="currentColor"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                strokeWidth={24}
-              />
-            </svg>
-            <span>Reset</span>
-          </button>
-      )}
+      {!heartReset && resetButton}
     </div>
   );
 }

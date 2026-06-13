@@ -157,7 +157,12 @@ export {
   type RangeSliderSize,
   type RangeSliderValuePosition,
 } from './components/PinesUIRangeSlider';
-export { Rating, type RatingProps, type RatingLabelPosition } from './components/PinesUIRating';
+export {
+  Rating,
+  type RatingProps,
+  type RatingLabelPosition,
+  type RatingVariant,
+} from './components/PinesUIRating';
 export { RetroGrid, type RetroGridProps } from './components/PinesUIRetroGrid';
 export { Select, SelectItem, type SelectProps, type SelectItemProps } from './components/PinesUISelect';
 export {

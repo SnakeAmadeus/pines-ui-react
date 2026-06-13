@@ -111,6 +111,7 @@ import {
   type RangeSliderSize,
   type RangeSliderValuePosition,
   type RatingLabelPosition,
+  type RatingVariant,
   type ToastPosition,
   type ToastType,
   type TooltipPosition,
@@ -683,6 +684,7 @@ export function App() {
   const [ratingValue, setRatingValue] = useState(0);
   const [ratingLabelPos, setRatingLabelPos] = useState<RatingLabelPosition>('top');
   const [ratingReset, setRatingReset] = useState(false);
+  const [ratingVariant, setRatingVariant] = useState<RatingVariant>('default');
   const [sliderSize, setSliderSize] = useState<RangeSliderSize>('medium');
   const [sliderTrack, setSliderTrack] = useState('#e5e5e5');
   const [sliderThumb, setSliderThumb] = useState('#2563eb');
@@ -1679,6 +1681,13 @@ export function App() {
             description="Star rating with hover preview, a confirmation label, and an optional reset button; the value binds to a React state."
             knobs={
               <>
+                <Knob label="variant">
+                  <select value={ratingVariant} onChange={(e) => setRatingVariant(e.target.value as RatingVariant)}>
+                    <option>default</option>
+                    <option>gold</option>
+                    <option>heart</option>
+                  </select>
+                </Knob>
                 <Knob label="max stars">
                   <input
                     type="number"
@@ -1719,6 +1728,7 @@ export function App() {
               onValueChange={setRatingValue}
               labelPosition={ratingLabelPos}
               showReset={ratingReset}
+              variant={ratingVariant}
               label={(v) => `You picked ${v} of ${ratingStars}`}
             />
           </Section>

@@ -504,7 +504,9 @@ const [stars, setStars] = useState(0);
 />
 ```
 
-Props: `maxStars?` (default 5), `value?`/`defaultValue?`/`onValueChange?` (bind `value` to your own state), `disabled?`, `showReset?` (default `false` — set `true` for the reset button), `labelPosition?: 'top' | 'bottom' | 'left' | 'right' | 'none'` (default `'top'`; where the confirmation label sits, or `'none'` to hide it), and `label?` — the label content as a `ReactNode` or a `(value) => ReactNode` function (defaults to `"Rated N Stars"`). The label is grouped with the stars so it always anchors to them regardless of `labelPosition` or the reset button; it stays in normal flow so it never overlaps the stars, and hovering a star always shows the pointer cursor.
+Props: `maxStars?` (default 5), `value?`/`defaultValue?`/`onValueChange?` (bind `value` to your own state), `disabled?`, `showReset?` (default `false` — set `true` for the reset button), `labelPosition?: 'top' | 'bottom' | 'left' | 'right' | 'none'` (default `'top'`; where the confirmation label sits, or `'none'` to hide it), `label?` — the label content as a `ReactNode` or a `(value) => ReactNode` function (defaults to `"Rated N Stars"`), and `variant?: 'default' | 'gold' | 'heart'` (outline stars, solid gold stars, or pink hearts — the heart variant's reset is a small ✕ to the right of the stars, shown only when a rating is set).
+
+The label is absolutely positioned around the stars, so it never overlaps them and never shifts the reset button (which stays centered under the stars regardless of `labelPosition`). Hovering a star always shows the pointer cursor.
 
 ## RetroGrid
 
