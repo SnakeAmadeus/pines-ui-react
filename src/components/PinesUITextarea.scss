@@ -14,10 +14,17 @@
   border: 1px solid $neutral-300;
   border-radius: $rounded-md;
   box-sizing: border-box;
+  // locked by default; opt in with `resizable` or `autoResize`
+  resize: none;
 
   &--auto-resize {
     resize: none;
     overflow: hidden;
+  }
+
+  // let the user drag to resize freely (vertical + horizontal)
+  &--resizable {
+    resize: both;
   }
 
   &::placeholder {

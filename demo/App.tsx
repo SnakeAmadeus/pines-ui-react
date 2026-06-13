@@ -551,20 +551,32 @@ function MenubarSection() {
 function ToastSection() {
   const { toast } = useToast();
   const [type, setType] = useState<ToastType>('default');
+  const [position, setPosition] = useState<ToastPosition>('top-center');
 
   return (
     <Section
       id="toast"
       title="Toast"
-      description="Stacked notifications via ToastProvider + useToast(). Auto-dismisses after the configured duration."
+      description="Stacked notifications via ToastProvider + useToast(). Pass a per-toast position to summon it anywhere on screen; each position gets its own stack."
       knobs={
-        <Knob label="type">
-          <select value={type} onChange={(e) => setType(e.target.value as ToastType)}>
-            {['default', 'success', 'info', 'warning', 'danger'].map((t) => (
-              <option key={t}>{t}</option>
-            ))}
-          </select>
-        </Knob>
+        <>
+          <Knob label="type">
+            <select value={type} onChange={(e) => setType(e.target.value as ToastType)}>
+              {['default', 'success', 'info', 'warning', 'danger'].map((t) => (
+                <option key={t}>{t}</option>
+              ))}
+            </select>
+          </Knob>
+          <Knob label="position">
+            <select value={position} onChange={(e) => setPosition(e.target.value as ToastPosition)}>
+              {['top-left', 'top-center', 'top-right', 'bottom-left', 'bottom-center', 'bottom-right'].map(
+                (p) => (
+                  <option key={p}>{p}</option>
+                ),
+              )}
+            </select>
+          </Knob>
+        </>
       }
     >
       <SecondaryButton
@@ -573,6 +585,7 @@ function ToastSection() {
             title: toastData.titles[type],
             description: toastData.description,
             type,
+            position,
           })
         }
       >
@@ -691,6 +704,8 @@ export function App() {
   const [tooltipPos, setTooltipPos] = useState<TooltipPosition>('top');
   const [tooltipArrow, setTooltipArrow] = useState(true);
   const [tooltipText, setTooltipText] = useState(tooltipData.text);
+  const [tooltipBgColor, setTooltipBgColor] = useState('#171717');
+  const [tooltipTextColor, setTooltipTextColor] = useState('#ffffff');
   const [switchLabel, setSwitchLabel] = useState(defaultSwitchLabel);
   const [page, setPage] = useState(1);
   const totalPages = Math.ceil(paginationData.totalResults / paginationData.perPage);
@@ -704,14 +719,17 @@ export function App() {
   const [sliderThumb, setSliderThumb] = useState('#2563eb');
   const [sliderValuePos, setSliderValuePos] = useState<RangeSliderValuePosition | 'none'>('right');
   const [marqueeDuration, setMarqueeDuration] = useState(20);
-  const [toastPosition, setToastPosition] = useState<ToastPosition>('top-right');
   const [sliderValue, setSliderValue] = useState(50);
+  const [textareaAutoResize, setTextareaAutoResize] = useState(false);
+  const [textareaResizable, setTextareaResizable] = useState(true);
+  const [textareaMinHeight, setTextareaMinHeight] = useState(80);
+  const [textareaMaxHeight, setTextareaMaxHeight] = useState(200);
 
   const showingFrom = (page - 1) * paginationData.perPage + 1;
   const showingTo = Math.min(page * paginationData.perPage, paginationData.totalResults);
 
   return (
-    <ToastProvider position={toastPosition}>
+    <ToastProvider position="top-center">
       <div className="demo">
         <aside className="demo__sidebar">
           <span className="demo__logo">Pines UI · React</span>
@@ -2006,27 +2024,57 @@ export function App() {
           <Section
             id="textarea"
             title="Textarea"
-            description="A styled textarea; enable autoResize to grow with content."
+            description="A styled textarea. Enable autoResize to grow with content, or resizable to let users drag it, bounded by min/max height."
+            knobs={
+              <>
+                <Knob label="autoResize">
+                  <input
+                    type="checkbox"
+                    checked={textareaAutoResize}
+                    onChange={(e) => setTextareaAutoResize(e.target.checked)}
+                  />
+                </Knob>
+                <Knob label="resizable">
+                  <input
+                    type="checkbox"
+                    checked={textareaResizable}
+                    onChange={(e) => setTextareaResizable(e.target.checked)}
+                  />
+                </Knob>
+                <Knob label="minHeight">
+                  <input
+                    type="number"
+                    min={40}
+                    max={400}
+                    step={10}
+                    value={textareaMinHeight}
+                    onChange={(e) => setTextareaMinHeight(Number(e.target.value))}
+                  />
+                </Knob>
+                <Knob label="maxHeight">
+                  <input
+                    type="number"
+                    min={80}
+                    max={600}
+                    step={10}
+                    value={textareaMaxHeight}
+                    onChange={(e) => setTextareaMaxHeight(Number(e.target.value))}
+                  />
+                </Knob>
+              </>
+            }
           >
             <div style={{ width: '100%', maxWidth: '20rem' }}>
-              <Textarea autoResize placeholder={textareaPlaceholder} />
+              <Textarea
+                autoResize={textareaAutoResize}
+                resizable={textareaResizable}
+                minHeight={textareaMinHeight}
+                maxHeight={textareaMaxHeight}
+                placeholder={textareaPlaceholder}
+              />
             </div>
           </Section>
 
-          <div className="section__knobs" style={{ maxWidth: '52rem', borderRadius: '0.75rem', border: '1px solid #e5e5e5', marginBottom: '1rem' }}>
-            <Knob label="toast position (applies to provider)">
-              <select
-                value={toastPosition}
-                onChange={(e) => setToastPosition(e.target.value as ToastPosition)}
-              >
-                {['top-left', 'top-center', 'top-right', 'bottom-left', 'bottom-center', 'bottom-right'].map(
-                  (p) => (
-                    <option key={p}>{p}</option>
-                  ),
-                )}
-              </select>
-            </Knob>
-          </div>
           <ToastSection />
 
           <Section
@@ -2059,10 +2107,30 @@ export function App() {
                     onChange={(e) => setTooltipText(e.target.value)}
                   />
                 </Knob>
+                <Knob label="bgColor">
+                  <input
+                    type="color"
+                    value={tooltipBgColor}
+                    onChange={(e) => setTooltipBgColor(e.target.value)}
+                  />
+                </Knob>
+                <Knob label="textColor">
+                  <input
+                    type="color"
+                    value={tooltipTextColor}
+                    onChange={(e) => setTooltipTextColor(e.target.value)}
+                  />
+                </Knob>
               </>
             }
           >
-            <Tooltip text={tooltipText} position={tooltipPos} arrow={tooltipArrow}>
+            <Tooltip
+              text={tooltipText}
+              position={tooltipPos}
+              arrow={tooltipArrow}
+              bgColor={tooltipBgColor}
+              textColor={tooltipTextColor}
+            >
               <span className="demo-tooltip-trigger">{tooltipData.trigger}</span>
             </Tooltip>
           </Section>

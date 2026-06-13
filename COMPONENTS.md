@@ -616,16 +616,20 @@ A styled `<input>`; all input attributes are forwarded.
 ## Textarea
 
 ```tsx
-<Textarea placeholder="Type your message here." autoResize />
+// drag-resizable, bounded by min/max height
+<Textarea placeholder="Type your message here." resizable minHeight={80} maxHeight={200} />
+
+// or grow automatically with the content (scrolls once it hits maxHeight)
+<Textarea placeholder="Type your message here." autoResize maxHeight={200} />
 ```
 
-Props: `autoResize?` grows the textarea with its content.
+Props: `autoResize?` grows the textarea with its content; `resizable?` lets the user drag-resize it (ignored when `autoResize` is on); `minHeight?` / `maxHeight?` bound the height (a number is treated as px). When `autoResize` hits `maxHeight` the content scrolls.
 
 ## Toast
 
 ```tsx
-// 1. Wrap your app once:
-<ToastProvider position="top-right">
+// 1. Wrap your app once (this position is the default for toasts):
+<ToastProvider position="top-center">
   <App />
 </ToastProvider>
 
@@ -634,22 +638,23 @@ const { toast } = useToast();
 toast({
   title: 'Event scheduled',
   description: 'Friday, June 12 at 4:30pm',
-  type: 'success',      // 'default' | 'success' | 'info' | 'warning' | 'danger'
-  duration: 4000,        // ms; 0 disables auto-dismiss
+  type: 'success',          // 'default' | 'success' | 'info' | 'warning' | 'danger'
+  position: 'bottom-right', // override per toast; each position gets its own stack
+  duration: 4000,            // ms; 0 disables auto-dismiss
 });
 ```
 
-`ToastProvider` props: `position?: 'top-left' | 'top-center' | 'top-right' | 'bottom-left' | 'bottom-center' | 'bottom-right'` (default `'top-right'`).
+`ToastProvider` props: `position?: 'top-left' | 'top-center' | 'top-right' | 'bottom-left' | 'bottom-center' | 'bottom-right'` (default `'top-right'`) — the fallback for any toast that doesn't set its own `position`. Each distinct position renders its own stack, so toasts can be summoned at different corners simultaneously.
 
 ## Tooltip
 
 ```tsx
-<Tooltip text="Tooltip text" position="top" arrow>
+<Tooltip text="Tooltip text" position="top" arrow bgColor="#171717" textColor="#fff">
   <span>hover me</span>
 </Tooltip>
 ```
 
-Props: `text: ReactNode`, `position?: 'top' | 'bottom' | 'left' | 'right'` (default `'top'`), `arrow?` (default true). Also shows on keyboard focus.
+Props: `text: ReactNode`, `position?: 'top' | 'bottom' | 'left' | 'right'` (default `'top'`), `arrow?` (default true), `bgColor?` / `textColor?` to recolor the bubble and arrow (default the near-black bubble with white text). Also shows on keyboard focus.
 
 ## TypingEffect
 

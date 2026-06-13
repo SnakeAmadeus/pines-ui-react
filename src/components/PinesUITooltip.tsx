@@ -1,4 +1,4 @@
-import { useState, type HTMLAttributes, type ReactNode } from 'react';
+import { useState, type CSSProperties, type HTMLAttributes, type ReactNode } from 'react';
 import { cx } from '../internal/cx';
 import './PinesUITooltip.scss';
 
@@ -10,6 +10,10 @@ export interface TooltipProps extends HTMLAttributes<HTMLDivElement> {
   position?: TooltipPosition;
   /** Show the small arrow pointing at the trigger. */
   arrow?: boolean;
+  /** Bubble (and arrow) background color. Defaults to the near-black bubble. */
+  bgColor?: string;
+  /** Text color inside the bubble. Defaults to white. */
+  textColor?: string;
   /** The trigger element(s) the tooltip is attached to. */
   children: ReactNode;
 }
@@ -18,15 +22,23 @@ export function Tooltip({
   text,
   position = 'top',
   arrow = true,
+  bgColor,
+  textColor,
   className,
+  style,
   children,
   ...rest
 }: TooltipProps) {
   const [visible, setVisible] = useState(false);
 
+  const mergedStyle: CSSProperties = { ...style };
+  if (bgColor) (mergedStyle as Record<string, string>)['--pines-tooltip-bg'] = bgColor;
+  if (textColor) (mergedStyle as Record<string, string>)['--pines-tooltip-color'] = textColor;
+
   return (
     <div
       className={cx('pines-tooltip', className)}
+      style={mergedStyle}
       onMouseEnter={() => setVisible(true)}
       onMouseLeave={() => setVisible(false)}
       onFocus={() => setVisible(true)}

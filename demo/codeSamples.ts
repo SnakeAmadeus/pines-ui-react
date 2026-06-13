@@ -479,10 +479,14 @@ ref.current?.animateText();
 
   'text-input': `<TextInput placeholder="Name" />`,
 
-  textarea: `<Textarea placeholder="Type your message here." autoResize />`,
+  textarea: `{/* drag-resizable, bounded by min/max height */}
+<Textarea placeholder="Type your message here." resizable minHeight={80} maxHeight={200} />
 
-  toast: `// 1. wrap your app once
-<ToastProvider position="top-right">
+{/* or grow automatically with the content */}
+<Textarea placeholder="Type your message here." autoResize maxHeight={200} />`,
+
+  toast: `// 1. wrap your app once (position is the default for toasts)
+<ToastProvider position="top-center">
   <App />
 </ToastProvider>
 
@@ -491,11 +495,12 @@ const { toast } = useToast();
 toast({
   title: 'Default Toast Notification',
   description: 'This is an example toast notification',
-  type: 'success',   // 'default' | 'success' | 'info' | 'warning' | 'danger'
+  type: 'success',          // 'default' | 'success' | 'info' | 'warning' | 'danger'
+  position: 'bottom-right', // override per toast; each position gets its own stack
   duration: 4000,
 });`,
 
-  tooltip: `<Tooltip text="Tooltip text" position="top" arrow>
+  tooltip: `<Tooltip text="Tooltip text" position="top" arrow bgColor="#171717" textColor="#fff">
   <span>hover me</span>
 </Tooltip>
 {/* position: 'top' | 'bottom' | 'left' | 'right' */}`,

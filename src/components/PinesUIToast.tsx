@@ -24,6 +24,8 @@ export interface ToastOptions {
   title: ReactNode;
   description?: ReactNode;
   type?: ToastType;
+  /** Where this toast is anchored on screen. Falls back to the provider's position. */
+  position?: ToastPosition;
   /** Auto-dismiss delay in ms. */
   duration?: number;
 }
@@ -100,16 +102,29 @@ export function ToastProvider({ position = 'top-right', children }: ToastProvide
     [dismiss],
   );
 
+  // group toasts by their resolved position so each corner gets its own stack
+  const groups = new Map<ToastPosition, ToastItem[]>();
+  for (const t of toasts) {
+    const pos = t.position ?? position;
+    const group = groups.get(pos);
+    if (group) group.push(t);
+    else groups.set(pos, [t]);
+  }
+
   return (
     <ToastContext.Provider value={{ toast }}>
       {children}
       {typeof document !== 'undefined' &&
         createPortal(
-          <div className={cx('pines-toast-stack', `pines-toast-stack--${position}`)}>
-            {toasts.map((t) => (
-              <Toast key={t.id} item={t} onDismiss={() => dismiss(t.id)} fromBottom={position.startsWith('bottom')} />
+          <>
+            {Array.from(groups, ([pos, items]) => (
+              <div key={pos} className={cx('pines-toast-stack', `pines-toast-stack--${pos}`)}>
+                {items.map((t) => (
+                  <Toast key={t.id} item={t} onDismiss={() => dismiss(t.id)} fromBottom={pos.startsWith('bottom')} />
+                ))}
+              </div>
             ))}
-          </div>,
+          </>,
           document.body,
         )}
     </ToastContext.Provider>

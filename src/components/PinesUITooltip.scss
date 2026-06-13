@@ -3,6 +3,9 @@
 .pines-tooltip {
   position: relative;
   display: inline-block;
+  // customizable via the bgColor / textColor props
+  --pines-tooltip-bg: #{rgba(#000, 0.9)};
+  --pines-tooltip-color: #fff;
 
   &__bubble-wrap {
     position: absolute;
@@ -51,8 +54,8 @@
   &__bubble {
     position: relative;
     padding: 0.25rem 0.5rem;
-    color: #fff;
-    background-color: rgba(#000, 0.9);
+    color: var(--pines-tooltip-color);
+    background-color: var(--pines-tooltip-bg);
     border-radius: $rounded;
   }
 
@@ -106,7 +109,7 @@
   &__arrow {
     width: 0.375rem;
     height: 0.375rem;
-    background-color: rgba(#000, 0.9);
+    background-color: var(--pines-tooltip-bg);
 
     &--top {
       transform-origin: top left;
