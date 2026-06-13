@@ -9,11 +9,18 @@
     overflow-x: auto;
   }
 
-  // 'header' variant: the table sits in a bordered, rounded card
-  &__scroll--header {
+  // every variant sits in a bordered, rounded card with clipped corners
+  &__frame {
+    min-width: 100%;
+    box-sizing: border-box; // keep the border inside, no stray scrollbar
     border: 1px solid $neutral-200;
     border-radius: $rounded-lg;
     overflow: hidden;
+  }
+
+  // zebra's dividers are lighter, so soften its frame to match
+  &__frame--zebra {
+    border-color: rgba($neutral-200, 0.7);
   }
 
   &__header .pines-table__row {

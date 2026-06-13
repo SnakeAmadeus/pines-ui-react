@@ -11,10 +11,12 @@ export interface TableProps extends HTMLAttributes<HTMLTableElement> {
 
 export function Table({ variant = 'normal', className, children, ...rest }: TableProps) {
   return (
-    <div className={cx('pines-table__scroll', `pines-table__scroll--${variant}`)}>
-      <table className={cx('pines-table', `pines-table--${variant}`, className)} {...rest}>
-        {children}
-      </table>
+    <div className="pines-table__scroll">
+      <div className={cx('pines-table__frame', `pines-table__frame--${variant}`)}>
+        <table className={cx('pines-table', `pines-table--${variant}`, className)} {...rest}>
+          {children}
+        </table>
+      </div>
     </div>
   );
 }
