@@ -137,6 +137,7 @@
     position: absolute;
     top: 50%;
     right: 0;
+    justify-content: center; // center the X within the circle
     margin-top: 0;
     margin-right: -0.25rem;
     transform: translate(100%, -50%);

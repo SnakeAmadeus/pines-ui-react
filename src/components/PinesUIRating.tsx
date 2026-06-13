@@ -17,7 +17,7 @@ function StarIcon({ variant, filled }: { variant: RatingVariant; filled: boolean
   if (variant === 'heart') {
     return (
       <svg className={className} xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">
-        {filled && <path d={HEART} opacity="0.2" />}
+        {filled && <path d={HEART} fill="currentColor" opacity="0.2" />}
         <path d={HEART} fill="none" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth={16} />
       </svg>
     );
