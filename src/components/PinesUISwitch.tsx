@@ -1,15 +1,17 @@
-import { useId, useState, type ReactNode } from 'react';
+import { useId, useState, type CSSProperties, type ReactNode } from 'react';
 import { cx } from '../internal/cx';
 import './PinesUISwitch.scss';
 
 export interface SwitchProps {
-  /** Controlled checked state. */
+  /** Controlled checked state (the official switchOn). */
   checked?: boolean;
   /** Initial state when uncontrolled. */
   defaultChecked?: boolean;
   onCheckedChange?: (checked: boolean) => void;
   disabled?: boolean;
-  /** Label rendered next to the switch. */
+  /** Track color when on; any CSS color. Default blue. */
+  onColor?: string;
+  /** Label rendered next to the switch. Style it yourself via its content. */
   children?: ReactNode;
   className?: string;
   name?: string;
@@ -20,6 +22,7 @@ export function Switch({
   defaultChecked = false,
   onCheckedChange,
   disabled,
+  onColor,
   children,
   className,
   name,
@@ -46,15 +49,14 @@ export function Switch({
         disabled={disabled}
         onClick={toggle}
         className={cx('pines-switch__track', isOn && 'pines-switch__track--on')}
+        style={
+          onColor && isOn ? ({ backgroundColor: onColor } as CSSProperties) : undefined
+        }
       >
         <span className="pines-switch__thumb" />
       </button>
       {children && (
-        <label
-          id={id}
-          onClick={toggle}
-          className={cx('pines-switch__label', isOn && 'pines-switch__label--on')}
-        >
+        <label id={id} onClick={toggle} className="pines-switch__label">
           {children}
         </label>
       )}

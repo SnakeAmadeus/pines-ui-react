@@ -533,26 +533,28 @@ An animated synthwave perspective grid background; children are centered on top.
 </Select>
 ```
 
-Root props: `value?`, `defaultValue?`, `onValueChange?`, `placeholder?`, `searchable?: boolean` (default `false`), `searchPlaceholder?`, `emptyMessage?` (shown when a search matches nothing). Keyboard support: Arrow Up/Down, Enter, Escape; with `searchable` off, type-ahead matches item labels — with it on, typing filters the list instead. `SelectItem` children must be a plain string (it doubles as the label and search text). Default width is 16rem; override with `className`/`style`.
+Root props: `value?`, `defaultValue?`, `onValueChange?`, `placeholder?`, `searchable?: boolean` (default `false`), `searchPlaceholder?`, `emptyMessage?` (shown when a search matches nothing). Keyboard support: Arrow Up/Down, Enter, Escape; with `searchable` off, type-ahead matches item labels — with it on, typing filters the list instead. The dropdown flips above the trigger automatically when there isn't room below (the official `selectDropdownPosition` / `selectPositionUpdate`, re-evaluated on resize). `SelectItem` children must be a plain string (it doubles as the label and search text). Default width is 16rem; override with `className`/`style`.
 
 ## SlideOver
 
 ```tsx
-<SlideOver>
-  <SlideOverTrigger><Button variant="secondary">Open</Button></SlideOverTrigger>
+<SlideOver position="right" duration={500}>
+  <SlideOverTrigger><Button>Open</Button></SlideOverTrigger>
   <SlideOverContent title="Slide Over Title">…panel body…</SlideOverContent>
 </SlideOver>
 ```
 
-Root props: `open?`, `defaultOpen?`, `onOpenChange?`. Slides in from the right; closes on Escape, click-away, or the Close button.
+Root props: `open?`, `defaultOpen?`, `onOpenChange?`, `position?: 'left' | 'right'` (default `'right'` — which edge it slides in from) and `duration?` (slide animation in ms, default 500). Closes on Escape, click-away, or the Close button.
 
 ## Switch
 
 ```tsx
-<Switch defaultChecked onCheckedChange={…}>Enable Feature</Switch>
+<Switch defaultChecked onCheckedChange={…} onColor="#16a34a">
+  <span style={{ color: '#16a34a' }}>Enable Feature</span>
+</Switch>
 ```
 
-Props: `checked?`, `defaultChecked?`, `onCheckedChange?`, `disabled?`, `name?` (adds a hidden checkbox for forms). `children` is the clickable label.
+Props: `checked?` (the official `switchOn`), `defaultChecked?`, `onCheckedChange?`, `disabled?`, `onColor?` (track color when on; default blue), `name?` (adds a hidden checkbox for forms). `children` is the clickable label — its color is **static** (it no longer changes with the switch state); style it however you like through its own content.
 
 ## Table
 

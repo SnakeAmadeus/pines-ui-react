@@ -112,6 +112,7 @@ import {
   type RangeSliderValuePosition,
   type RatingLabelPosition,
   type RatingVariant,
+  type SlideOverPosition,
   type ToastPosition,
   type ToastType,
   type TooltipPosition,
@@ -660,6 +661,9 @@ export function App() {
   const [popoverButtonText, setPopoverButtonText] = useState('');
   const [popoverIconPos, setPopoverIconPos] = useState<'before' | 'after'>('before');
   const [radioHoverCursor, setRadioHoverCursor] = useState(true);
+  const [slideOverPos, setSlideOverPos] = useState<SlideOverPosition>('right');
+  const [slideOverDuration, setSlideOverDuration] = useState(500);
+  const [switchOnColor, setSwitchOnColor] = useState('#2563eb');
   const [galleryOpened, setGalleryOpened] = useState(false);
   const [galleryIndex, setGalleryIndex] = useState(1);
   const galleryRef = useRef<ImageGalleryHandle>(null);
@@ -1775,9 +1779,32 @@ export function App() {
           <Section
             id="slide-over"
             title="Slide Over"
-            description="A panel that slides in from the right edge of the screen."
+            description="A panel that slides in from either edge of the screen, with an adjustable animation duration."
+            knobs={
+              <>
+                <Knob label="position">
+                  <select
+                    value={slideOverPos}
+                    onChange={(e) => setSlideOverPos(e.target.value as SlideOverPosition)}
+                  >
+                    <option>right</option>
+                    <option>left</option>
+                  </select>
+                </Knob>
+                <Knob label="duration (ms)">
+                  <input
+                    type="range"
+                    min={150}
+                    max={1200}
+                    step={50}
+                    value={slideOverDuration}
+                    onChange={(e) => setSlideOverDuration(Number(e.target.value))}
+                  />
+                </Knob>
+              </>
+            }
           >
-            <SlideOver>
+            <SlideOver position={slideOverPos} duration={slideOverDuration}>
               <SlideOverTrigger>
                 <SecondaryButton>Open</SecondaryButton>
               </SlideOverTrigger>
@@ -1797,18 +1824,25 @@ export function App() {
           <Section
             id="switch"
             title="Switch"
-            description="A toggle switch with an optional label that reflects state."
+            description="A toggle switch with an optional label; the on-state track color is customizable and the label color is static."
             knobs={
-              <Knob label="label">
-                <input
-                  type="text"
-                  value={switchLabel}
-                  onChange={(e) => setSwitchLabel(e.target.value)}
-                />
-              </Knob>
+              <>
+                <Knob label="label">
+                  <input
+                    type="text"
+                    value={switchLabel}
+                    onChange={(e) => setSwitchLabel(e.target.value)}
+                  />
+                </Knob>
+                <Knob label="onColor">
+                  <input type="color" value={switchOnColor} onChange={(e) => setSwitchOnColor(e.target.value)} />
+                </Knob>
+              </>
             }
           >
-            <Switch defaultChecked>{switchLabel}</Switch>
+            <Switch defaultChecked onColor={switchOnColor}>
+              {switchLabel}
+            </Switch>
           </Section>
 
           <Section id="table" title="Table" description="A simple data table with dividers." plain>

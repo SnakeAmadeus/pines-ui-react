@@ -4,6 +4,7 @@ import {
   useEffect,
   useRef,
   useState,
+  type CSSProperties,
   type HTMLAttributes,
   type ReactNode,
 } from 'react';
@@ -13,9 +14,13 @@ import { useClickAway } from '../internal/useClickAway';
 import { useMountTransition } from '../internal/useMountTransition';
 import './PinesUISlideOver.scss';
 
+export type SlideOverPosition = 'left' | 'right';
+
 interface SlideOverContextValue {
   open: boolean;
   setOpen: (open: boolean) => void;
+  position: SlideOverPosition;
+  duration: number;
 }
 
 const SlideOverContext = createContext<SlideOverContextValue | null>(null);
@@ -24,10 +29,21 @@ export interface SlideOverProps {
   open?: boolean;
   defaultOpen?: boolean;
   onOpenChange?: (open: boolean) => void;
+  /** Which edge the panel slides in from (default 'right'). */
+  position?: SlideOverPosition;
+  /** Slide animation duration in ms (default 500). */
+  duration?: number;
   children: ReactNode;
 }
 
-export function SlideOver({ open, defaultOpen = false, onOpenChange, children }: SlideOverProps) {
+export function SlideOver({
+  open,
+  defaultOpen = false,
+  onOpenChange,
+  position = 'right',
+  duration = 500,
+  children,
+}: SlideOverProps) {
   const [internal, setInternal] = useState(defaultOpen);
   const isOpen = open ?? internal;
 
@@ -47,7 +63,7 @@ export function SlideOver({ open, defaultOpen = false, onOpenChange, children }:
   }, [isOpen]);
 
   return (
-    <SlideOverContext.Provider value={{ open: isOpen, setOpen }}>
+    <SlideOverContext.Provider value={{ open: isOpen, setOpen, position, duration }}>
       {children}
     </SlideOverContext.Provider>
   );
@@ -73,15 +89,17 @@ export interface SlideOverContentProps extends Omit<HTMLAttributes<HTMLDivElemen
 }
 
 export function SlideOverContent({ title, className, children, ...rest }: SlideOverContentProps) {
-  const { open, setOpen } = useSlideOverContext('SlideOverContent');
-  const { mounted, stage } = useMountTransition(open, 700);
+  const { open, setOpen, position, duration } = useSlideOverContext('SlideOverContent');
+  const { mounted, stage } = useMountTransition(open, duration);
   const panelRef = useRef<HTMLDivElement>(null);
   useClickAway(panelRef, open, () => setOpen(false));
 
   if (!mounted) return null;
 
+  const durationStyle = { '--pines-slide-over-duration': `${duration}ms` } as CSSProperties;
+
   return createPortal(
-    <div className="pines-slide-over">
+    <div className={cx('pines-slide-over', `pines-slide-over--${position}`)} style={durationStyle}>
       <div className={cx('pines-slide-over__overlay', `pines-slide-over__overlay--${stage}`)} />
       <div className="pines-slide-over__viewport">
         <div className="pines-slide-over__dock">

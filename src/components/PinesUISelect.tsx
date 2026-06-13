@@ -59,6 +59,9 @@ export function Select({
   const [internal, setInternal] = useState<string | null>(defaultValue ?? null);
   const [active, setActive] = useState<string | null>(null);
   const [items, setItems] = useState<SelectItemData[]>([]);
+  // the official selectDropdownPosition: open above the trigger when there's
+  // not enough room below
+  const [position, setPosition] = useState<'bottom' | 'top'>('bottom');
   const order = useRef(new Map<string, number>());
   const counter = useRef(0);
   // labels persist while the list (and thus the items) is unmounted, so the
@@ -112,6 +115,17 @@ export function Select({
       ?.scrollIntoView({ block: 'nearest' });
   };
 
+  // the official selectPositionUpdate: flip above the trigger when the list's
+  // max-height wouldn't fit below it
+  const positionUpdate = () => {
+    const button = buttonRef.current;
+    if (!button) return;
+    const list = listRef.current;
+    const maxHeight = list ? parseInt(window.getComputedStyle(list).maxHeight) || 224 : 224;
+    const bottomPos = button.getBoundingClientRect().top + button.offsetHeight + maxHeight;
+    setPosition(window.innerHeight < bottomPos ? 'top' : 'bottom');
+  };
+
   // when the list opens, highlight the selected (or first) item, scroll to it,
   // and focus the search input when searchable; reset the search on close
   useEffect(() => {
@@ -120,11 +134,16 @@ export function Select({
         ? selected
         : enabled[0]?.value ?? null;
       setActive(start);
+      positionUpdate();
+      window.addEventListener('resize', positionUpdate);
       const t = setTimeout(() => {
         scrollToItem(start);
         if (searchable) searchRef.current?.focus();
       }, 10);
-      return () => clearTimeout(t);
+      return () => {
+        clearTimeout(t);
+        window.removeEventListener('resize', positionUpdate);
+      };
     }
     setSearch('');
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -225,7 +244,7 @@ export function Select({
           </span>
         </button>
         {open && (
-          <div className="pines-select__panel">
+          <div className={cx('pines-select__panel', `pines-select__panel--${position}`)}>
             {searchable && (
               <div className="pines-select__search">
                 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">

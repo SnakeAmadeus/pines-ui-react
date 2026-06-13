@@ -34,28 +34,49 @@
     position: fixed;
     top: 0;
     bottom: 0;
-    right: 0;
     display: flex;
     max-width: 100%;
+  }
+
+  // which edge the panel docks against
+  &--right &__dock {
+    right: 0;
     padding-left: 2.5rem;
+  }
+
+  &--left &__dock {
+    left: 0;
+    padding-right: 2.5rem;
   }
 
   &__panel {
     width: 100vw;
     max-width: 28rem;
+    transition: transform var(--pines-slide-over-duration, 500ms) ease-in-out;
+  }
+
+  // slide direction follows the docked edge
+  &--right &__panel {
     transform: translateX(100%);
-    transition: transform 0.5s ease-in-out;
 
-    @media (min-width: 640px) {
-      transition-duration: 0.7s;
-    }
-
-    &--enter {
+    &.pines-slide-over__panel--enter {
       transform: translateX(0);
     }
 
-    &--leave {
+    &.pines-slide-over__panel--leave {
       transform: translateX(100%);
+    }
+  }
+
+  &--left &__panel {
+    transform: translateX(-100%);
+
+    &.pines-slide-over__panel--enter {
+      transform: translateX(0);
+    }
+
+    &.pines-slide-over__panel--leave {
+      transform: translateX(-100%);
     }
   }
 
@@ -67,8 +88,15 @@
     box-sizing: border-box;
     overflow-y: auto;
     background-color: #fff;
-    border-left: 1px solid rgba($neutral-100, 0.7);
     box-shadow: $shadow-lg;
+  }
+
+  &--right &__inner {
+    border-left: 1px solid rgba($neutral-100, 0.7);
+  }
+
+  &--left &__inner {
+    border-right: 1px solid rgba($neutral-100, 0.7);
   }
 
   &__header {

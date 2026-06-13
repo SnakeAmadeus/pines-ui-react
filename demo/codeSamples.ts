@@ -419,7 +419,7 @@ const [menu, setMenu] = useState(null);     // navigationMenu ('getting-started'
   <SelectItem value="eggs">Eggs</SelectItem>
 </Select>`,
 
-  'slide-over': `<SlideOver>
+  'slide-over': `<SlideOver position="right" duration={500}>
   <SlideOverTrigger>
     <Button>Open</Button>
   </SlideOverTrigger>
@@ -428,8 +428,13 @@ const [menu, setMenu] = useState(null);     // navigationMenu ('getting-started'
   </SlideOverContent>
 </SlideOver>`,
 
-  switch: `<Switch defaultChecked onCheckedChange={(on) => console.log(on)}>
-  Enable Feature
+  switch: `<Switch
+  defaultChecked
+  onCheckedChange={(on) => console.log(on)}
+  onColor="#16a34a"          // track color when on
+>
+  {/* the label color is static — style it yourself */}
+  <span style={{ color: '#16a34a' }}>Enable Feature</span>
 </Switch>`,
 
   table: `<Table>

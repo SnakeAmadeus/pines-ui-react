@@ -40,15 +40,13 @@
     }
   }
 
+  // label color is static by default (doesn't follow the switch state);
+  // style it however you like through the label's own content
   &__label {
     font-size: $text-sm;
     line-height: $leading-sm;
-    color: $gray-400;
+    color: $neutral-700;
     user-select: none;
     cursor: pointer;
-
-    &--on {
-      color: $blue-600;
-    }
   }
 }

@@ -171,6 +171,7 @@ export {
   SlideOverContent,
   type SlideOverProps,
   type SlideOverContentProps,
+  type SlideOverPosition,
 } from './components/PinesUISlideOver';
 export { Switch, type SwitchProps } from './components/PinesUISwitch';
 export {

@@ -64,17 +64,26 @@
 
   &__panel {
     position: absolute;
-    top: 100%;
     left: 0;
     z-index: 50;
     width: 100%;
-    margin-top: 0.25rem;
     overflow: hidden;
     box-sizing: border-box;
     background-color: #fff;
     border-radius: $rounded-md;
     box-shadow: $shadow-md, 0 0 0 1px rgba(#000, 0.05);
     animation: pines-select-in 0.05s ease-out;
+
+    // the official selectDropdownPosition
+    &--bottom {
+      top: 100%;
+      margin-top: 0.25rem;
+    }
+
+    &--top {
+      bottom: 100%;
+      margin-bottom: 0.25rem;
+    }
   }
 
   &__search {
