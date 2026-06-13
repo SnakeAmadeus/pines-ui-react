@@ -1,12 +1,13 @@
 {
   "name": "pines-ui-react",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "React 19 port of Pines UI (https://devdojo.com/pines) — pure .tsx + .scss components, no Alpine or Tailwind required.",
   "license": "MIT",
   "type": "module",
   "files": [
     "dist",
-    "COMPONENTS.md"
+    "COMPONENTS.md",
+    "CHANGELOG.md"
   ],
   "main": "./dist/pines-ui-react.cjs",
   "module": "./dist/pines-ui-react.js",

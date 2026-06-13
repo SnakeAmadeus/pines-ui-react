@@ -6,7 +6,7 @@ A **React 19** port of [Pines UI](https://devdojo.com/pines) by DevDojo — the 
 - Layout/positioning classes from the original demos (margins, fixed positioning, demo widths) are **not** baked into the components — pass your own `className`/`style` to position them.
 - Composition follows JSX conventions: text goes in `children`, nested structures use subcomponents (`<DropdownMenu><DropdownMenuItem>…`).
 
-See **[COMPONENTS.md](./COMPONENTS.md)** for the full usage reference of every component.
+See **[COMPONENTS.md](./COMPONENTS.md)** for the full usage reference of every component, and **[CHANGELOG.md](./CHANGELOG.md)** for release notes.
 
 ## Install
 
