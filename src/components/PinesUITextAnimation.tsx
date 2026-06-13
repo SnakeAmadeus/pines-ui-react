@@ -40,6 +40,14 @@ interface AnimationPreset {
   endingAnimation: Record<string, unknown>;
 }
 
+// per-variant stagger (seconds between characters), used by the CSS fallback
+// to mirror the GSAP stagger below when the GSAP CDN isn't loaded
+const STAGGER: Record<TextAnimationVariant, number> = {
+  scale: 0.07,
+  rise: 0.02,
+  fade: 0.08,
+};
+
 // the official startingAnimation / endingAnimation pairs
 const PRESETS: Record<TextAnimationVariant, AnimationPreset> = {
   scale: {
@@ -85,18 +93,35 @@ export function TextAnimation({
 }: TextAnimationProps) {
   const elRef = useRef<HTMLHeadingElement>(null);
   const preset = PRESETS[variant];
-  // keep the latest from/to reachable without re-running the mount effect
+  // keep the latest from/to/variant reachable without re-running the mount effect
   const fromRef = useRef(startingAnimation ?? preset.startingAnimation);
   const toRef = useRef(endingAnimation ?? preset.endingAnimation);
+  const variantRef = useRef(variant);
   fromRef.current = startingAnimation ?? preset.startingAnimation;
   toRef.current = endingAnimation ?? preset.endingAnimation;
+  variantRef.current = variant;
 
-  // the official animateText: reveal the heading and tween each character span
+  // the official animateText: reveal the heading and tween each character span.
+  // When GSAP is loaded we use it (faithful to PinesUI); otherwise we drive the
+  // same per-character effect with CSS keyframes so the animation still plays.
   const animateText = useCallback(() => {
     const el = elRef.current;
     if (!el) return;
     el.style.visibility = 'visible';
-    window.gsap?.fromTo(el.children, fromRef.current, toRef.current);
+    if (window.gsap?.fromTo) {
+      window.gsap.fromTo(el.children, fromRef.current, toRef.current);
+      return;
+    }
+    // CSS fallback: stagger each character via animation-delay, then (re)start
+    // the keyframe animation by toggling the playing class with a reflow.
+    const stagger = STAGGER[variantRef.current];
+    const chars = el.children;
+    el.classList.remove('pines-text-animation--playing');
+    void el.offsetWidth; // force reflow so the animation restarts on replay
+    for (let i = 0; i < chars.length; i++) {
+      (chars[i] as HTMLElement).style.animationDelay = `${i * stagger}s`;
+    }
+    el.classList.add('pines-text-animation--playing');
   }, []);
 
   useImperativeHandle(ref, () => ({ animateText }), [animateText]);
