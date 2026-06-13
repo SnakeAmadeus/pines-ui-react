@@ -1,16 +1,5 @@
 @use '../styles/core' as *;
 
-@keyframes pines-popover-in {
-  from {
-    opacity: 0;
-    transform: translate(-50%, -0.25rem);
-  }
-  to {
-    opacity: 1;
-    transform: translate(-50%, 0);
-  }
-}
-
 .pines-popover {
   position: relative;
   display: inline-block;
@@ -71,7 +60,6 @@
     width: 300px;
     max-width: 32rem;
     transform: translateX(-50%);
-    animation: pines-popover-in 0.15s ease-out;
     z-index: 40;
 
     // the gap comes from popoverOffset (inline style)
@@ -84,6 +72,8 @@
     }
   }
 
+  // Alpine's default x-transition, as the official panel uses: fade +
+  // scale from 0.95 with a center origin, 150ms in / 75ms out
   &__content {
     position: relative;
     width: 100%;
@@ -93,6 +83,22 @@
     border: 1px solid rgba($neutral-200, 0.7);
     border-radius: $rounded-md;
     box-shadow: $shadow-sm;
+    transform-origin: center;
+    opacity: 0;
+    transform: scale(0.95);
+    transition: opacity 0.15s cubic-bezier(0.4, 0, 0.2, 1),
+      transform 0.15s cubic-bezier(0.4, 0, 0.2, 1);
+
+    &--enter {
+      opacity: 1;
+      transform: scale(1);
+    }
+
+    &--leave {
+      opacity: 0;
+      transform: scale(0.95);
+      transition-duration: 75ms, 75ms;
+    }
   }
 
   &__arrow-wrap {

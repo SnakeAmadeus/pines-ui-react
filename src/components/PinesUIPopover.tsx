@@ -10,6 +10,7 @@ import {
 } from 'react';
 import { cx } from '../internal/cx';
 import { useClickAway } from '../internal/useClickAway';
+import { useMountTransition } from '../internal/useMountTransition';
 import './PinesUIPopover.scss';
 
 interface PopoverContextValue {
@@ -120,12 +121,14 @@ export function PopoverContent({
 }: PopoverContentProps) {
   const { open, position, setPosition, rootRef } = usePopoverContext('PopoverContent');
   const panelRef = useRef<HTMLDivElement>(null);
+  // the official panel uses Alpine's bare x-transition: 150ms in / 75ms out
+  const { mounted, stage } = useMountTransition(open, 75);
 
   // the official popoverHeightCalculate + popoverPositionCalculate: measure
   // the panel (the official popoverHeight) and flip above the trigger when
   // window.innerHeight < triggerTop + triggerHeight + offset + panelHeight
   useLayoutEffect(() => {
-    if (!open) {
+    if (!open || !mounted) {
       setPosition(popoverPosition);
       return;
     }
@@ -145,17 +148,17 @@ export function PopoverContent({
     update();
     window.addEventListener('resize', update);
     return () => window.removeEventListener('resize', update);
-  }, [open, popoverOffset, popoverPosition, rootRef, setPosition]);
+  }, [open, mounted, popoverOffset, popoverPosition, rootRef, setPosition]);
 
   // the official behavior: focus the first field inside when opening
   useEffect(() => {
-    if (!open) return;
+    if (!open || !mounted) return;
     panelRef.current
       ?.querySelector<HTMLElement>('input, textarea, select, [autofocus]')
       ?.focus();
-  }, [open]);
+  }, [open, mounted]);
 
-  if (!open) return null;
+  if (!mounted) return null;
 
   return (
     <div
@@ -163,7 +166,10 @@ export function PopoverContent({
       className={cx('pines-popover__positioner', `pines-popover__positioner--${position}`)}
       style={position === 'bottom' ? { marginTop: popoverOffset } : { marginBottom: popoverOffset }}
     >
-      <div className={cx('pines-popover__content', className)} {...rest}>
+      <div
+        className={cx('pines-popover__content', `pines-popover__content--${stage}`, className)}
+        {...rest}
+      >
         {popoverArrow && (
           <div className={cx('pines-popover__arrow-wrap', `pines-popover__arrow-wrap--${position}`)}>
             <div className={cx('pines-popover__arrow', `pines-popover__arrow--${position}`)} />
