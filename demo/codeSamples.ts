@@ -437,7 +437,7 @@ const [menu, setMenu] = useState(null);     // navigationMenu ('getting-started'
   <span style={{ color: '#16a34a' }}>Enable Feature</span>
 </Switch>`,
 
-  table: `<Table>
+  table: `<Table variant="normal">  {/* 'normal' | 'zebra' | 'header' */}
   <TableHeader>
     <TableRow>
       <TableHead>Name</TableHead>
@@ -452,7 +452,7 @@ const [menu, setMenu] = useState(null);     // navigationMenu ('getting-started'
   </TableBody>
 </Table>`,
 
-  tabs: `<Tabs defaultValue="account">
+  tabs: `<Tabs defaultValue="account" variant="normal">  {/* 'normal' | 'snake' */}
   <TabsList>
     <TabsTrigger value="account">Account</TabsTrigger>
     <TabsTrigger value="password">Password</TabsTrigger>

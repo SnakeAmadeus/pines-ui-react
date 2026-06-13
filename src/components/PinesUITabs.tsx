@@ -18,18 +18,23 @@ interface TabsContextValue {
 
 const TabsContext = createContext<TabsContextValue | null>(null);
 
+export type TabsVariant = 'normal' | 'snake';
+
 export interface TabsProps extends HTMLAttributes<HTMLDivElement> {
   /** Controlled active tab value. */
   value?: string;
   /** Initial tab when uncontrolled. */
   defaultValue: string;
   onValueChange?: (value: string) => void;
+  /** Marker style: the white sliding pill ('normal') or the gray snake ('snake'). */
+  variant?: TabsVariant;
 }
 
 export function Tabs({
   value,
   defaultValue,
   onValueChange,
+  variant = 'normal',
   className,
   children,
   ...rest
@@ -44,7 +49,7 @@ export function Tabs({
 
   return (
     <TabsContext.Provider value={{ value: current, setValue }}>
-      <div className={cx('pines-tabs', className)} {...rest}>
+      <div className={cx('pines-tabs', `pines-tabs--${variant}`, className)} {...rest}>
         {children}
       </div>
     </TabsContext.Provider>

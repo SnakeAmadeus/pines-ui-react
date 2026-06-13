@@ -113,6 +113,8 @@ import {
   type RatingLabelPosition,
   type RatingVariant,
   type SlideOverPosition,
+  type TableVariant,
+  type TabsVariant,
   type ToastPosition,
   type ToastType,
   type TooltipPosition,
@@ -664,6 +666,8 @@ export function App() {
   const [slideOverPos, setSlideOverPos] = useState<SlideOverPosition>('right');
   const [slideOverDuration, setSlideOverDuration] = useState(500);
   const [switchOnColor, setSwitchOnColor] = useState('#2563eb');
+  const [tableVariant, setTableVariant] = useState<TableVariant>('normal');
+  const [tabsVariant, setTabsVariant] = useState<TabsVariant>('normal');
   const [galleryOpened, setGalleryOpened] = useState(false);
   const [galleryIndex, setGalleryIndex] = useState(1);
   const galleryRef = useRef<ImageGalleryHandle>(null);
@@ -1845,8 +1849,22 @@ export function App() {
             </Switch>
           </Section>
 
-          <Section id="table" title="Table" description="A simple data table with dividers." plain>
-            <Table>
+          <Section
+            id="table"
+            title="Table"
+            description="A data table with dividers; the zebra and header variants restyle the rows and header."
+            plain
+            knobs={
+              <Knob label="variant">
+                <select value={tableVariant} onChange={(e) => setTableVariant(e.target.value as TableVariant)}>
+                  <option>normal</option>
+                  <option>zebra</option>
+                  <option>header</option>
+                </select>
+              </Knob>
+            }
+          >
+            <Table variant={tableVariant}>
               <TableHeader>
                 <TableRow>
                   {tableHeaders.map((header, i) => (
@@ -1874,10 +1892,18 @@ export function App() {
           <Section
             id="tabs"
             title="Tabs"
-            description="Tabs with a sliding marker that animates between triggers."
+            description="Tabs with a sliding marker that animates between triggers; the snake variant uses a gray pill that snakes between self-highlighting tabs."
+            knobs={
+              <Knob label="variant">
+                <select value={tabsVariant} onChange={(e) => setTabsVariant(e.target.value as TabsVariant)}>
+                  <option>normal</option>
+                  <option>snake</option>
+                </select>
+              </Knob>
+            }
           >
             <div style={{ width: '100%', maxWidth: '24rem' }}>
-              <Tabs defaultValue="account">
+              <Tabs defaultValue="account" variant={tabsVariant}>
                 <TabsList>
                   <TabsTrigger value="account">{tabsData.account.title}</TabsTrigger>
                   <TabsTrigger value="password">{tabsData.password.title}</TabsTrigger>

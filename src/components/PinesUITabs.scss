@@ -19,6 +19,13 @@
     user-select: none;
   }
 
+  // 'snake' variant: white track with a light border, gray sliding pill,
+  // and the active trigger highlights itself so the pill snakes between them
+  &--snake &__list {
+    background-color: #fff;
+    border: 1px solid $gray-100;
+  }
+
   &__trigger {
     @include reset-button;
     position: relative;
@@ -41,6 +48,11 @@
     }
   }
 
+  &--snake &__trigger--active {
+    color: $gray-700;
+    background-color: $gray-100;
+  }
+
   &__marker {
     position: absolute;
     left: 0;
@@ -55,6 +67,10 @@
     background-color: #fff;
     border-radius: $rounded-md;
     box-shadow: $shadow-sm;
+  }
+
+  &--snake &__marker-inner {
+    background-color: $gray-100;
   }
 
   &__content {

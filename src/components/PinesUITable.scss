@@ -3,9 +3,17 @@
 .pines-table {
   min-width: 100%;
   border-collapse: collapse;
+  background-color: #fff; // so a page background never shows through
 
   &__scroll {
     overflow-x: auto;
+  }
+
+  // 'header' variant: the table sits in a bordered, rounded card
+  &__scroll--header {
+    border: 1px solid $neutral-200;
+    border-radius: $rounded-lg;
+    overflow: hidden;
   }
 
   &__header .pines-table__row {
@@ -18,6 +26,27 @@
 
     & + .pines-table__row {
       border-top: 1px solid $neutral-200;
+    }
+  }
+
+  // 'header' variant: shaded header band
+  &--header &__header {
+    background-color: $neutral-50;
+  }
+
+  // 'zebra' variant: lighter dividers, darker header text, striped odd rows
+  &--zebra &__header .pines-table__row {
+    color: $neutral-800;
+    border-bottom-color: rgba($neutral-200, 0.7);
+  }
+
+  &--zebra &__body .pines-table__row {
+    & + .pines-table__row {
+      border-top-color: rgba($neutral-200, 0.7);
+    }
+
+    &:nth-child(odd) {
+      background-color: $neutral-50;
     }
   }
 

@@ -181,6 +181,8 @@ export {
   TableRow,
   TableHead,
   TableCell,
+  type TableProps,
+  type TableVariant,
   type TableHeadProps,
   type TableCellProps,
 } from './components/PinesUITable';
@@ -190,6 +192,7 @@ export {
   TabsTrigger,
   TabsContent,
   type TabsProps,
+  type TabsVariant,
   type TabsTriggerProps,
   type TabsContentProps,
 } from './components/PinesUITabs';

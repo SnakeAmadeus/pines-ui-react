@@ -575,7 +575,7 @@ Props: `checked?` (the official `switchOn`), `defaultChecked?`, `onCheckedChange
 </Table>
 ```
 
-`TableHead`/`TableCell` props: `align?: 'left' | 'right' | 'center'`; `TableCell` also takes `emphasized?` for the medium-weight style. The table is wrapped in a horizontal scroll container automatically.
+`Table` props: `variant?: 'normal' | 'zebra' | 'header'` (default `'normal'`; `'zebra'` stripes alternating rows with a darker header, `'header'` wraps the table in a bordered, rounded card with a shaded header band). `TableHead`/`TableCell` props: `align?: 'left' | 'right' | 'center'`; `TableCell` also takes `emphasized?` for the medium-weight style. The table has a white background and is wrapped in a horizontal scroll container automatically.
 
 ## Tabs
 
@@ -590,7 +590,7 @@ Props: `checked?` (the official `switchOn`), `defaultChecked?`, `onCheckedChange
 </Tabs>
 ```
 
-Root props: `value?`, `defaultValue` (required), `onValueChange?`. The white marker slides between triggers.
+Root props: `value?`, `defaultValue` (required), `onValueChange?`, and `variant?: 'normal' | 'snake'` (default `'normal'` — the white sliding pill; `'snake'` uses a white track with a gray pill that snakes between self-highlighting tabs). The active value is the React equivalent of the official `tabSelected`; the marker repositioning (`tabRepositionMarker`, re-run on resize) and content show/hide (`tabContentActive`) are handled internally as you switch tabs.
 
 ## TextInput
 

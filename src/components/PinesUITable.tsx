@@ -2,10 +2,17 @@ import type { HTMLAttributes, TdHTMLAttributes, ThHTMLAttributes } from 'react';
 import { cx } from '../internal/cx';
 import './PinesUITable.scss';
 
-export function Table({ className, children, ...rest }: HTMLAttributes<HTMLTableElement>) {
+export type TableVariant = 'normal' | 'zebra' | 'header';
+
+export interface TableProps extends HTMLAttributes<HTMLTableElement> {
+  /** 'zebra' stripes alternate rows; 'header' adds a shaded, bordered card. */
+  variant?: TableVariant;
+}
+
+export function Table({ variant = 'normal', className, children, ...rest }: TableProps) {
   return (
-    <div className="pines-table__scroll">
-      <table className={cx('pines-table', className)} {...rest}>
+    <div className={cx('pines-table__scroll', `pines-table__scroll--${variant}`)}>
+      <table className={cx('pines-table', `pines-table--${variant}`, className)} {...rest}>
         {children}
       </table>
     </div>
